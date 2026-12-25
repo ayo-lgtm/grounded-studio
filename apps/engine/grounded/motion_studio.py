@@ -11,8 +11,6 @@ import shutil
 import subprocess
 import tempfile
 
-from . import guard
-from .policy import assert_runtime
 
 SIZES = {"9:16": (1080, 1920), "16:9": (1920, 1080)}
 FFMPEG = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-filter_complex_threads", "2"]
@@ -107,6 +105,9 @@ def render(args, folder):
 
 
 def main():
+    from . import guard
+    from .policy import assert_runtime
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("clips", type=Path, nargs="+")
     parser.add_argument("--output", type=Path, required=True)
