@@ -8,17 +8,13 @@ import re
 import time
 from pathlib import Path
 from urllib.parse import urlsplit, urlencode
-from urllib.request import build_opener, HTTPRedirectHandler, ProxyHandler, Request
 
 from .egress import assert_private_model
+from .net import NetError, request_bytes
 from .policy import assert_not_hosted_runtime
 
 class CreativeError(RuntimeError):
     pass
-
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        raise CreativeError("GPU endpoint redirects refused")
 
 class CreativeVideo:
     """Operator-owned API-format workflow; never accept arbitrary user graphs."""
@@ -30,16 +26,19 @@ class CreativeVideo:
         u = urlsplit(self.endpoint)
         if u.scheme not in ("http", "https") or u.username or u.password or u.query or u.fragment or u.path:
             raise CreativeError("expected private HTTP origin")
-        self.opener = build_opener(ProxyHandler({}), NoRedirect())
 
     def _request(self, path, payload=None, limit=2*1024*1024):
-        req = Request(self.endpoint + path, data=None if payload is None else json.dumps(payload).encode(),
-                      headers={"Content-Type": "application/json"})
-        with self.opener.open(req, timeout=30) as response:
-            data = response.read(limit + 1)
-        if len(data) > limit:
-            raise CreativeError("GPU response exceeds limit")
-        return data
+        try:
+            return request_bytes(
+                self.endpoint + path,
+                payload,
+                headers={"Content-Type": "application/json"},
+                timeout=30.0,
+                limit=limit,
+                label="ComfyUI GPU",
+            )
+        except NetError as exc:
+            raise CreativeError(str(exc)) from None
 
     def submit(self, workflow, *, prompt_node, seed_node, prompt, seed,
                image_node=None, reference=None):

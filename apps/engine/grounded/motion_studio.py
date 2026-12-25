@@ -74,7 +74,7 @@ def render(args, folder):
         run([*FFMPEG, *source, "-t", str(duration),
              "-ar", "48000", "-ac", "2", str(wav)], folder)
         inputs.extend(["-i", str(wav)])
-        filters.append(f"[{len(specs)}:a]loudnorm=I=-14:TP=-1.5:LRA=11,apad[mix]")
+        filters.append(f"[{len(specs)}:a]loudnorm=I=-14:TP=-1.5:LRA=11,apad=whole_dur={duration}[mix]")
     if args.whisper_model:
         if not args.whisper_model.is_file():
             raise ValueError("Missing local whisper.cpp model")

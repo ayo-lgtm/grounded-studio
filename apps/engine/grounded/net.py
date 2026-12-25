@@ -70,3 +70,35 @@ def get_json(url: str, *, timeout: float = 15.0, label: str = "endpoint") -> dic
             return json.loads(response.read().decode("utf-8"))
     except (urllib.error.URLError, ValueError, OSError) as exc:
         raise NetError(f"{label} request failed ({type(exc).__name__})") from None
+
+
+def request_bytes(
+    url: str,
+    payload: dict[str, Any] | None = None,
+    *,
+    headers: dict[str, str] | None = None,
+    timeout: float = 30.0,
+    limit: int = 2 * 1024 * 1024,
+    label: str = "endpoint",
+) -> bytes:
+    """Private-only HTTP request returning bounded raw bytes (no proxy, no redirect)."""
+    target = _private_only(url, label)
+    data = None if payload is None else json.dumps(payload).encode("utf-8")
+    req_headers = dict(headers or {})
+    if payload is not None:
+        req_headers.setdefault("Content-Type", "application/json")
+    request = urllib.request.Request(
+        target,
+        data=data,
+        headers=req_headers,
+        method="GET" if payload is None else "POST",
+    )
+    try:
+        with _opener().open(request, timeout=timeout) as response:
+            body = response.read(limit + 1)
+    except (urllib.error.URLError, ValueError, OSError) as exc:
+        raise NetError(f"{label} request failed ({type(exc).__name__})") from None
+    if len(body) > limit:
+        raise NetError(f"{label} response exceeds limit")
+    return body
+
