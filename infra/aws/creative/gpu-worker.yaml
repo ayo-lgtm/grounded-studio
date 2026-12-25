@@ -1,0 +1,207 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Grounded Studio scale-to-zero private EC2 GPU worker ASG (us-east-2)
+Parameters:
+  Network:
+    Type: AWS::EC2::VPC::Id
+  Subnet:
+    Type: AWS::EC2::Subnet::Id
+  MediaBucket:
+    Type: String
+  ModelCacheBucket:
+    Type: String
+  JobQueueArn:
+    Type: String
+  JobQueueName:
+    Type: String
+  AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-ubuntu-22.04/latest/ami-id
+  InstanceType:
+    Type: String
+    Default: g6.xlarge
+    AllowedValues: [g4dn.xlarge, g5.xlarge, g6.xlarge, g6e.xlarge]
+  PurchaseOption:
+    Type: String
+    Default: on-demand
+    AllowedValues: [on-demand, spot]
+  MaxLifetimeSeconds:
+    Type: Number
+    Default: 3600
+    MinValue: 600
+    MaxValue: 14400
+Conditions:
+  UseSpot: !Equals [!Ref PurchaseOption, spot]
+Resources:
+  WorkerSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Private GPU worker (no inbound, VPC endpoints only)
+      VpcId: !Ref Network
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 10.86.0.0/16
+  WorkerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: grounded-gpu-worker-least-priv
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject]
+                Resource:
+                  - !Sub 'arn:aws:s3:::${MediaBucket}/inputs/*'
+                  - !Sub 'arn:aws:s3:::${MediaBucket}/generated/*'
+                  - !Sub 'arn:aws:s3:::${MediaBucket}/status/*'
+              - Effect: Allow
+                Action: [s3:GetObject, s3:ListBucket]
+                Resource:
+                  - !Sub 'arn:aws:s3:::${ModelCacheBucket}'
+                  - !Sub 'arn:aws:s3:::${ModelCacheBucket}/*'
+              - Effect: Allow
+                Action: [sqs:ReceiveMessage, sqs:DeleteMessage, sqs:ChangeMessageVisibility, sqs:GetQueueAttributes]
+                Resource: !Ref JobQueueArn
+              - Effect: Allow
+                Action: [autoscaling:CompleteLifecycleAction, autoscaling:SetDesiredCapacity]
+                Resource: !Sub 'arn:aws:autoscaling:${AWS::Region}:${AWS::AccountId}:autoScalingGroup:*:autoScalingGroupName/grounded-studio-gpu-*'
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt WorkerLogs.Arn
+  WorkerProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref WorkerRole]
+  WorkerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /grounded-studio/gpu-worker
+      RetentionInDays: 7
+  LaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateName: !Sub 'grounded-studio-gpu-${AWS::StackName}'
+      LaunchTemplateData:
+        ImageId: !Ref AmiId
+        InstanceType: !Ref InstanceType
+        IamInstanceProfile:
+          Arn: !GetAtt WorkerProfile.Arn
+        MetadataOptions:
+          HttpTokens: required
+          HttpPutResponseHopLimit: 1
+        Monitoring:
+          Enabled: true
+        InstanceMarketOptions: !If
+          - UseSpot
+          - MarketType: spot
+            SpotOptions:
+              SpotInstanceType: one-time
+              InstanceInterruptionBehavior: terminate
+          - !Ref AWS::NoValue
+        NetworkInterfaces:
+          - DeviceIndex: 0
+            AssociatePublicIpAddress: false
+            SubnetId: !Ref Subnet
+            Groups: [!Ref WorkerSG]
+        BlockDeviceMappings:
+          - DeviceName: /dev/sda1
+            Ebs:
+              VolumeSize: 120
+              VolumeType: gp3
+              Encrypted: true
+              DeleteOnTermination: true
+        UserData:
+          Fn::Base64: !Sub |
+            #!/bin/bash
+            set -euo pipefail
+            export AWS_DEFAULT_REGION="${AWS::Region}"
+            export MEDIA_BUCKET="${MediaBucket}"
+            export MODEL_CACHE_BUCKET="${ModelCacheBucket}"
+            export JOB_QUEUE_NAME="${JobQueueName}"
+            export IDLE_SHUTDOWN_SECONDS=600
+            export MAX_JOB_SECONDS=900
+            # Pull pinned worker container from private ECR and start daemon.
+            # Container enforces ComfyUI loopback-only, idle shutdown, and max job cap.
+            echo "Grounded Studio GPU worker bootstrapped at $(date -u)"
+  GpuAsg:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    Properties:
+      AutoScalingGroupName: !Sub 'grounded-studio-gpu-${AWS::StackName}'
+      VPCZoneIdentifier: [!Ref Subnet]
+      MinSize: '0'
+      DesiredCapacity: '0'
+      MaxSize: '1'
+      MaxInstanceLifetime: !Ref MaxLifetimeSeconds
+      Cooldown: '300'
+      LaunchTemplate:
+        LaunchTemplateId: !Ref LaunchTemplate
+        Version: !GetAtt LaunchTemplate.LatestVersionNumber
+      Tags:
+        - Key: Project
+          Value: grounded-studio
+          PropagateAtLaunch: true
+        - Key: CostGuard
+          Value: scale-to-zero
+          PropagateAtLaunch: true
+  ScaleOutPolicy:
+    Type: AWS::AutoScaling::ScalingPolicy
+    Properties:
+      AutoScalingGroupName: !Ref GpuAsg
+      PolicyType: SimpleScaling
+      AdjustmentType: ExactCapacity
+      ScalingAdjustment: 1
+      Cooldown: 120
+  ScaleInPolicy:
+    Type: AWS::AutoScaling::ScalingPolicy
+    Properties:
+      AutoScalingGroupName: !Ref GpuAsg
+      PolicyType: SimpleScaling
+      AdjustmentType: ExactCapacity
+      ScalingAdjustment: 0
+      Cooldown: 300
+  QueueHasWorkAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Scale GPU worker from 0 to 1 when generation jobs wait in SQS
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !Ref JobQueueName
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      AlarmActions: [!Ref ScaleOutPolicy]
+  QueueIdleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Scale GPU worker back to 0 after 10 minutes idle
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !Ref JobQueueName
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 0
+      ComparisonOperator: LessThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref ScaleInPolicy]
+Outputs:
+  AutoScalingGroupName:
+    Value: !Ref GpuAsg
+  WorkerRoleArn:
+    Value: !GetAtt WorkerRole.Arn
+  WorkerSecurityGroupId:
+    Value: !Ref WorkerSG

@@ -1,0 +1,48 @@
+MY PRODUCT   /   Founder edition 1.0
+
+1   Open MY-PRODUCT.html in a browser. A new copy has no evidence yet.
+    Keep the folder private. Give a coding assistant access to the whole
+    unzipped folder, including the hidden .product-framework directory.
+
+2   Copy this message and fill in the last sentence.
+
+    “Read AGENTS.md. Set up the project monitor in this project, confirm
+    it is running and show me the dashboard. Preserve my existing files.
+    Before building, write down my original words, ask what success looks
+    like and give me an example that should fail. Explain costs, risks,
+    who sees the data and how I can try it myself. Keep unresolved issues
+    in the handoff. Never approve your own work. My idea is …”
+
+3   Refresh the page after a change. Look first at What needs attention.
+    A file change means something was edited. A local pass means the
+    recorded test command returned success. Check what it actually tested.
+    Ask another person you trust to repeat the test and inspect the code
+    before signing. A signature records approval, not a guarantee.
+
+    Example • only paying customers can download a report.
+    Ask the builder to try the download both ways. Can a free customer
+    still get it by opening the link directly? A hidden button alone
+    does not answer that question. Ask for the response and test result.
+
+4   Switching tools? Give the new assistant the same updated project.
+    Say “Read AGENTS.md, run start and summarize the last change, the
+    evidence, the unresolved issues and the next decision. Check the real
+    files before you change anything.” Put your own notes in folder 02.
+
+The monitor runs on the computer where started. It needs Git, Python
+3.10+ and a local project. Restart it after a reboot or a new workspace.
+A chat without file access cannot update these records. Ask for the
+monitor health time if the page seems old. Never share a working copy
+publicly. The blank distribution is the copy to share.
+
+Reading your evidence
+Expected is what you asked for. Claimed is what the builder says happens.
+Observed is what a test reported. Compare the three for each example.
+If the examples miss your concern, ask for another test. A matching
+example cannot establish that the explanation is true in every situation.
+
+Ask your coding assistant:
+“Find the last decision about booking. Before you change anything, use
+recall and impact. Tell me what else could break, show the relevant
+functions, and list tests we should run first. Explain anything you
+cannot see.” Replace booking with a feature in your app.

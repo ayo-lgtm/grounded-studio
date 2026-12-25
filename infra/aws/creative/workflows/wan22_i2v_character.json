@@ -1,0 +1,13 @@
+{
+  "_meta": {"template": "wan22_i2v_character", "version": "1.0.0", "model": "wan2.2-i2v-a14b", "license": "Apache-2.0", "prompt_node": "6", "seed_node": "3", "image_node": "15", "verified_on_gpu": false},
+  "3": {"class_type": "KSamplerAdvanced", "inputs": {"add_noise": "enable", "noise_seed": 42, "steps": 24, "cfg": 4.0, "sampler_name": "euler", "scheduler": "simple", "start_at_step": 0, "end_at_step": 24, "return_with_leftover_noise": "disable", "model": ["10", 0], "positive": ["6", 0], "negative": ["7", 0], "latent_image": ["16", 0]}},
+  "6": {"class_type": "CLIPTextEncode", "inputs": {"text": "PROMPT_PLACEHOLDER", "clip": ["11", 0]}},
+  "7": {"class_type": "CLIPTextEncode", "inputs": {"text": "identity drift, extra limbs, static image zoom, flicker, watermark", "clip": ["11", 0]}},
+  "10": {"class_type": "UNETLoader", "inputs": {"unet_name": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors", "weight_dtype": "fp8_e4m3fn"}},
+  "11": {"class_type": "CLIPLoader", "inputs": {"clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors", "type": "wan"}},
+  "12": {"class_type": "VAELoader", "inputs": {"vae_name": "wan_2.1_vae.safetensors"}},
+  "15": {"class_type": "LoadImage", "inputs": {"image": "character_ref.png"}},
+  "16": {"class_type": "WanImageToVideo", "inputs": {"positive": ["6", 0], "negative": ["7", 0], "vae": ["12", 0], "start_image": ["15", 0], "width": 832, "height": 480, "length": 81, "batch_size": 1}},
+  "17": {"class_type": "VAEDecode", "inputs": {"samples": ["3", 0], "vae": ["12", 0]}},
+  "18": {"class_type": "VHS_VideoCombine", "inputs": {"images": ["17", 0], "frame_rate": 24, "format": "video/h264-mp4", "filename_prefix": "grounded_wan22_i2v"}}
+}

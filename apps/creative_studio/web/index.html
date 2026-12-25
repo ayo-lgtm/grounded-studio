@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounded Studio — Creative Production Workstation</title>
+<style>
+  :root {
+    --bg: #0c0d10;
+    --panel: #15171c;
+    --panel-alt: #1b1e25;
+    --line: #2a2e38;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #6cf0c2;
+    --accent-ink: #081511;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: var(--panel-alt); border: 1px solid var(--line); border-radius: 7px; padding: 7px 12px; }
+  button:hover { border-color: #4b5563; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 650; }
+  .danger { background: #3b171b; border-color: #7f1d1d; color: #fecaca; }
+  .app { display: grid; grid-template-rows: 52px 1fr; min-height: 100dvh; }
+  header { display: flex; align-items: center; gap: 14px; padding: 0 16px; background: #101216; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+  .dot { width: 9px; height: 9px; border-radius: 99px; background: var(--accent); display: inline-block; }
+  nav[role="tablist"] { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
+  nav[role="tablist"] button { position: relative; background: transparent; border: 0; color: var(--muted); white-space: nowrap; padding: 14px 10px; border-radius: 0; }
+  nav[role="tablist"] button[aria-selected="true"] { color: var(--text); }
+  nav[role="tablist"] button[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 6px 0; border-block-end: 3px solid var(--accent); }
+  .pill { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: #1f2937; color: var(--accent); border: 1px solid #2b3f39; white-space: nowrap; }
+  .pill.warn { color: #fde68a; border-color: #5f4318; background: #291f10; }
+  main { padding: 14px; overflow: auto; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .studio-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr) 310px; gap: 12px; }
+  .preview-box { background: #07080b; border: 1px solid var(--line); border-radius: 8px; aspect-ratio: 16/9; display: grid; place-items: center; overflow: hidden; }
+  .preview-box video { width: 100%; height: 100%; background: #000; }
+  .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .timeline { margin-top: 12px; }
+  .track { display: grid; grid-template-columns: 76px 1fr; gap: 8px; align-items: center; margin: 6px 0; }
+  .track-name { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .lane { display: flex; gap: 6px; overflow-x: auto; padding: 6px; background: #0f1116; border: 1px solid var(--line); border-radius: 7px; min-height: 40px; }
+  .clip { background: #1e2a38; border: 1px solid #35506d; border-radius: 6px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+  .clip.audio { background: #173026; border-color: #2c664e; }
+  .clip.subtitle { background: #2b2416; border-color: #6b5324; }
+  .field { display: block; margin-bottom: 10px; }
+  .field span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input[type="text"], input[type="number"], select, textarea { width: 100%; background: #0f1116; border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; min-width: 0; }
+  .list-item { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; background: var(--panel-alt); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .wf-canvas { display: flex; gap: 10px; overflow-x: auto; padding: 14px; background: #0b0d12; border: 1px dashed #374151; border-radius: 8px; }
+  .wf-node { min-width: 145px; padding: 10px; border-radius: 8px; background: #161d29; border: 1px solid #334155; }
+  .wf-node.done { border-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 18px; max-width: 480px; width: calc(100% - 24px); }
+  dialog::backdrop { background: rgba(0, 0, 0, .65); }
+  [hidden] { display: none !important; }
+  @media (max-width: 980px) {
+    .studio-grid, .grid-2 { grid-template-columns: 1fr; }
+    .app { grid-template-rows: auto 1fr; }
+    header { flex-wrap: wrap; padding: 8px 12px 0; gap: 8px; }
+    nav[role="tablist"] { order: 3; flex: 1 0 100%; border-top: 1px solid var(--line); }
+    nav[role="tablist"] button { padding: 10px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><i class="dot"></i>Grounded Studio</div>
+    <nav role="tablist" aria-label="Studio sections">
+      <button type="button" role="tab" id="tab-studio" aria-selected="true" data-panel="panel-studio">Workspace</button>
+      <button type="button" role="tab" id="tab-characters" aria-selected="false" data-panel="panel-characters">Characters</button>
+      <button type="button" role="tab" id="tab-workflows" aria-selected="false" data-panel="panel-workflows">Workflows</button>
+      <button type="button" role="tab" id="tab-ads" aria-selected="false" data-panel="panel-ads">Ads &amp; Shorts</button>
+      <button type="button" role="tab" id="tab-models" aria-selected="false" data-panel="panel-models">Models &amp; Costs</button>
+      <button type="button" role="tab" id="tab-settings" aria-selected="false" data-panel="panel-settings">Settings / BYOK</button>
+    </nav>
+    <span class="pill warn" id="gpu-pill">GPU Quota Pending</span>
+    <span class="pill" id="mode-toggle" role="button" tabindex="0" title="Switch Simple / Pro mode">Pro Mode</span>
+  </header>
+
+  <main>
+    <!-- WORKSPACE -->
+    <section id="panel-studio" role="tabpanel" aria-labelledby="tab-studio">
+      <div class="studio-grid" id="studio-grid">
+        <aside class="panel" id="left-browser">
+          <h3 style="margin:0 0 10px">Assets &amp; Runs</h3>
+          <div id="runs-list" class="muted">No runs yet. Generate a clip to see it here.</div>
+        </aside>
+
+        <section>
+          <div class="panel">
+            <div class="preview-box" id="preview-box">
+              <video id="preview-video" controls playsinline hidden></video>
+              <div id="preview-empty" style="text-align:center;padding:24px">
+                <div style="font-size:18px;font-weight:650;margin-bottom:6px">Independent AI Creative Studio</div>
+                <div class="muted">Describe a scene, set a budget, and render a verified MP4 with real motion, narration &amp; captions.</div>
+              </div>
+            </div>
+            <div class="transport">
+              <button type="button" id="btn-undo">Undo</button>
+              <button type="button" id="btn-redo">Redo</button>
+              <input type="text" id="nl-edit" placeholder="Localized edit: e.g. 'Replace the third scene and make the opening more dramatic'" style="flex:1;min-width:180px">
+              <button type="button" id="btn-apply-edit">Apply Edit</button>
+            </div>
+            <div id="edit-feedback" class="muted" style="margin-top:8px" aria-live="polite"></div>
+          </div>
+
+          <div class="panel timeline" id="timeline-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong>Multi-Track Timeline</strong>
+              <span class="muted" id="tl-meta">16:9 · 24 fps · 9.0s</span>
+            </div>
+            <div id="timeline-tracks"></div>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <h3 style="margin:0 0 10px">Generate &amp; Inspect</h3>
+          <label class="field"><span>Creative Prompt</span><textarea id="prompt" rows="3" placeholder="Create a dramatic rooftop anime duel between Kaze and Ren"></textarea></label>
+          <div class="row">
+            <label class="field"><span>Quality Mode</span><select id="mode">
+              <option value="draft">Draft</option>
+              <option value="economy">Economy</option>
+              <option value="balanced" selected>Balanced</option>
+              <option value="professional">Professional</option>
+              <option value="cinematic">Cinematic</option>
+              <option value="self_hosted_only">Self-hosted only</option>
+            </select></label>
+            <label class="field"><span>Budget ($)</span><input type="number" id="budget" value="2.00" step="0.25" min="0"></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Duration (s)</span><input type="number" id="duration" value="4" min="2" max="30"></label>
+            <label class="field"><span>Aspect</span><select id="aspect"><option value="16:9">16:9</option><option value="9:16">9:16</option></select></label>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <button type="button" id="btn-estimate">Estimate Cost</button>
+            <button type="button" id="btn-produce" class="primary">Generate MP4</button>
+          </div>
+          <div id="cost-readout" class="list-item muted" style="margin-top:10px" aria-live="polite">Click Estimate Cost to preview model selection, license, and itemized USD cost.</div>
+          <a id="download-link" class="primary" style="display:block;text-align:center;text-decoration:none;padding:9px;border-radius:7px;margin-top:8px" hidden>Download Master MP4</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHARACTERS -->
+    <section id="panel-characters" role="tabpanel" aria-labelledby="tab-characters" hidden>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div><h2 style="margin:0">Character Bible &amp; Continuity</h2><div class="muted">Persistent character identity, wardrobe, palettes &amp; rig colors across scenes.</div></div>
+          <button type="button" class="primary" id="btn-new-char">+ New Character</button>
+        </div>
+        <div id="characters-grid" class="grid-cards"></div>
+      </div>
+    </section>
+
+    <!-- WORKFLOWS -->
+    <section id="panel-workflows" role="tabpanel" aria-labelledby="tab-workflows" hidden>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div><h2 style="margin:0">Visual Production Workflow Builder</h2><div class="muted">18 node types, topological DAG execution, node-level status &amp; resumability.</div></div>
+          <button type="button" class="primary" id="btn-run-wf">Execute Workflow</button>
+        </div>
+        <div id="wf-canvas" class="wf-canvas"></div>
+        <div id="wf-status" class="muted" style="margin-top:10px" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ADS & SHORTS -->
+    <section id="panel-ads" role="tabpanel" aria-labelledby="tab-ads" hidden>
+      <div class="grid-2">
+        <div class="panel">
+          <h2 style="margin-top:0">Advertising Studio</h2>
+          <div class="row">
+            <label class="field"><span>First-Party Brand</span><select id="ad-brand"><option value="heft">HEFT (Fitness)</option><option value="lexura">Lexura (Legal Tech)</option><option value="grounded-studio">Grounded Studio</option></select></label>
+            <label class="field"><span>Spot Length</span><select id="ad-dur"><option value="6">6s</option><option value="15" selected>15s</option><option value="30">30s</option><option value="60">60s</option></select></label>
+          </div>
+          <button type="button" class="primary" id="btn-ad-plan">Build Campaign Plan</button>
+          <pre id="ad-out" class="list-item muted" style="white-space:pre-wrap;margin-top:10px;max-height:300px;overflow:auto"></pre>
+        </div>
+        <div class="panel">
+          <h2 style="margin-top:0">Short-Form Content Studio</h2>
+          <div class="row">
+            <label class="field"><span>Topic</span><input type="text" id="short-topic" value="Why self-hosted AI cuts video spend"></label>
+            <label class="field"><span>Platform</span><select id="short-platform"><option value="youtube_shorts">YouTube Shorts</option><option value="tiktok">TikTok</option><option value="instagram_reels">Instagram Reels</option><option value="linkedin_video">LinkedIn Video</option></select></label>
+          </div>
+          <button type="button" class="primary" id="btn-short-plan">Generate Hook &amp; Pack</button>
+          <pre id="short-out" class="list-item muted" style="white-space:pre-wrap;margin-top:10px;max-height:300px;overflow:auto"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODELS & COSTS -->
+    <section id="panel-models" role="tabpanel" aria-labelledby="tab-models" hidden>
+      <div class="panel" style="margin-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+        <div>
+          <h2 style="margin:0">FinOps Guard &amp; GPU Kill Switch</h2>
+          <div class="muted" id="budget-readout">Loading budget ledger…</div>
+        </div>
+        <button type="button" class="danger" id="btn-kill-switch">Emergency Suspend Generation</button>
+      </div>
+      <div class="panel" style="overflow-x:auto">
+        <h3 style="margin-top:0">Model Registry (Commercial Licensing &amp; 4-vCPU AWS Fit)</h3>
+        <table>
+          <thead><tr><th>Model</th><th>Family</th><th>License</th><th>Commercial</th><th>Min VRAM</th><th>Status</th></tr></thead>
+          <tbody id="models-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SETTINGS / BYOK -->
+    <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <div class="panel">
+        <h2 style="margin-top:0">Security &amp; Bring Your Own Key (BYOK)</h2>
+        <p class="muted">External provider API keys live exclusively in the isolated <code>services/byok_gateway/</code> service with AES-256-GCM envelope encryption, tenant isolation, spending limits, and instant revocation. Confidential Grounded Studio briefings never access BYOK credentials.</p>
+        <div class="grid-cards" style="margin-top:12px">
+          <div class="list-item"><strong>Deployment Mode</strong><div class="muted">Private / Offline-first. Zero remote CDNs or external fonts loaded in this UI.</div></div>
+          <div class="list-item"><strong>AWS GPU Quota</strong><div class="muted">Support Case <code>179820197800523</code> (4 On-Demand G/VT vCPUs, <code>us-east-2</code>): PENDING.</div></div>
+          <div class="list-item"><strong>Public Landing Page</strong><div class="muted"><a href="/landing" style="color:var(--accent)">Open Grounded Studio Website →</a></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="char-dialog">
+  <form method="dialog" id="char-form">
+    <h3 style="margin-top:0">Add Character to Bible</h3>
+    <label class="field"><span>Name</span><input type="text" id="c-name" required></label>
+    <label class="field"><span>Identity Description</span><textarea id="c-desc" rows="2" required></textarea></label>
+    <div class="row">
+      <label class="field"><span>Clothing</span><input type="text" id="c-clothes" placeholder="jacket, scarf"></label>
+      <label class="field"><span>Accent Color</span><input type="color" id="c-accent" value="#6cf0c2" style="width:100%;height:38px;padding:2px"></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="c-cancel">Cancel</button>
+      <button type="submit" class="primary">Save Character</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let simpleMode = false;
+let suspended = false;
+
+$$('nav[role="tablist"] button').forEach(btn => {
+  btn.onclick = () => {
+    $$('nav[role="tablist"] button').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+    $$('[role="tabpanel"]').forEach(p => p.hidden = p.id !== btn.dataset.panel);
+  };
+});
+
+$('#mode-toggle').onclick = () => {
+  simpleMode = !simpleMode;
+  $('#mode-toggle').textContent = simpleMode ? 'Simple Mode' : 'Pro Mode';
+  $('#left-browser').hidden = simpleMode;
+  $('#timeline-panel').hidden = simpleMode;
+  $('#studio-grid').style.gridTemplateColumns = simpleMode ? 'minmax(0, 1.3fr) 340px' : '';
+};
+
+async function api(path, opts) {
+  const r = await fetch(path, { headers: {'Content-Type': 'application/json'}, ...opts });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.detail || 'Request failed');
+  return data;
+}
+
+function renderTimeline(tl) {
+  $('#tl-meta').textContent = `${tl.aspect} · ${tl.fps} fps · ${tl.total_duration_sec}s · v${tl.version}`;
+  const wrap = $('#timeline-tracks');
+  wrap.replaceChildren();
+  for (const [track, clips] of Object.entries(tl.tracks)) {
+    if (!clips.length && !['video','audio','subtitle'].includes(track)) continue;
+    const row = document.createElement('div'); row.className = 'track';
+    const name = document.createElement('div'); name.className = 'track-name'; name.textContent = track;
+    const lane = document.createElement('div'); lane.className = 'lane';
+    clips.forEach(c => {
+      const el = document.createElement('div'); el.className = 'clip ' + track;
+      el.textContent = `${c.label || c.clip_id} (${c.duration_sec}s${c.color_grade !== 'neutral' ? ' · ' + c.color_grade : ''})`;
+      lane.append(el);
+    });
+    row.append(name, lane); wrap.append(row);
+  }
+}
+
+function renderCharacters(data) {
+  const grid = $('#characters-grid'); grid.replaceChildren();
+  Object.values(data.characters || {}).forEach(c => {
+    const card = document.createElement('div'); card.className = 'list-item';
+    const sw = document.createElement('span'); sw.style.cssText = `display:inline-block;width:10px;height:10px;border-radius:99px;background:${(c.rig||{}).accent||'#6cf0c2'};margin-right:6px`;
+    const title = document.createElement('strong'); title.append(sw, c.name + ` (v${c.version})`);
+    const desc = document.createElement('div'); desc.className = 'muted'; desc.textContent = c.identity_description;
+    const meta = document.createElement('div'); meta.className = 'muted'; meta.style.marginTop = '4px'; meta.textContent = `Clothing: ${c.clothing || 'unspecified'} · Voice: ${c.voice_profile}`;
+    card.append(title, desc, meta); grid.append(card);
+  });
+}
+
+function renderWorkflow(wf) {
+  const c = $('#wf-canvas'); c.replaceChildren();
+  (wf.nodes || []).forEach(n => {
+    const el = document.createElement('div'); el.className = 'wf-node ' + (n.status === 'completed' ? 'done' : '');
+    const t = document.createElement('strong'); t.textContent = n.label;
+    const m = document.createElement('div'); m.className = 'muted'; m.textContent = `${n.node_type} · ${n.status}`;
+    el.append(t, m); c.append(el);
+  });
+}
+
+function renderModels(data) {
+  const tb = $('#models-tbody'); tb.replaceChildren();
+  (data.models || []).forEach(m => {
+    const tr = document.createElement('tr');
+    [m.name, m.family, m.license, String(m.commercial_use), String((m.hardware||{}).min_vram_gb || 0) + ' GB', m.deployment_status].forEach(val => {
+      const td = document.createElement('td'); td.textContent = val; tr.append(td);
+    });
+    tb.append(tr);
+  });
+}
+
+function renderRuns(runs) {
+  const box = $('#runs-list');
+  if (!runs || !runs.length) { box.textContent = 'No runs yet. Generate a clip to see it here.'; return; }
+  box.replaceChildren();
+  runs.forEach(r => {
+    const div = document.createElement('div'); div.className = 'list-item';
+    div.textContent = `${r.state.toUpperCase()} · ${r.prompt.slice(0, 38)} ($${Number(r.actual_cost_usd||0).toFixed(4)})`;
+    box.append(div);
+  });
+}
+
+function updateBudget(b) {
+  suspended = !!b.emergency_suspend;
+  $('#budget-readout').textContent = `Actual: $${b.total_actual_usd.toFixed(4)} · Reserved: $${b.total_reserved_usd.toFixed(4)} · Active GPU Workers: ${b.running_gpu_workers} · Kill Switch: ${suspended ? 'ACTIVE' : 'off'}`;
+  $('#btn-kill-switch').textContent = suspended ? 'Resume Generation' : 'Emergency Suspend Generation';
+}
+
+$('#btn-estimate').onclick = async () => {
+  try {
+    const res = await api('/api/creative/route', { method: 'POST', body: JSON.stringify({
+      prompt: $('#prompt').value || 'Create a short animated promo',
+      mode: $('#mode').value,
+      duration_sec: Number($('#duration').value),
+      aspect_ratio: $('#aspect').value,
+      budget_usd: Number($('#budget').value),
+    }) });
+    const d = res.decision;
+    $('#cost-readout').textContent = `Model: ${d.selected_model_name} | Est: $${d.estimated_cost.total_usd.toFixed(4)} | Approved: ${d.budget_approved} | Shots: ${res.shots.length} | ${d.license_note}`;
+  } catch (e) { $('#cost-readout').textContent = 'Error: ' + e.message; }
+};
+
+$('#btn-produce').onclick = async () => {
+  $('#btn-produce').disabled = true;
+  $('#cost-readout').textContent = 'Running 35-stage autonomous production & FFmpeg master…';
+  try {
+    const res = await api('/api/creative/produce', { method: 'POST', body: JSON.stringify({
+      prompt: $('#prompt').value || 'Create a rooftop anime duel between Kaze and Ren',
+      duration_sec: Number($('#duration').value),
+      aspect_ratio: $('#aspect').value,
+      budget_usd: Number($('#budget').value),
+      mode: $('#mode').value,
+      render_media: true,
+    }) });
+    $('#cost-readout').textContent = `DONE (${res.stages_completed} stages) · Actual $${res.actual_cost_usd.toFixed(4)} · QA Score: ${(res.qa.scorecard||{}).total}/100`;
+    if (res.download_url) {
+      $('#preview-empty').hidden = true;
+      $('#preview-video').hidden = false;
+      $('#preview-video').src = res.download_url;
+      $('#download-link').href = res.download_url;
+      $('#download-link').hidden = false;
+    }
+    const ov = await api('/api/creative/overview');
+    renderRuns(ov.runs); updateBudget(ov.budget_summary);
+  } catch (e) { $('#cost-readout').textContent = 'Error: ' + e.message; }
+  finally { $('#btn-produce').disabled = false; }
+};
+
+$('#btn-apply-edit').onclick = async () => {
+  const txt = $('#nl-edit').value.trim(); if (!txt) return;
+  const res = await api('/api/creative/timeline/edit', { method: 'POST', body: JSON.stringify({ instruction: txt }) });
+  renderTimeline(res.timeline);
+  $('#edit-feedback').textContent = `Actions: ${res.plan.actions.join(', ')} · Preserved unaffected: ${res.plan.preserved_unaffected_ids.length}`;
+};
+$('#btn-undo').onclick = async () => { renderTimeline((await api('/api/creative/timeline/undo', { method: 'POST' })).timeline); };
+$('#btn-redo').onclick = async () => { renderTimeline((await api('/api/creative/timeline/redo', { method: 'POST' })).timeline); };
+$('#btn-run-wf').onclick = async () => {
+  const res = await api('/api/creative/workflow/run', { method: 'POST' });
+  renderWorkflow(res.workflow);
+  $('#wf-status').textContent = `Completed ${res.execution.completed_nodes.length} nodes in ${res.execution.duration_ms} ms.`;
+};
+$('#btn-ad-plan').onclick = async () => {
+  const res = await api('/api/creative/ads/plan', { method: 'POST', body: JSON.stringify({ brand_key: $('#ad-brand').value, duration_sec: Number($('#ad-dur').value) }) });
+  $('#ad-out').textContent = JSON.stringify(res, null, 2);
+};
+$('#btn-short-plan').onclick = async () => {
+  const res = await api('/api/creative/shorts/plan', { method: 'POST', body: JSON.stringify({ topic: $('#short-topic').value, platform: $('#short-platform').value }) });
+  $('#short-out').textContent = JSON.stringify(res, null, 2);
+};
+$('#btn-kill-switch').onclick = async () => {
+  updateBudget(await api('/api/creative/finops/suspend', { method: 'POST', body: JSON.stringify({ suspended: !suspended }) }));
+};
+$('#btn-new-char').onclick = () => $('#char-dialog').showModal();
+$('#c-cancel').onclick = () => $('#char-dialog').close();
+$('#char-form').onsubmit = async (e) => {
+  e.preventDefault();
+  await api('/api/creative/characters', { method: 'POST', body: JSON.stringify({
+    name: $('#c-name').value, identity_description: $('#c-desc').value, clothing: $('#c-clothes').value, accent: $('#c-accent').value
+  }) });
+  $('#char-dialog').close();
+  renderCharacters(await api('/api/creative/characters'));
+};
+
+(async () => {
+  const [ov, tl, ch, wf, md] = await Promise.all([
+    api('/api/creative/overview'),
+    api('/api/creative/timeline'),
+    api('/api/creative/characters'),
+    api('/api/creative/workflow'),
+    api('/api/creative/models'),
+  ]);
+  renderRuns(ov.runs); updateBudget(ov.budget_summary);
+  renderTimeline(tl); renderCharacters(ch); renderWorkflow(wf); renderModels(md);
+})();
+</script>
+</body>
+</html>

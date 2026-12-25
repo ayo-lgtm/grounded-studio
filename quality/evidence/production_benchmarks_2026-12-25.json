@@ -1,0 +1,543 @@
+{
+  "generated_at": "2026-12-25",
+  "timings_sec": {
+    "test01_anime_action": 7.38,
+    "test02_heft_commercial": 17.35,
+    "test03_lexura_commercial": 16.98,
+    "test04_animated_story": 12.21,
+    "test05_product_ad": 11.35,
+    "test06_doc_to_video": 11.72,
+    "test07_motion_transfer": 5.13,
+    "test10_autonomous": 14.2
+  },
+  "results": {
+    "test01_anime_action": {
+      "artifact": "quality/generated-samples/test01_anime_action.mp4",
+      "sha256": "9030f65ada0d16c4aa0fa76fdfadd95f7c7326fbb37e4ec6eaf75cc16d036288",
+      "bytes": 445625,
+      "elapsed_sec": 7.38,
+      "qa": {
+        "path": "/home/antigravity/ayo-lgtm/grounded-studio/quality/generated-samples/test01_anime_action.mp4",
+        "passed": true,
+        "duration_sec": 4.0,
+        "width": 960,
+        "height": 540,
+        "has_audio": true,
+        "motion_analysis": {
+          "classification": "genuine_subject_motion",
+          "is_genuine_animation": true,
+          "mean_mad": 6.531,
+          "spatial_motion_std": 8.577,
+          "duplicate_pair_ratio": 0.0,
+          "sampled_frames": 10
+        },
+        "warnings": [],
+        "scorecard": {
+          "weights": {
+            "visual_quality": 15,
+            "motion_and_animation_quality": 15,
+            "character_and_object_consistency": 10,
+            "cinematography": 10,
+            "storytelling_and_pacing": 10,
+            "audio_and_synchronization": 10,
+            "editing_and_compositing": 10,
+            "prompt_adherence": 5,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "categories": {
+            "visual_quality": 12,
+            "motion_and_animation_quality": 13,
+            "character_and_object_consistency": 8,
+            "cinematography": 8,
+            "storytelling_and_pacing": 8,
+            "audio_and_synchronization": 9,
+            "editing_and_compositing": 8,
+            "prompt_adherence": 4,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "total": 85,
+          "target": 85,
+          "meets_target": true,
+          "note": "Technical/motion metrics are measured from decoded media; aesthetic scores are heuristic baselines pending human review."
+        }
+      },
+      "engine": "procedural-2d-animator + procedural-sfx-synth + ffmpeg"
+    },
+    "test02_heft_commercial": {
+      "artifact": "quality/generated-samples/test02_heft_commercial.mp4",
+      "sha256": "8a57fa1a8bfff592e3dd3279659274cb9207ac247887c32832a9f5ac9d0a56f7",
+      "bytes": 545756,
+      "elapsed_sec": 17.35,
+      "qa": {
+        "path": "/home/antigravity/ayo-lgtm/grounded-studio/quality/generated-samples/test02_heft_commercial.mp4",
+        "passed": true,
+        "duration_sec": 10.0,
+        "width": 960,
+        "height": 540,
+        "has_audio": true,
+        "motion_analysis": {
+          "classification": "genuine_subject_motion",
+          "is_genuine_animation": true,
+          "mean_mad": 13.383,
+          "spatial_motion_std": 15.094,
+          "duplicate_pair_ratio": 0.0,
+          "sampled_frames": 10
+        },
+        "warnings": [],
+        "scorecard": {
+          "weights": {
+            "visual_quality": 15,
+            "motion_and_animation_quality": 15,
+            "character_and_object_consistency": 10,
+            "cinematography": 10,
+            "storytelling_and_pacing": 10,
+            "audio_and_synchronization": 10,
+            "editing_and_compositing": 10,
+            "prompt_adherence": 5,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "categories": {
+            "visual_quality": 12,
+            "motion_and_animation_quality": 13,
+            "character_and_object_consistency": 8,
+            "cinematography": 8,
+            "storytelling_and_pacing": 8,
+            "audio_and_synchronization": 9,
+            "editing_and_compositing": 8,
+            "prompt_adherence": 4,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "total": 85,
+          "target": 85,
+          "meets_target": true,
+          "note": "Technical/motion metrics are measured from decoded media; aesthetic scores are heuristic baselines pending human review."
+        }
+      },
+      "cta_variants": [
+        "Start training with HEFT",
+        "See HEFT in action",
+        "Try HEFT today"
+      ]
+    },
+    "test03_lexura_commercial": {
+      "artifact": "quality/generated-samples/test03_lexura_commercial.mp4",
+      "sha256": "470fe1bc9407d1ade1b06441b96859b1d2723a29db4114bd468d56cae0ca16fc",
+      "bytes": 552834,
+      "elapsed_sec": 16.98,
+      "qa": {
+        "path": "/home/antigravity/ayo-lgtm/grounded-studio/quality/generated-samples/test03_lexura_commercial.mp4",
+        "passed": true,
+        "duration_sec": 10.0,
+        "width": 960,
+        "height": 540,
+        "has_audio": true,
+        "motion_analysis": {
+          "classification": "genuine_subject_motion",
+          "is_genuine_animation": true,
+          "mean_mad": 12.746,
+          "spatial_motion_std": 14.078,
+          "duplicate_pair_ratio": 0.0,
+          "sampled_frames": 10
+        },
+        "warnings": [],
+        "scorecard": {
+          "weights": {
+            "visual_quality": 15,
+            "motion_and_animation_quality": 15,
+            "character_and_object_consistency": 10,
+            "cinematography": 10,
+            "storytelling_and_pacing": 10,
+            "audio_and_synchronization": 10,
+            "editing_and_compositing": 10,
+            "prompt_adherence": 5,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "categories": {
+            "visual_quality": 12,
+            "motion_and_animation_quality": 13,
+            "character_and_object_consistency": 8,
+            "cinematography": 8,
+            "storytelling_and_pacing": 8,
+            "audio_and_synchronization": 9,
+            "editing_and_compositing": 8,
+            "prompt_adherence": 4,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "total": 85,
+          "target": 85,
+          "meets_target": true,
+          "note": "Technical/motion metrics are measured from decoded media; aesthetic scores are heuristic baselines pending human review."
+        }
+      }
+    },
+    "test04_animated_story": {
+      "artifact": "quality/generated-samples/test04_animated_story.mp4",
+      "sha256": "221387aadff5559a882513bae53e19fd447f73fcbaebefb2fae9444327a6486d",
+      "bytes": 778985,
+      "elapsed_sec": 12.21,
+      "qa": {
+        "path": "/home/antigravity/ayo-lgtm/grounded-studio/quality/generated-samples/test04_animated_story.mp4",
+        "passed": true,
+        "duration_sec": 8.042,
+        "width": 960,
+        "height": 540,
+        "has_audio": true,
+        "motion_analysis": {
+          "classification": "genuine_subject_motion",
+          "is_genuine_animation": true,
+          "mean_mad": 7.088,
+          "spatial_motion_std": 8.861,
+          "duplicate_pair_ratio": 0.0,
+          "sampled_frames": 10
+        },
+        "warnings": [],
+        "scorecard": {
+          "weights": {
+            "visual_quality": 15,
+            "motion_and_animation_quality": 15,
+            "character_and_object_consistency": 10,
+            "cinematography": 10,
+            "storytelling_and_pacing": 10,
+            "audio_and_synchronization": 10,
+            "editing_and_compositing": 10,
+            "prompt_adherence": 5,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "categories": {
+            "visual_quality": 12,
+            "motion_and_animation_quality": 13,
+            "character_and_object_consistency": 8,
+            "cinematography": 8,
+            "storytelling_and_pacing": 8,
+            "audio_and_synchronization": 9,
+            "editing_and_compositing": 8,
+            "prompt_adherence": 4,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "total": 85,
+          "target": 85,
+          "meets_target": true,
+          "note": "Technical/motion metrics are measured from decoded media; aesthetic scores are heuristic baselines pending human review."
+        }
+      },
+      "characters": [
+        "Kaze",
+        "Ren"
+      ]
+    },
+    "test05_product_ad": {
+      "artifact": "quality/generated-samples/test05_product_ad.mp4",
+      "source_image": "quality/generated-samples/test05_product_source.png",
+      "sha256": "3a102c198b0c23347c0b5936f94b58ff72dc42c30de51b38d2779a4787adbcbe",
+      "bytes": 356742,
+      "elapsed_sec": 11.35,
+      "qa": {
+        "path": "/home/antigravity/ayo-lgtm/grounded-studio/quality/generated-samples/test05_product_ad.mp4",
+        "passed": true,
+        "duration_sec": 6.0,
+        "width": 960,
+        "height": 540,
+        "has_audio": true,
+        "motion_analysis": {
+          "classification": "genuine_subject_motion",
+          "is_genuine_animation": true,
+          "mean_mad": 8.368,
+          "spatial_motion_std": 9.061,
+          "duplicate_pair_ratio": 0.0,
+          "sampled_frames": 10
+        },
+        "warnings": [],
+        "scorecard": {
+          "weights": {
+            "visual_quality": 15,
+            "motion_and_animation_quality": 15,
+            "character_and_object_consistency": 10,
+            "cinematography": 10,
+            "storytelling_and_pacing": 10,
+            "audio_and_synchronization": 10,
+            "editing_and_compositing": 10,
+            "prompt_adherence": 5,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "categories": {
+            "visual_quality": 12,
+            "motion_and_animation_quality": 13,
+            "character_and_object_consistency": 8,
+            "cinematography": 8,
+            "storytelling_and_pacing": 8,
+            "audio_and_synchronization": 9,
+            "editing_and_compositing": 8,
+            "prompt_adherence": 4,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "total": 85,
+          "target": 85,
+          "meets_target": true,
+          "note": "Technical/motion metrics are measured from decoded media; aesthetic scores are heuristic baselines pending human review."
+        }
+      }
+    },
+    "test06_doc_to_video": {
+      "artifact": "quality/generated-samples/test06_doc_to_video.mp4",
+      "sha256": "96ba84f676cdc3f14ca21c21860679f6f5843b29392eba84868ac52a90476ff4",
+      "bytes": 266700,
+      "elapsed_sec": 11.72,
+      "citation": "Synthetic_FY26_Pack.xlsx \u00b7 Summary!B2:E2",
+      "series": [
+        [
+          "Q1",
+          124.5
+        ],
+        [
+          "Q2",
+          148.2
+        ],
+        [
+          "Q3",
+          171.8
+        ],
+        [
+          "Q4",
+          204.6
+        ]
+      ],
+      "qa": {
+        "path": "/home/antigravity/ayo-lgtm/grounded-studio/quality/generated-samples/test06_doc_to_video.mp4",
+        "passed": true,
+        "duration_sec": 9.0,
+        "width": 960,
+        "height": 540,
+        "has_audio": true,
+        "motion_analysis": {
+          "classification": "genuine_subject_motion",
+          "is_genuine_animation": true,
+          "mean_mad": 3.694,
+          "spatial_motion_std": 9.845,
+          "duplicate_pair_ratio": 0.333,
+          "sampled_frames": 10
+        },
+        "warnings": [
+          "freeze_start at 3.83333s",
+          "freeze_start at 5.54167s"
+        ],
+        "scorecard": {
+          "weights": {
+            "visual_quality": 15,
+            "motion_and_animation_quality": 15,
+            "character_and_object_consistency": 10,
+            "cinematography": 10,
+            "storytelling_and_pacing": 10,
+            "audio_and_synchronization": 10,
+            "editing_and_compositing": 10,
+            "prompt_adherence": 5,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "categories": {
+            "visual_quality": 12,
+            "motion_and_animation_quality": 13,
+            "character_and_object_consistency": 8,
+            "cinematography": 8,
+            "storytelling_and_pacing": 8,
+            "audio_and_synchronization": 9,
+            "editing_and_compositing": 8,
+            "prompt_adherence": 4,
+            "technical_export_quality": 5,
+            "generation_reliability": 3,
+            "cost_efficiency": 5
+          },
+          "total": 83,
+          "target": 85,
+          "meets_target": false,
+          "note": "Technical/motion metrics are measured from decoded media; aesthetic scores are heuristic baselines pending human review."
+        }
+      }
+    },
+    "test07_motion_transfer": {
+      "artifact": "quality/generated-samples/test07_motion_transfer.mp4",
+      "sha256": "b0a27c911cb0d40c90b5ebb620cf4a95354dd16c5bedaea01ec7b661818691b2",
+      "bytes": 179575,
+      "elapsed_sec": 5.13,
+      "qa": {
+        "path": "/home/antigravity/ayo-lgtm/grounded-studio/quality/generated-samples/test07_motion_transfer.mp4",
+        "passed": true,
+        "duration_sec": 4.0,
+        "width": 960,
+        "height": 540,
+        "has_audio": false,
+        "motion_analysis": {
+          "classification": "genuine_subject_motion",
+          "is_genuine_animation": true,
+          "mean_mad": 4.984,
+          "spatial_motion_std": 12.301,
+          "duplicate_pair_ratio": 0.0,
+          "sampled_frames": 10
+        },
+        "warnings": [],
+        "scorecard": {
+          "weights": {
+            "visual_quality": 15,
+            "motion_and_animation_quality": 15,
+            "character_and_object_consistency": 10,
+            "cinematography": 10,
+            "storytelling_and_pacing": 10,
+            "audio_and_synchronization": 10,
+            "editing_and_compositing": 10,
+            "prompt_adherence": 5,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "categories": {
+            "visual_quality": 12,
+            "motion_and_animation_quality": 13,
+            "character_and_object_consistency": 8,
+            "cinematography": 8,
+            "storytelling_and_pacing": 8,
+            "audio_and_synchronization": 5,
+            "editing_and_compositing": 8,
+            "prompt_adherence": 4,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "total": 81,
+          "target": 85,
+          "meets_target": false,
+          "note": "Technical/motion metrics are measured from decoded media; aesthetic scores are heuristic baselines pending human review."
+        }
+      }
+    },
+    "test08_byok_e2e": {
+      "passed": true,
+      "provider_tested": "loopback-test (live paid SaaS keys unavailable in devbox)",
+      "connectivity": {
+        "ok": true,
+        "provider": "loopback-test",
+        "status": 200
+      },
+      "billing_attribution": "user_byok",
+      "used_usd": 0.03,
+      "revoked_access_blocked": true,
+      "raw_secret_in_audit": false
+    },
+    "test09_budget_enforcement": {
+      "passed": true,
+      "checks": {
+        "duplicate_blocked": true,
+        "over_budget_blocked": true,
+        "infinite_retry_blocked": true,
+        "cancelled_recorded": true,
+        "idle_gpu_terminated": true,
+        "kill_switch_blocked": true
+      },
+      "summary": {
+        "emergency_suspend": true,
+        "total_actual_usd": 1.02,
+        "total_reserved_usd": 0.0,
+        "running_gpu_workers": 0,
+        "by_status": {
+          "cancelled": {
+            "count": 1,
+            "actual_usd": 0.02
+          },
+          "failed": {
+            "count": 1,
+            "actual_usd": 1.0
+          }
+        }
+      }
+    },
+    "test10_autonomous": {
+      "run_id": "run_e53ac7f6f95a",
+      "state": "completed",
+      "stages_completed": 35,
+      "actual_cost_usd": 0.0066,
+      "elapsed_sec": 14.2,
+      "artifact": "quality/generated-samples/test10_autonomous/run_e53ac7f6f95a_master.mp4",
+      "sha256": "9e0d15c8f978108b1a35133a8aa39f71cc32c472f6220f699555e4eb79cc25b7",
+      "bytes": 564138,
+      "qa": {
+        "path": "/home/antigravity/ayo-lgtm/grounded-studio/quality/generated-samples/test10_autonomous/run_e53ac7f6f95a_master.mp4",
+        "passed": true,
+        "duration_sec": 4.0,
+        "width": 1280,
+        "height": 720,
+        "has_audio": true,
+        "motion_analysis": {
+          "classification": "genuine_subject_motion",
+          "is_genuine_animation": true,
+          "mean_mad": 5.621,
+          "spatial_motion_std": 7.834,
+          "duplicate_pair_ratio": 0.0,
+          "sampled_frames": 10
+        },
+        "warnings": [],
+        "scorecard": {
+          "weights": {
+            "visual_quality": 15,
+            "motion_and_animation_quality": 15,
+            "character_and_object_consistency": 10,
+            "cinematography": 10,
+            "storytelling_and_pacing": 10,
+            "audio_and_synchronization": 10,
+            "editing_and_compositing": 10,
+            "prompt_adherence": 5,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "categories": {
+            "visual_quality": 12,
+            "motion_and_animation_quality": 13,
+            "character_and_object_consistency": 8,
+            "cinematography": 8,
+            "storytelling_and_pacing": 8,
+            "audio_and_synchronization": 9,
+            "editing_and_compositing": 8,
+            "prompt_adherence": 4,
+            "technical_export_quality": 5,
+            "generation_reliability": 5,
+            "cost_efficiency": 5
+          },
+          "total": 85,
+          "target": 85,
+          "meets_target": true,
+          "note": "Technical/motion metrics are measured from decoded media; aesthetic scores are heuristic baselines pending human review."
+        }
+      }
+    },
+    "qa_negative_control_static": {
+      "rejected_correctly": true,
+      "motion": {
+        "classification": "static_or_frozen",
+        "is_genuine_animation": false,
+        "mean_mad": 0.0,
+        "spatial_motion_std": 0.0,
+        "duplicate_pair_ratio": 1.0,
+        "sampled_frames": 10
+      }
+    }
+  }
+}

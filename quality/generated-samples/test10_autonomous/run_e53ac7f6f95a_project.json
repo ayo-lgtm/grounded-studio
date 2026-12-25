@@ -1,0 +1,246 @@
+{
+  "run_id": "run_e53ac7f6f95a",
+  "prompt": "Create a dramatic rooftop anime duel between Kaze and Ren for $2",
+  "shots": [
+    {
+      "shot_id": "shot_01",
+      "scene_index": 0,
+      "duration_sec": 2.0,
+      "description": "Establishing tension across the skybridge \u2014 Create a dramatic rooftop anime duel between Kaze and Ren for $2",
+      "camera_move": "wide_establishing",
+      "lens_mm": 24,
+      "lighting": "stormlit amber rim vs deep cobalt sky",
+      "palette": [
+        "#0b1020",
+        "#22d3ee",
+        "#f97316"
+      ],
+      "characters": [
+        "kaze",
+        "sora_r"
+      ],
+      "environment_id": "neo_rooftop",
+      "wardrobe": {},
+      "props": [],
+      "time_of_day": "dusk",
+      "narration": "",
+      "sfx_cues": [],
+      "choreography": {
+        "environment": "neo_rooftop",
+        "initial_positions": {
+          "kaze": "left_third",
+          "sora_r": "right_third"
+        },
+        "exit_positions": {
+          "kaze": "center_left",
+          "sora_r": "center_right"
+        },
+        "movement_direction": "left_to_right_clash",
+        "beats": [
+          {
+            "phase": "anticipation",
+            "t_start": 0.0,
+            "t_end": 0.65,
+            "action": "Low crouch, weight coil, scarf snaps back"
+          },
+          {
+            "phase": "dash_attack",
+            "t_start": 0.65,
+            "t_end": 1.15,
+            "action": "High-speed forward dash with speed lines"
+          },
+          {
+            "phase": "defense_guard",
+            "t_start": 1.0,
+            "t_end": 1.25,
+            "action": "Defender raises gauntlet cross-guard"
+          },
+          {
+            "phase": "impact_frame",
+            "t_start": 1.25,
+            "t_end": 1.38,
+            "action": "2-frame stark contrast flash, shockwave ring, sparks"
+          },
+          {
+            "phase": "recoil_and_debris",
+            "t_start": 1.38,
+            "t_end": 2.15,
+            "action": "Knockback skid, dust plumes, flying concrete chips"
+          },
+          {
+            "phase": "recovery_pose",
+            "t_start": 2.15,
+            "t_end": 3.0,
+            "action": "Skid halt, breathing settle, follow-through scarf wave"
+          }
+        ],
+        "environmental_response": [
+          "concrete dust cloud",
+          "radial spark burst",
+          "ground crack decal"
+        ],
+        "camera_response": "micro-shake on impact_frame, 20% push-in on recovery",
+        "principles": [
+          "squash_and_stretch",
+          "anticipation",
+          "staging",
+          "pose_to_pose",
+          "follow_through",
+          "overlapping_action",
+          "slow_in_slow_out",
+          "arcs",
+          "secondary_action",
+          "timing",
+          "exaggeration",
+          "solid_drawing",
+          "appeal"
+        ]
+      },
+      "principles": [
+        "anticipation",
+        "timing",
+        "arcs",
+        "follow_through",
+        "secondary_action",
+        "exaggeration"
+      ],
+      "transition_in": "cut",
+      "seed": 42,
+      "model_id": "procedural-2d-animator"
+    },
+    {
+      "shot_id": "shot_02",
+      "scene_index": 1,
+      "duration_sec": 2.0,
+      "description": "Anticipation crouch and windup \u2014 Create a dramatic rooftop anime duel between Kaze and Ren for $2",
+      "camera_move": "push_in",
+      "lens_mm": 50,
+      "lighting": "high-contrast teal/crimson key",
+      "palette": [
+        "#0b1020",
+        "#22d3ee",
+        "#f97316"
+      ],
+      "characters": [
+        "kaze",
+        "sora_r"
+      ],
+      "environment_id": "neo_rooftop",
+      "wardrobe": {},
+      "props": [],
+      "time_of_day": "dusk",
+      "narration": "",
+      "sfx_cues": [],
+      "choreography": {
+        "environment": "neo_rooftop",
+        "initial_positions": {
+          "kaze": "left_third",
+          "sora_r": "right_third"
+        },
+        "exit_positions": {
+          "kaze": "center_left",
+          "sora_r": "center_right"
+        },
+        "movement_direction": "left_to_right_clash",
+        "beats": [
+          {
+            "phase": "anticipation",
+            "t_start": 0.0,
+            "t_end": 0.65,
+            "action": "Low crouch, weight coil, scarf snaps back"
+          },
+          {
+            "phase": "dash_attack",
+            "t_start": 0.65,
+            "t_end": 1.15,
+            "action": "High-speed forward dash with speed lines"
+          },
+          {
+            "phase": "defense_guard",
+            "t_start": 1.0,
+            "t_end": 1.25,
+            "action": "Defender raises gauntlet cross-guard"
+          },
+          {
+            "phase": "impact_frame",
+            "t_start": 1.25,
+            "t_end": 1.38,
+            "action": "2-frame stark contrast flash, shockwave ring, sparks"
+          },
+          {
+            "phase": "recoil_and_debris",
+            "t_start": 1.38,
+            "t_end": 2.15,
+            "action": "Knockback skid, dust plumes, flying concrete chips"
+          },
+          {
+            "phase": "recovery_pose",
+            "t_start": 2.15,
+            "t_end": 3.0,
+            "action": "Skid halt, breathing settle, follow-through scarf wave"
+          }
+        ],
+        "environmental_response": [
+          "concrete dust cloud",
+          "radial spark burst",
+          "ground crack decal"
+        ],
+        "camera_response": "micro-shake on impact_frame, 20% push-in on recovery",
+        "principles": [
+          "squash_and_stretch",
+          "anticipation",
+          "staging",
+          "pose_to_pose",
+          "follow_through",
+          "overlapping_action",
+          "slow_in_slow_out",
+          "arcs",
+          "secondary_action",
+          "timing",
+          "exaggeration",
+          "solid_drawing",
+          "appeal"
+        ]
+      },
+      "principles": [
+        "anticipation",
+        "timing",
+        "arcs",
+        "follow_through",
+        "secondary_action",
+        "exaggeration"
+      ],
+      "transition_in": "crossfade",
+      "seed": 49,
+      "model_id": "procedural-2d-animator"
+    }
+  ],
+  "routing": {
+    "selected_model_id": "procedural-2d-animator",
+    "selected_model_name": "Grounded Studio Articulated 2D Animator & Motion Graphics Engine",
+    "provider_type": "self-hosted-cpu",
+    "deployment_status": "verified-live-local",
+    "mode": "balanced",
+    "estimated_cost": {
+      "compute_usd": 0.001,
+      "inference_usd": 0.002,
+      "storage_usd": 0.0005,
+      "rendering_usd": 0.002,
+      "data_transfer_usd": 0.0005,
+      "external_api_usd": 0.0,
+      "retries_usd": 0.0006,
+      "idle_overhead_usd": 0.0,
+      "startup_overhead_usd": 0.0,
+      "total_usd": 0.0066
+    },
+    "quality_score_est": 72,
+    "license_note": "commercial use permitted (Proprietary-First-Party)",
+    "fallbacks": [],
+    "disclosures": [
+      "Running Grounded Studio articulated 2D animator on CPU (not photorealistic diffusion video)."
+    ],
+    "budget_approved": true,
+    "adjusted_resolution": null,
+    "adjusted_duration_sec": null
+  }
+}

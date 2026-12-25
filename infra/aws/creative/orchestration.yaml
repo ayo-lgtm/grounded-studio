@@ -1,0 +1,249 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Grounded Studio orchestration, DynamoDB state, SQS FIFO queues, KMS, Step Functions and FinOps Budgets
+Parameters:
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 50
+    MinValue: 1
+  AlertEmail:
+    Type: String
+    Default: ''
+Conditions:
+  HasEmail: !Not [!Equals [!Ref AlertEmail, '']]
+Resources:
+  StudioKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: Grounded Studio DynamoDB, SQS and BYOK envelope encryption key
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AccountRootAdmin
+            Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AWS::AccountId}:root'
+            Action: kms:*
+            Resource: '*'
+  ProductionRuns:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: grounded-studio-production-runs
+      BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !Ref StudioKey
+      AttributeDefinitions:
+        - {AttributeName: run_id, AttributeType: S}
+        - {AttributeName: stage_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: run_id, KeyType: HASH}
+        - {AttributeName: stage_id, KeyType: RANGE}
+  BudgetLedger:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: grounded-studio-budget-ledger
+      BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !Ref StudioKey
+      AttributeDefinitions:
+        - {AttributeName: idempotency_key, AttributeType: S}
+      KeySchema:
+        - {AttributeName: idempotency_key, KeyType: HASH}
+  CharacterBible:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: grounded-studio-character-bible
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !Ref StudioKey
+      AttributeDefinitions:
+        - {AttributeName: tenant_id, AttributeType: S}
+        - {AttributeName: entity_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: tenant_id, KeyType: HASH}
+        - {AttributeName: entity_id, KeyType: RANGE}
+  ByokVault:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: grounded-studio-byok-vault
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !Ref StudioKey
+      AttributeDefinitions:
+        - {AttributeName: tenant_id, AttributeType: S}
+        - {AttributeName: connection_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: tenant_id, KeyType: HASH}
+        - {AttributeName: connection_id, KeyType: RANGE}
+  GenerationDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: grounded-studio-generation-dlq.fifo
+      FifoQueue: true
+      MessageRetentionPeriod: 604800
+      KmsMasterKeyId: !Ref StudioKey
+  GenerationQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: grounded-studio-generation.fifo
+      FifoQueue: true
+      ContentBasedDeduplication: true
+      VisibilityTimeout: 960
+      KmsMasterKeyId: !Ref StudioKey
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt GenerationDLQ.Arn
+        maxReceiveCount: 2
+  OrchestratorRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: states.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: grounded-stepfn-policy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+                Resource:
+                  - !GetAtt ProductionRuns.Arn
+                  - !GetAtt BudgetLedger.Arn
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt GenerationQueue.Arn
+  CreativeProductionStateMachine:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      StateMachineName: grounded-studio-creative-production
+      RoleArn: !GetAtt OrchestratorRole.Arn
+      DefinitionString: !Sub |
+        {
+          "Comment": "Grounded Studio resumable creative production pipeline",
+          "StartAt": "Planning",
+          "States": {
+            "Planning": {"Type": "Pass", "Next": "BudgetCheck"},
+            "BudgetCheck": {
+              "Type": "Choice",
+              "Choices": [
+                {"Variable": "$.budget_approved", "BooleanEquals": true, "Next": "ReferenceGen"}
+              ],
+              "Default": "BudgetRejected"
+            },
+            "BudgetRejected": {"Type": "Fail", "Error": "BudgetExceeded", "Cause": "Pre-flight budget check failed"},
+            "ReferenceGen": {"Type": "Pass", "Next": "EnqueueSceneGeneration"},
+            "EnqueueSceneGeneration": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::sqs:sendMessage",
+              "Parameters": {
+                "QueueUrl": "${GenerationQueue}",
+                "MessageBody.$": "$",
+                "MessageGroupId.$": "$.run_id",
+                "MessageDeduplicationId.$": "$.idempotency_key"
+              },
+              "Next": "QualityGate"
+            },
+            "QualityGate": {
+              "Type": "Choice",
+              "Choices": [
+                {"Variable": "$.qa_passed", "BooleanEquals": true, "Next": "Assemble"}
+              ],
+              "Default": "RemediateOrFail"
+            },
+            "RemediateOrFail": {
+              "Type": "Choice",
+              "Choices": [
+                {"Variable": "$.retry_allowed", "BooleanEquals": true, "Next": "EnqueueSceneGeneration"}
+              ],
+              "Default": "QaFailed"
+            },
+            "QaFailed": {"Type": "Fail", "Error": "QualityGateFailed", "Cause": "Bounded retries exhausted"},
+            "Assemble": {"Type": "Pass", "Next": "Render"},
+            "Render": {"Type": "Pass", "Next": "FinalQA"},
+            "FinalQA": {"Type": "Pass", "Next": "Deliver"},
+            "Deliver": {"Type": "Succeed"}
+          }
+        }
+  MonthlySpendBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: grounded-studio-monthly-cap
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref MonthlyBudgetUsd
+          Unit: USD
+      NotificationsWithSubscribers: !If
+        - HasEmail
+        - - Notification:
+              NotificationType: ACTUAL
+              ComparisonOperator: GREATER_THAN
+              Threshold: 80
+              ThresholdType: PERCENTAGE
+            Subscribers:
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail
+          - Notification:
+              NotificationType: FORECASTED
+              ComparisonOperator: GREATER_THAN
+              Threshold: 100
+              ThresholdType: PERCENTAGE
+            Subscribers:
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail
+        - !Ref AWS::NoValue
+  EmergencySuspendRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: Route emergency generation suspension signals to CloudWatch Logs / operator hook
+      EventPattern:
+        source: [grounded.studio.finops]
+        detail-type: [EmergencyGenerationSuspend]
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt EmergencyLogs.Arn
+          Id: EmergencyAuditLog
+  EmergencyLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /grounded-studio/emergency-suspend
+      RetentionInDays: 30
+  EmergencyLogsPolicy:
+    Type: AWS::Logs::ResourcePolicy
+    Properties:
+      PolicyName: grounded-studio-events-to-logs
+      PolicyDocument: !Sub |
+        {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Allow",
+            "Principal": {"Service": "events.amazonaws.com"},
+            "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+            "Resource": "${EmergencyLogs.Arn}:*"
+          }]
+        }
+Outputs:
+  StudioKeyArn:
+    Value: !GetAtt StudioKey.Arn
+  GenerationQueueUrl:
+    Value: !Ref GenerationQueue
+  GenerationQueueArn:
+    Value: !GetAtt GenerationQueue.Arn
+  StateMachineArn:
+    Value: !Ref CreativeProductionStateMachine

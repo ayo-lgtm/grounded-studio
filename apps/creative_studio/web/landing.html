@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounded Studio — Independent AI Creative Production Platform</title>
+<style>
+  :root { --bg:#0b0c0f; --card:#14161c; --line:#272b35; --text:#f4f5f7; --muted:#9ca3af; --accent:#6cf0c2; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  header, main, footer { max-width:1100px; margin:auto; padding:20px; }
+  header { display:flex; justify-content:space-between; align-items:center; }
+  .cta { display:inline-block; background:var(--accent); color:#081511; font-weight:700; text-decoration:none; padding:11px 20px; border-radius:8px; }
+  h1 { font-size:clamp(32px,5vw,58px); line-height:1.08; letter-spacing:-.03em; margin:48px 0 18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:42px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  p.lead { color:var(--muted); font-size:18px; max-width:660px; }
+  footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header><strong>Grounded Studio</strong><a href="/" class="cta">Open Studio</a></header>
+<main>
+  <h1>Direct cinema, animation, ads &amp; briefings on infrastructure you control.</h1>
+  <p class="lead">One unified AI creative platform with self-hosted AWS GPU workers, transparent per-shot cost accounting, persistent character continuity, automated QA, and optional isolated BYOK.</p>
+  <a href="/" class="cta">Launch Workspace →</a>
+  <div class="grid">
+    <div class="card"><h3>Self-Hosted &amp; Scale-to-Zero</h3><p>Open-weight models (Wan 2.2, FLUX.1-schnell, Kokoro-82M) on your own AWS VPC with zero idle GPU spend.</p></div>
+    <div class="card"><h3>Genuine Animation &amp; Continuity</h3><p>Character Bibles, pose-to-pose choreography, camera direction, and false-animation QA that rejects static zooms.</p></div>
+    <div class="card"><h3>35-Stage Orchestration</h3><p>Describe an idea in plain language, set a hard dollar cap, edit individual scenes without full re-renders.</p></div>
+    <div class="card"><h3>Grounded Business Media</h3><p>Transform Excel, PDF, Word, and recordings into narrated briefings where every claim cites its source.</p></div>
+  </div>
+</main>
+<footer>Grounded Studio · Private-first architecture · No mandatory external subscriptions</footer>
+</body>
+</html>
