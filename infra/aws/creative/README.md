@@ -113,3 +113,9 @@ completed with no findings reported for that image. This result covers the
 scanned packages only. Recheck new digests independently. Earlier images with
 known findings must not be selected for rollback. No GPU instance or model
 weights are bundled with the renderer.
+
+A separate mobile-width Chromium check loaded the signed HTML in an isolated
+test page at the bucket origin, uploaded two synthetic clips, submitted an edit
+and polled the resulting status. S3 returned the media byte range. This test
+did not establish video playback in headless Chromium. When inline decoding
+fails, download the MP4 for review in a compatible player.

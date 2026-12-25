@@ -26,6 +26,7 @@ select,textarea{display:block;font:inherit;border:1px solid #424447;border-radiu
 <main><h1>New edit</h1><section><article>
 <div id="screen"><div id="empty"><label for="clips" class="add">＋ Choose MP4 clips</label><p>12 clips · 2 minutes · 512 MiB total</p></div>
 <video controls playsinline hidden></video></div>
+<p id="playback" hidden></p>
 <input type="file" id="clips" multiple accept="video/mp4" hidden>
 <hr><div class="row"><strong>Sequence</strong><button id="more">＋ Add clips</button></div>
 <div id="list"></div><p id="note">Select a clip to preview it. Use the arrows to change the order.</p>
@@ -42,7 +43,13 @@ select,textarea{display:block;font:inherit;border:1px solid #424447;border-radiu
 const session=/*SESSION*/null;
 const $=s=>document.querySelector(s),video=$('video'),files=[],out=$('output');
 let busy=false,previewURL;
+video.addEventListener('error',()=>{
+ if(video.hidden)return;
+ $('#playback').hidden=false;
+ $('#playback').textContent=$('a').hidden?'Preview unavailable. You can still submit a compatible MP4.':'Preview unavailable in this browser. Download the MP4 to review it.';
+});
 function preview(src){
+ $('#playback').hidden=true;
  if(previewURL)URL.revokeObjectURL(previewURL);
  previewURL=src instanceof File?URL.createObjectURL(src):null;
  $('#empty').hidden=!!src;video.hidden=!src;
