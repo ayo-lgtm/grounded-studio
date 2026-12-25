@@ -1,14 +1,14 @@
 # Grounded Studio — Current Status
 
-**Last Updated:** 2026-12-25  
-**Active Branch:** `feat/creative-production-platform` (stacked on PR #10 `integration/ai-motion-studio` @ `f0e9c20`)  
-**Governance:** FounderLoop 1.0 installed (`MY-PRODUCT.html`) + `scripts/verify_platform_governance.py`
+**Last Updated:** 2026-12-25 (merged to `main` via `feat/creative-production-platform`)  
+**Governance:** FounderLoop 1.0 (`MY-PRODUCT.html`) + `scripts/verify_platform_governance.py`  
+**UI Design Model:** **The Director's Room** ([`product/design/DESIGN_MENTAL_MODEL.md`](../product/design/DESIGN_MENTAL_MODEL.md)) — warm obsidian/jade/amber glass theater matching `apps/api/app/room.html`
 
-## Complete Transformation Status
-- **PR #10 CI & Runtime Fixes:** `creative_video.py` routed through `grounded.net.request_bytes()` (privacy scan 7/7 PASS); `motion_studio.py` unbounded `apad` deadlock fixed for FFmpeg 6.1.1.
-- **Core Creative Engine (`apps/engine/grounded/creative/`):** 14 modular production files covering 15 workflow states, 35 checkpointed stages, 28-model registry with commercial licensing enforcement, 8-mode cost router + NL budget solver, durable SQLite FinOps ledger + kill switch, persistent Character Bible + continuity checker, cinematography + 12-principle action choreography, eSpeak NG + procedural Foley + SRT/VTT/ASS `-14 LUFS` audio engine, genuine articulated 2D character animator & motion retargeter, multi-track timeline editor with localized NL edits + undo/redo, false-animation QA detector + 100-point scorecard, advertising & short-form studios, and 18-node visual workflow DAG engine.
-- **AWS IaC (`infra/aws/creative/`):** Added `gpu-worker.yaml` (scale-to-zero `MinSize=0, MaxSize=1, MaxInstanceLifetime=3600`), `orchestration.yaml` (DynamoDB SSE-KMS, SQS FIFO + DLQ, Step Functions, AWS Budgets, EventBridge suspend), `gpu_worker/worker_daemon.py` + `Dockerfile`, 5 pinned ComfyUI workflow JSONs, and optional non-production `colab_bridge.py`. All 6 CloudFormation stacks pass `cfn-lint` cleanly.
-- **Isolated BYOK Gateway (`services/byok_gateway/`):** AES-256-GCM envelope-encrypted multi-tenant vault, redacted audit logs, spend caps, rotation, disable, revocation, 13 provider contracts + verified loopback test provider.
-- **Creative Studio Web App (`apps/creative_studio/`):** FastAPI + dark graphite workstation UI (Simple/Pro modes, accessible tabs, native `<dialog>`, mobile-responsive 390px header fix, zero external CDNs/fonts) + public `/landing` page. Verified with Playwright at 1440×900 & 390×844.
-- **Production Benchmarks 01–10:** **10/10 PASS + static negative control correctly REJECTED** (5.3 MB real MP4/WAV/SRT/VTT/ASS/JSON outputs saved in `quality/generated-samples/` and `quality/evidence/`).
-- **Live AWS GPU Quota Blocker:** Case **`179820197800523`** (4 On-Demand G/VT vCPUs in `us-east-2`) remains **PENDING** internal AWS collaboration (verified via Gmail 2026-12-25 04:36 PST).
+## Completed Capabilities
+- **PR #10 CI & Runtime Fixes:** `creative_video.py` routed through `grounded.net.request_bytes()` (privacy scan 7/7 PASS); `motion_studio.py` unbounded `apad` deadlock fixed for FFmpeg 6.1.1; `pyflakes` CI check clean.
+- **Core Creative Engine (`apps/engine/grounded/creative/`):** 35 checkpointed stages, 15 states, 28-model registry with **strict commercial license enforcement by default**, 8-mode router + NL budget solver, FinOps `BudgetLedger` + kill switch, `CharacterBible` + continuity checker, 21 camera moves + 12-principle choreography, articulated 2D animator + motion retargeter, neural-first TTS (`Kokoro`/`Piper` → `eSpeak NG`) + procedural Foley + `-14 LUFS` + SRT/VTT/ASS captions + **VP8/Opus WebM preview transcoding**, multi-track timeline (`split`, `reorder`, localized NL edits, undo/redo), false-animation QA detector, advertising & shorts studios, and 18-node DAG workflows.
+- **Real Blender 3D Verified:** Blender 4.0.2 headless render (`--factory-startup --disable-autoexec`) produced `quality/generated-samples/test11_blender_3d.mp4` (`24,248 bytes`).
+- **Director's Room Studio UI (`apps/creative_studio/`):** 4 creator stages (`Direct`, `Cast & Bible`, `Campaigns`, `Pipeline`), Simple ↔ Director Mode switch, clickable Budget & Guardrails `<dialog>`, dual-codec WebM/MP4 inline playback verified in Playwright Chromium at `1440×900` and `390×844`.
+- **AWS IaC (`infra/aws/creative/`):** `foundation.yaml`, `build.yaml`, `worker.yaml`, `director.yaml`, scale-to-zero `gpu-worker.yaml`, `orchestration.yaml`, `gpu_worker/`, 5 pinned ComfyUI workflows, `colab_bridge.py`, and `deploy_all.py` quota/deploy CLI. All 6 CloudFormation stacks pass `cfn-lint`.
+- **Isolated BYOK Gateway (`services/byok_gateway/`):** AES-256-GCM encryption, tenant isolation, redacted audit log, spend caps, rotation, disable, revocation, 13 provider contracts + verified loopback test provider.
+- **Open External Blockers:** AWS GPU Quota Case **`179820197800523`** (4 On-Demand G/VT vCPUs, `us-east-2`, PENDING), no live AWS/BYOK credentials in devbox, and neural TTS/ASR weight staging. See `founder/REMAINING_BLOCKERS.md`.

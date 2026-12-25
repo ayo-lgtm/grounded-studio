@@ -1,4 +1,4 @@
-"""API integration tests and Playwright UI smoke tests for apps/creative_studio."""
+"""API integration tests and Playwright inline-playback verification for apps/creative_studio."""
 import socket
 import tempfile
 import threading
@@ -12,7 +12,7 @@ from apps.creative_studio.server import create_app
 
 
 class CreativeStudioAppTests(unittest.TestCase):
-    def test_api_endpoints_end_to_end(self):
+    def test_api_endpoints_split_reorder_license_and_webm(self):
         with tempfile.TemporaryDirectory() as tmp:
             app = create_app(Path(tmp))
             client = TestClient(app)
@@ -20,12 +20,30 @@ class CreativeStudioAppTests(unittest.TestCase):
             self.assertEqual(client.get("/landing").status_code, 200)
             ov = client.get("/api/creative/overview").json()
             self.assertEqual(ov["stage_count"], 35)
-            rt = client.post("/api/creative/route", json={"prompt": "rooftop anime fight for $2", "duration_sec": 6, "budget_usd": 2.0})
-            self.assertEqual(rt.status_code, 200)
-            self.assertTrue(rt.json()["decision"]["budget_approved"])
-            ed = client.post("/api/creative/timeline/edit", json={"instruction": "Replace the third scene and convert to vertical"}).json()
-            self.assertEqual(ed["timeline"]["aspect"], "9:16")
+            self.assertIn(ov["tts_engine"], {"kokoro", "piper", "espeak-ng", "fallback-tone"})
+
+            # Strict commercial licensing blocks conditional model until acknowledged
+            blocked = client.post(
+                "/api/creative/route",
+                json={"prompt": "ad", "mode": "custom", "preferred_model_id": "ltx-video-2b", "commercial": True, "acknowledge_conditional_licenses": False},
+            )
+            self.assertEqual(blocked.status_code, 400)
+            allowed = client.post(
+                "/api/creative/route",
+                json={"prompt": "ad", "mode": "custom", "preferred_model_id": "ltx-video-2b", "commercial": True, "acknowledge_conditional_licenses": True},
+            )
+            self.assertEqual(allowed.status_code, 200)
+
+            # Split & reorder timeline endpoints
+            spl = client.post("/api/creative/timeline/split", json={"clip_id": "sc_01", "at_offset_sec": 1.5})
+            self.assertEqual(spl.status_code, 200)
+            ids = [c["clip_id"] for c in spl.json()["timeline"]["tracks"]["video"]]
+            self.assertEqual(len(ids), 4)
+            reo = client.post("/api/creative/timeline/reorder", json={"ordered_ids": list(reversed(ids))})
+            self.assertEqual(reo.status_code, 200)
             self.assertTrue(client.post("/api/creative/timeline/undo").json()["undone"])
+
+            # Workflow, ads, kill switch
             wf = client.post("/api/creative/workflow/run").json()
             self.assertEqual(len(wf["execution"]["completed_nodes"]), 10)
             ad = client.post("/api/creative/ads/plan", json={"brand_key": "lexura", "duration_sec": 15}).json()
@@ -34,7 +52,7 @@ class CreativeStudioAppTests(unittest.TestCase):
             self.assertTrue(sus["emergency_suspend"])
             client.post("/api/creative/finops/suspend", json={"suspended": False})
 
-    def test_playwright_desktop_and_mobile_smoke(self):
+    def test_playwright_directors_room_and_inline_webm_playback(self):
         try:
             import uvicorn
             from playwright.sync_api import sync_playwright
@@ -65,13 +83,40 @@ class CreativeStudioAppTests(unittest.TestCase):
                         page.on("pageerror", lambda e: errors.append(str(e)))
                         page.goto(f"http://127.0.0.1:{port}/", wait_until="networkidle")
                         page.wait_for_selector("#timeline-tracks .track")
-                        page.click("#btn-estimate")
-                        page.wait_for_function("() => document.querySelector('#cost-readout').textContent.includes('Model:')")
-                        page.click("#tab-models")
+
+                        # Simple <-> Director mode switch
+                        page.click("#btn-mode-simple")
+                        assert page.is_hidden("#director-timeline")
+                        page.click("#btn-mode-director")
+                        assert page.is_visible("#director-timeline")
+
+                        # Budget & Guardrails dialog opens cleanly
+                        page.click("#btn-open-guardrails")
                         page.wait_for_selector("#models-tbody tr")
-                        page.click("#tab-workflows")
+                        page.click("#btn-close-guardrails")
+
+                        # Localized edit & undo
+                        page.fill("#nl-edit", "Replace the third scene")
+                        page.click("#btn-apply-edit")
+                        page.wait_for_function("() => document.querySelector('#edit-feedback').textContent.includes('Preserved:')")
+                        page.click("#btn-undo")
+
+                        # Stage tabs work on both desktop & 390px mobile
+                        page.click("#tab-pipeline")
                         page.click("#btn-run-wf")
                         page.wait_for_function("() => document.querySelector('#wf-status').textContent.includes('Completed')")
+                        page.click("#tab-direct")
+
+                        # On desktop, generate a real 2s clip and verify inline WebM playback decodes cleanly (B-05 fix)
+                        if vw == 1440:
+                            page.fill("#duration", "2")
+                            page.fill("#prompt", "Create a short rooftop anime duel")
+                            page.click("#btn-produce")
+                            page.wait_for_function("() => !document.querySelector('#qa-badge').hidden", timeout=45000)
+                            page.wait_for_function(
+                                "() => { const v = document.querySelector('#preview-video'); return v.readyState >= 2 && v.videoWidth > 0 && !v.error; }",
+                                timeout=20000,
+                            )
                         page.close()
                     browser.close()
                 self.assertEqual(errors, [])

@@ -9,7 +9,14 @@ from pathlib import Path
 from typing import Any
 
 from .animator import render_anime_action_sequence, render_commercial_spot
-from .audio_engine import build_word_timings, mix_and_master, synthesize_narration, synthesize_sfx_bed, write_subtitles
+from .audio_engine import (
+    build_word_timings,
+    mix_and_master,
+    synthesize_narration,
+    synthesize_sfx_bed,
+    transcode_webm_preview,
+    write_subtitles,
+)
 from .budget import BudgetLedger
 from .characters import CharacterBible, default_anime_duo_bible
 from .cinematography import plan_shots_from_prompt
@@ -167,6 +174,7 @@ class ProductionOrchestrator:
         voice_wav = output_dir / f"{run_id}_voice.wav"
         sfx_wav = output_dir / f"{run_id}_sfx.wav"
         final_mp4 = output_dir / f"{run_id}_master.mp4"
+        preview_webm = output_dir / f"{run_id}_preview.webm"
         narration_text = (
             f"{prompt.strip().rstrip('.')}. Planned, animated, voiced, and verified inside Grounded Studio."
         )
@@ -281,7 +289,13 @@ class ProductionOrchestrator:
                         sfx_wav=sfx_wav if sfx_wav.is_file() else None,
                         subtitle_path=subs.get("ass"),
                     )
-                    out = {"master_mp4": str(final_mp4), "bytes": final_mp4.stat().st_size}
+                    transcode_webm_preview(final_mp4, preview_webm)
+                    out = {
+                        "master_mp4": str(final_mp4),
+                        "bytes": final_mp4.stat().st_size,
+                        "preview_webm": str(preview_webm),
+                        "preview_bytes": preview_webm.stat().st_size,
+                    }
                 elif stage == "validate_exported_media" and render_media:
                     qa_report = inspect_video_quality(
                         final_mp4,
@@ -306,6 +320,7 @@ class ProductionOrchestrator:
             actual_cost = decision.estimated_cost.total_usd
             self.ledger.commit(idem, actual_cost, status="completed")
             final_path = str(final_mp4) if (render_media and final_mp4.is_file()) else None
+            preview_path = str(preview_webm) if (render_media and preview_webm.is_file()) else None
             self._set_state(run_id, WorkflowState.COMPLETED, actual_cost=actual_cost, output_path=final_path)
             return {
                 "run_id": run_id,
@@ -314,6 +329,7 @@ class ProductionOrchestrator:
                 "continuity": continuity,
                 "qa": qa_report,
                 "output_path": final_path,
+                "preview_path": preview_path,
                 "actual_cost_usd": actual_cost,
                 "stages_completed": len(PRODUCTION_STAGES),
             }

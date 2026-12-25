@@ -5,7 +5,19 @@ import json
 from pathlib import Path
 from typing import Any
 
-DEFAULT_REGISTRY_PATH = Path(__file__).resolve().parents[4] / "ai" / "models" / "registry.json"
+def _default_registry_path() -> Path:
+    candidates = [
+        Path(__file__).resolve().parents[4] / "ai" / "models" / "registry.json",
+        Path(__file__).resolve().parents[2] / "ai" / "models" / "registry.json",
+        Path("/app/ai/models/registry.json"),
+    ]
+    for path in candidates:
+        if path.is_file():
+            return path
+    return candidates[0]
+
+
+DEFAULT_REGISTRY_PATH = _default_registry_path()
 
 REQUIRED_FIELDS = (
     "id",

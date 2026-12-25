@@ -45,13 +45,48 @@ def probe_duration(path: Path) -> float:
     return float(out) if out else 0.0
 
 
+def active_tts_engine() -> str:
+    """Return highest-quality locally staged TTS engine available offline."""
+    try:
+        import os
+        from ..local_voice import piper_paths
+        if (os.environ.get("KOKORO_VOICE") or "").strip():
+            return "kokoro"
+        binary, model = piper_paths()
+        if binary is not None and model is not None:
+            return "piper"
+    except Exception:  # noqa: BLE001
+        pass
+    if shutil.which("espeak-ng") or shutil.which("espeak"):
+        return "espeak-ng"
+    return "fallback-tone"
+
+
 def synthesize_narration(text: str, output_wav: Path, *, speed_wpm: int = 160, voice: str = "en-us") -> float:
-    """Synthesize speech locally using eSpeak NG (offline, zero cloud egress). Returns measured duration."""
+    """Synthesize speech locally using staged Kokoro/Piper first, then eSpeak NG (zero cloud egress)."""
     clean = " ".join((text or "").strip().split())
     if not clean:
         return _write_wav(output_wav, [0.0] * int(SAMPLE_RATE * 0.25))
-    espeak = shutil.which("espeak-ng") or shutil.which("espeak")
     output_wav.parent.mkdir(parents=True, exist_ok=True)
+    engine = active_tts_engine()
+    if engine in ("kokoro", "piper"):
+        try:
+            from ..local_voice import synthesize as local_synth
+            raw_wav = output_wav.with_suffix(".neural.wav")
+            local_synth(clean, raw_wav)
+            if shutil.which("ffmpeg"):
+                subprocess.run(
+                    ["ffmpeg", "-y", "-v", "error", "-i", str(raw_wav), "-ar", str(SAMPLE_RATE), "-ac", "1", str(output_wav)],
+                    check=True,
+                    timeout=60,
+                )
+                raw_wav.unlink(missing_ok=True)
+            else:
+                raw_wav.replace(output_wav)
+            return probe_duration(output_wav)
+        except Exception:  # noqa: BLE001
+            pass
+    espeak = shutil.which("espeak-ng") or shutil.which("espeak")
     if espeak:
         raw_wav = output_wav.with_suffix(".raw.wav")
         subprocess.run(
@@ -288,3 +323,32 @@ def mix_and_master(
     cmd.extend([*vcodec, "-t", f"{duration:.3f}", str(output_mp4)])
     subprocess.run(cmd, check=True, timeout=300)
     return output_mp4
+
+
+def transcode_webm_preview(mp4_path: Path, webm_path: Path) -> Path:
+    """Transcode master MP4 into VP8/Opus WebM so open-source Chromium plays inline reliably."""
+    webm_path.parent.mkdir(parents=True, exist_ok=True)
+    has_audio = False
+    if shutil.which("ffprobe"):
+        out = subprocess.check_output(
+            [
+                "ffprobe", "-v", "error", "-select_streams", "a",
+                "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(mp4_path),
+            ],
+            text=True,
+            timeout=20,
+        ).strip()
+        has_audio = "audio" in out
+    cmd = [
+        "ffmpeg", "-y", "-nostdin", "-v", "error", "-i", str(mp4_path),
+        "-c:v", "libvpx", "-b:v", "1M", "-deadline", "realtime", "-cpu-used", "6",
+        "-pix_fmt", "yuv420p",
+    ]
+    if has_audio:
+        cmd.extend(["-c:a", "libopus", "-b:a", "96k"])
+    else:
+        cmd.append("-an")
+    cmd.append(str(webm_path))
+    subprocess.run(cmd, check=True, timeout=300)
+    return webm_path
+

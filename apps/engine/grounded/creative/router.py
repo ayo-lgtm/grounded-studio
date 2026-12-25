@@ -126,6 +126,11 @@ class ModelRouter:
             ok, note = self.registry.check_commercial_allowed(custom["id"])
             if req.commercial and not ok:
                 raise PermissionError(f"Model {custom['id']} blocked for commercial use: {note}")
+            if req.commercial and custom.get("commercial_use") == "conditional" and not req.acknowledge_conditional_licenses:
+                raise PermissionError(
+                    f"Model {custom['id']} has conditional commercial terms ({custom['license']}); "
+                    "pass acknowledge_conditional_licenses=True to opt in."
+                )
             cost = estimate_cost(custom, duration_sec=req.duration_sec, mode=req.mode)
             if custom["provider_type"] == "self-hosted-comfyui" and not gpu_live:
                 disclosures.append(f"{custom['id']} requires live GPU worker (AWS Case 179820197800523 pending).")
@@ -146,7 +151,7 @@ class ModelRouter:
         candidates = self.registry.query(
             capability=req.task,
             commercial_only=req.commercial,
-            allow_conditional=True,
+            allow_conditional=req.acknowledge_conditional_licenses if req.commercial else True,
             provider_types=allowed_providers,
         )
         if not candidates:

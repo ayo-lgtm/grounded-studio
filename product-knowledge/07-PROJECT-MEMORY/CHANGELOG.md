@@ -1,3 +1,17 @@
+2026-12-25T20:25:44+00:00 · handoff
+actor: Grounded Studio Engineering Team
+change: Added VP8/Opus WebM preview dual-codec playback; enforced strict commercial licensing by default; installed Blender 4.0.2 and verified real 3D render; wired neural-first TTS priority and Docker registry.json; added AWS deploy_all.py CLI; rebuilt apps/creative_studio/web into Director's Room matching room.html; fixed timeline split/reorder endpoints
+decision: Request 8 G/VT vCPUs (g6.2xlarge) or us-west-2 backup quota if AWS Case 179820197800523 is delayed?
+goal: Fix solvable blockers (B-04, B-05, B-06), redesign UI with Director's Room mental model, and merge to main
+limits: Mobbin MCP refused (paid plan required); AWS Case 179820197800523 (4 G/VT vCPUs us-east-2) still pending; no AWS IAM or paid BYOK keys in VM; Kokoro/Whisper weights not pre-staged in devbox
+next: Verify GitHub Actions CI run on main after push
+open: Monitor AWS Case 179820197800523, run deploy_all.py with AWS operator credentials, stage Kokoro/faster-whisper weights for production
+resume: Run scripts/verify_platform_governance.py and check gh run list --branch main
+why: Resolve inline playback, licensing, and Blender gaps and unify UX with Grounded Studio's warm glass theater mental model before merging to main
+
+2026-12-25T20:25:44+00:00 · scan
+Dockerfile, apps/creative_studio/server.py, apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/web/index.html, apps/creative_studio/web/landing.html, apps/engine/grounded/creative/__init__.py, apps/engine/grounded/creative/audio_engine.py, apps/engine/grounded/creative/model_registry.py, apps/engine/grounded/creative/models.py, apps/engine/grounded/creative/orchestrator.py, apps/engine/grounded/creative/router.py, apps/engine/tests/test_creative_platform.py, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, founder/REMAINING_BLOCKERS.md, founder/WHAT_CHANGED.md, infra/aws/creative/deploy_all.py, product/design/DESIGN_MENTAL_MODEL.md, quality/generated-samples/test11_blender_3d.mp4
+
 2026-12-25T20:14:15+00:00 · handoff
 actor: Grounded Studio Engineering Team
 change: Fixed PR #10 privacy scan and FFmpeg apad deadlock; installed FounderLoop 1.0; added scale-to-zero AWS GPU/orchestration IaC and 5 pinned ComfyUI workflows; built 15-module creative engine, isolated AES-256-GCM BYOK gateway, and Creative Studio web app; verified Tests 01-10 with real MP4/WAV/SRT/ASS outputs

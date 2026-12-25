@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from grounded.creative import (
+    active_tts_engine,
     BudgetLedger,
     BudgetPolicy,
     CAMERA_MOVES,
@@ -32,6 +33,7 @@ from grounded.creative import (
     default_production_template,
     plan_short_form_pack,
     plan_shots_from_prompt,
+    transcode_webm_preview,
 )
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
@@ -47,6 +49,7 @@ class RouteIn(BaseModel):
     aspect_ratio: str = "16:9"
     budget_usd: float = Field(default=2.0, ge=0.0)
     commercial: bool = True
+    acknowledge_conditional_licenses: bool = False
     preferred_model_id: str | None = None
 
 
@@ -63,12 +66,21 @@ class EditInstructionIn(BaseModel):
     instruction: str = Field(min_length=1, max_length=500)
 
 
+class SplitIn(BaseModel):
+    clip_id: str
+    at_offset_sec: float = Field(gt=0.1)
+
+
+class ReorderIn(BaseModel):
+    ordered_ids: list[str]
+
+
 class CharacterIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     identity_description: str = Field(min_length=1, max_length=500)
     hairstyle: str = ""
     clothing: str = ""
-    accent: str = "#6cf0c2"
+    accent: str = "#8fd3b6"
 
 
 class AdIn(BaseModel):
@@ -131,6 +143,7 @@ def create_app(work_dir: Path | None = None) -> FastAPI:
             "platform": "Grounded Studio",
             "region_target": "us-east-2",
             "gpu_quota_case": "179820197800523 (pending 4 G/VT vCPUs)",
+            "tts_engine": active_tts_engine(),
             "model_summary": registry.summary(),
             "budget_summary": ledger.summary(),
             "stage_count": len(PRODUCTION_STAGES),
@@ -158,6 +171,7 @@ def create_app(work_dir: Path | None = None) -> FastAPI:
             aspect_ratio=body.aspect_ratio,
             budget_usd=body.budget_usd,
             commercial=body.commercial,
+            acknowledge_conditional_licenses=body.acknowledge_conditional_licenses,
             preferred_model_id=body.preferred_model_id,
         )
         try:
@@ -183,6 +197,7 @@ def create_app(work_dir: Path | None = None) -> FastAPI:
             )
             if result.get("output_path"):
                 result["download_url"] = f"/api/creative/runs/{result['run_id']}/media"
+                result["preview_url"] = f"/api/creative/runs/{result['run_id']}/media?format=webm"
             return result
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(400, str(exc)) from exc
@@ -199,14 +214,19 @@ def create_app(work_dir: Path | None = None) -> FastAPI:
         return run
 
     @app.get("/api/creative/runs/{run_id}/media")
-    def get_run_media(run_id: str):
+    def get_run_media(run_id: str, format: str = "mp4"):
         run = orchestrator.get_run(run_id)
         if not run or not run.get("output_path"):
             raise HTTPException(404, "rendered media not found")
-        path = Path(run["output_path"])
-        if not path.is_file():
+        mp4_path = Path(run["output_path"])
+        if not mp4_path.is_file():
             raise HTTPException(404, "media file missing on disk")
-        return FileResponse(path, media_type="video/mp4", filename=f"{run_id}.mp4")
+        if format.lower() == "webm":
+            webm_path = mp4_path.with_name(mp4_path.name.replace("_master.mp4", "_preview.webm"))
+            if not webm_path.is_file():
+                transcode_webm_preview(mp4_path, webm_path)
+            return FileResponse(webm_path, media_type="video/webm", filename=f"{run_id}.webm")
+        return FileResponse(mp4_path, media_type="video/mp4", filename=f"{run_id}.mp4")
 
     @app.get("/api/creative/characters")
     def list_characters() -> dict[str, Any]:
@@ -238,6 +258,22 @@ def create_app(work_dir: Path | None = None) -> FastAPI:
     def edit_timeline(body: EditInstructionIn) -> dict[str, Any]:
         plan = timeline.apply_edit_instruction(body.instruction)
         return {"plan": plan, "timeline": timeline.export_json()}
+
+    @app.post("/api/creative/timeline/split")
+    def split_timeline(body: SplitIn) -> dict[str, Any]:
+        try:
+            left, right = timeline.split_clip(body.clip_id, body.at_offset_sec)
+            return {"left": left.to_dict(), "right": right.to_dict(), "timeline": timeline.export_json()}
+        except (KeyError, ValueError, PermissionError) as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.post("/api/creative/timeline/reorder")
+    def reorder_timeline(body: ReorderIn) -> dict[str, Any]:
+        try:
+            timeline.reorder_video(body.ordered_ids)
+            return {"timeline": timeline.export_json()}
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
 
     @app.post("/api/creative/timeline/undo")
     def undo_timeline() -> dict[str, Any]:

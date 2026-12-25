@@ -144,3 +144,77 @@ class CreativePlatformTests(unittest.TestCase):
             anim_mp4 = Path(tmp) / "anim.mp4"
             render_anime_action_sequence(anim_mp4, chars[0], chars[1], duration_sec=2.0, width=480, height=270, fps=24)
             self.assertTrue(detect_false_animation(anim_mp4)["is_genuine_animation"])
+
+    def test_conditional_license_blocked_by_default_and_allowed_on_ack(self):
+        router = ModelRouter()
+        with self.assertRaises(PermissionError):
+            router.route(
+                GenerationRequest(
+                    prompt="ad",
+                    mode=GenerationMode.CUSTOM,
+                    preferred_model_id="ltx-video-2b",
+                    commercial=True,
+                    acknowledge_conditional_licenses=False,
+                )
+            )
+        dec = router.route(
+            GenerationRequest(
+                prompt="ad",
+                mode=GenerationMode.CUSTOM,
+                preferred_model_id="ltx-video-2b",
+                commercial=True,
+                acknowledge_conditional_licenses=True,
+            )
+        )
+        self.assertEqual(dec.selected_model_id, "ltx-video-2b")
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires ffmpeg")
+    def test_tts_engine_and_webm_preview(self):
+        from grounded.creative import active_tts_engine, transcode_webm_preview
+        self.assertIn(active_tts_engine(), {"kokoro", "piper", "espeak-ng", "fallback-tone"})
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src.mp4"
+            dst = Path(tmp) / "preview.webm"
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:d=1:r=24",
+                 "-f", "lavfi", "-i", "sine=d=1", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(src)],
+                check=True,
+            )
+            transcode_webm_preview(src, dst)
+            self.assertTrue(dst.is_file())
+            self.assertGreater(dst.stat().st_size, 500)
+
+    @unittest.skipUnless(shutil.which("blender") and shutil.which("ffmpeg"), "requires blender and ffmpeg")
+    def test_real_blender_3d_render(self):
+        import os
+        import sys
+        with tempfile.TemporaryDirectory() as tmp:
+            blend = Path(tmp) / "cube.blend"
+            script = Path(tmp) / "make.py"
+            script.write_text(
+                "import bpy, math\n"
+                "bpy.ops.wm.read_factory_settings(use_empty=True)\n"
+                "s = bpy.context.scene\n"
+                "s.render.engine = 'BLENDER_WORKBENCH'\n"
+                "s.render.resolution_x, s.render.resolution_y, s.render.fps = 320, 180, 24\n"
+                "s.frame_start, s.frame_end = 1, 4\n"
+                "cd = bpy.data.cameras.new('C'); c = bpy.data.objects.new('C', cd)\n"
+                "c.location = (5, -5, 4); c.rotation_euler = (math.radians(60), 0, math.radians(45))\n"
+                "s.collection.objects.link(c); s.camera = c\n"
+                "bpy.ops.mesh.primitive_cube_add(size=1.5)\n"
+                "obj = bpy.context.active_object\n"
+                "obj.rotation_euler = (0, 0, 0); obj.keyframe_insert('rotation_euler', frame=1)\n"
+                "obj.rotation_euler = (0, 0, 1.0); obj.keyframe_insert('rotation_euler', frame=4)\n"
+                f"bpy.ops.wm.save_as_mainfile(filepath={str(blend)!r})\n",
+                encoding="utf-8",
+            )
+            subprocess.run(["blender", "--background", "--python", str(script)], check=True, timeout=60, stdout=subprocess.DEVNULL)
+            out = Path(tmp) / "blender_out.mp4"
+            subprocess.run(
+                [sys.executable, "-m", "grounded.creative_blender", str(blend), "--start", "1", "--end", "4", "--fps", "24", "--output", str(out)],
+                env=dict(os.environ, GROUNDED_CREATIVE_ENABLED="1"),
+                check=True,
+                timeout=60,
+            )
+            self.assertTrue(out.is_file())
+            self.assertGreater(out.stat().st_size, 1000)

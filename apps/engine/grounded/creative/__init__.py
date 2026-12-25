@@ -8,7 +8,15 @@ from .animator import (
     render_data_chart_video,
     render_motion_transfer,
 )
-from .audio_engine import build_word_timings, mix_and_master, synthesize_narration, synthesize_sfx_bed, write_subtitles
+from .audio_engine import (
+    active_tts_engine,
+    build_word_timings,
+    mix_and_master,
+    synthesize_narration,
+    synthesize_sfx_bed,
+    transcode_webm_preview,
+    write_subtitles,
+)
 from .budget import BudgetError, BudgetLedger, BudgetPolicy, DuplicateJobError, EmergencySuspendedError
 from .characters import CharacterBible, CharacterProfile, default_anime_duo_bible
 from .cinematography import build_action_choreography, camera_capability_check, plan_shots_from_prompt
@@ -48,4 +56,5 @@ __all__ = [
     "probe_media", "reframe_video", "render_anime_action_sequence",
     "render_commercial_spot", "render_data_chart_video", "render_motion_transfer",
     "synthesize_narration", "synthesize_sfx_bed", "write_subtitles",
+    "active_tts_engine", "transcode_webm_preview",
 ]

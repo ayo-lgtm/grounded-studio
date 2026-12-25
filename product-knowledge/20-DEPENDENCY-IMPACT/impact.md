@@ -1,7 +1,7 @@
 Potential effects of the latest change
 No linked feature found. Check unmapped behavior manually.
-Other files that may be affected: none identified
-Check first: apps/creative_studio/tests/test_creative_studio_app.py, apps/engine/tests/test_creative_platform.py, quality/tests/run_production_benchmarks.py, services/byok_gateway/tests/test_byok_gateway.py
+Other files that may be affected: apps/engine/grounded/creative/animator.py, apps/engine/grounded/creative/characters.py, apps/engine/grounded/creative/cinematography.py, apps/engine/grounded/creative/qa_engine.py
+Check first: apps/creative_studio/tests/test_creative_studio_app.py, apps/engine/tests/test_creative_platform.py
 This estimate uses imports and declared links. It never waives a test.
 .railway/railway.ts imports railway/iac
 apps/api/app/auth.py imports from __future__
@@ -214,9 +214,12 @@ apps/engine/grounded/creative/animator.py imports random
 apps/engine/grounded/creative/animator.py imports subprocess
 apps/engine/grounded/creative/animator.py imports tempfile
 apps/engine/grounded/creative/audio_engine.py imports from __future__
+apps/engine/grounded/creative/audio_engine.py imports from local_voice
+apps/engine/grounded/creative/audio_engine.py imports from local_voice
 apps/engine/grounded/creative/audio_engine.py imports from pathlib
 apps/engine/grounded/creative/audio_engine.py imports from typing
 apps/engine/grounded/creative/audio_engine.py imports math
+apps/engine/grounded/creative/audio_engine.py imports os
 apps/engine/grounded/creative/audio_engine.py imports random
 apps/engine/grounded/creative/audio_engine.py imports shutil
 apps/engine/grounded/creative/audio_engine.py imports struct
@@ -672,9 +675,12 @@ apps/engine/tests/test_creative_director.py imports json
 apps/engine/tests/test_creative_director.py imports unittest
 apps/engine/tests/test_creative_director.py imports wave
 apps/engine/tests/test_creative_platform.py imports from grounded.creative
+apps/engine/tests/test_creative_platform.py imports from grounded.creative
 apps/engine/tests/test_creative_platform.py imports from pathlib
+apps/engine/tests/test_creative_platform.py imports os
 apps/engine/tests/test_creative_platform.py imports shutil
 apps/engine/tests/test_creative_platform.py imports subprocess
+apps/engine/tests/test_creative_platform.py imports sys
 apps/engine/tests/test_creative_platform.py imports tempfile
 apps/engine/tests/test_creative_platform.py imports unittest
 apps/engine/tests/test_creative_reference.py imports from grounded.creative_video
@@ -890,6 +896,11 @@ infra/aws/creative/colab_bridge.py imports from __future__
 infra/aws/creative/colab_bridge.py imports from dataclasses
 infra/aws/creative/colab_bridge.py imports from pathlib
 infra/aws/creative/colab_bridge.py imports json
+infra/aws/creative/deploy_all.py imports argparse
+infra/aws/creative/deploy_all.py imports boto3
+infra/aws/creative/deploy_all.py imports from __future__
+infra/aws/creative/deploy_all.py imports from pathlib
+infra/aws/creative/deploy_all.py imports json
 infra/aws/creative/director.py imports boto3
 infra/aws/creative/director.py imports from botocore.config
 infra/aws/creative/director.py imports from botocore.exceptions

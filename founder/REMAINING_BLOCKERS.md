@@ -1,12 +1,18 @@
 # Remaining Blockers
 
-**Last Updated:** 2026-12-25
+**Last Updated:** 2026-12-25 (post blocker-fix & Director's Room redesign)
 
+## Resolved in This Pass
+| ID | Former Blocker | Resolution | Verification |
+|---|---|---|---|
+| **B-05** | Headless Chromium could not decode H.264 MP4 inline | Added VP8/Opus WebM preview (`transcode_webm_preview`) + dual `<source>` `<video>` player + `/media?format=webm` endpoint | Playwright Chromium `readyState >= 2 && videoWidth > 0 && !error` |
+| **B-06** | Conditional-license models allowed without explicit opt-in | Added `acknowledge_conditional_licenses: bool = False` gate on `GenerationRequest`, `ModelRouter`, and `/api/creative/route` (blocks conditional & non-commercial models by default) | `test_conditional_license_blocked_by_default_and_allowed_on_ack` + API test |
+| **B-04 (partial)** | Blender binary missing & creative TTS ignored staged neural engines | Installed Blender 4.0.2 & verified real 3D render (`test11_blender_3d.mp4`); wired `active_tts_engine()` + `synthesize_narration()` to prefer staged Kokoro/Piper before `espeak-ng`; copied `ai/models/registry.json` into `Dockerfile` | `test_real_blender_3d_render` + `test_tts_engine_and_webm_preview` |
+
+## Still Open (External / Authorization Required)
 | ID | Blocker | Type | Impact | Exact Resolution Path |
 |---|---|---|---|---|
-| B-01 | **AWS GPU Quota Case `179820197800523`** (4 On-Demand G/VT vCPUs in `us-east-2`) | External / AWS Support | Cannot launch live EC2 GPU (`g4dn`/`g5`/`g6`/`g6e`) for Wan 2.2 / LTX / FLUX inference yet | Wait for AWS Support approval; optionally request Spot G/VT quota and `us-west-2` backup region |
-| B-02 | **No AWS IAM Credentials in Devbox** (`~/.aws` absent) | Authorization / Env | Cannot execute live `cloudformation deploy`, ECR rebuild (`pilot5` + `apad` fix), or live Bedrock/Polly/S3 runs from this VM | Operator runs deploy commands in `infra/aws/creative/README.md` with scoped AWS IAM profile |
-| B-03 | **No External Paid BYOK API Keys in Devbox** | Authorization / Secrets | Cannot verify live paid calls to OpenAI/Runway/Kling/Luma/ElevenLabs/Veo/fal/Replicate | Test 08 proves full encrypted vault + execution + usage + revocation via loopback provider; operator adds real keys via UI |
-| B-04 | **Neural TTS / ASR / Blender Weights Not Installed Locally** | Environment | Local devbox uses `espeak-ng` + procedural SFX + articulated 2D animator instead of Kokoro-82M / faster-whisper / Blender | Pre-stage Kokoro-82M (Apache-2.0) & faster-whisper (MIT) weights into Docker image / S3 model cache |
-| B-05 | **Headless Chromium Inline MP4 Preview** (from PR #10) | Browser codec | PR #10 noted download fallback when headless Chromium lacks H.264 codec | Keep download fallback visible; verify inline playback in desktop Chrome/Safari |
-| B-06 | **Commercial License Review on Conditional Models** | Legal | LTX-2.5/2.3, HunyuanVideo 1.5, CogVideoX-5B, LivePortrait (InsightFace), MuseTalk 1.5 need legal review before commercial resale | Default commercial router to Apache-2.0 / MIT models (Wan 2.2, FLUX.1-schnell, Kokoro-82M, DWPose, SAM 2) |
+| **B-01** | **AWS GPU Quota Case `179820197800523`** (4 On-Demand G/VT vCPUs in `us-east-2`) | External / AWS Support | Cannot launch live EC2 GPU (`g4dn/g5/g6/g6e`) for Wan 2.2 / LTX / FLUX inference yet | Monitor Case `179820197800523`; run `python3 infra/aws/creative/deploy_all.py --check-aws` |
+| **B-02** | **No AWS IAM Credentials in Devbox** (`~/.aws` absent) | Authorization / Env | Cannot run live `cloudformation deploy` or rebuild ECR Lambda image from this VM | Operator runs `infra/aws/creative/deploy_all.py` with scoped AWS IAM profile |
+| **B-03** | **No External Paid BYOK API Keys in Devbox** | Authorization / Secrets | Live SaaS provider calls untested (loopback E2E verified) | Add user keys via isolated `services/byok_gateway/` |
+| **B-04 (remaining)** | **Kokoro-82M / faster-whisper Neural Weights** | Environment | Local devbox uses `espeak-ng` fallback until ONNX/CTranslate2 weights are staged | Pre-stage via `infra/install-local-models.sh` or S3 model cache |

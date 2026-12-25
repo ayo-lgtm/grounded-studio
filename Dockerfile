@@ -18,6 +18,7 @@ COPY schema/schema.sql ./schema.sql
 COPY schema/migrations ./migrations
 COPY skills ./skills
 COPY docs ./docs
+COPY ai/models/registry.json ./ai/models/registry.json
 COPY README.md ./README.md
 ENV HF_HUB_OFFLINE=1 \
     PIPER_BIN=/opt/piper/piper \

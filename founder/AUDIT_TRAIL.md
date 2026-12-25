@@ -1,12 +1,15 @@
 # Dated Audit Trail
 
-## 2026-12-25
-- **Baseline Audit:** Inspected `grounded-studio` (`main` @ `7032ea2`, PR #9 @ `053edd6`, PR #10 @ `f0e9c20`), `FounderLoop` (`6489091`), `Internet-Well` (`5575508ece32881e5d64de30a819d528042c3138`).
-- **AWS Quota Audit (Gmail):** Verified AWS Support Case `179820197800523` (`us-east-2`, All G and VT instances, limit = 4) **PENDING** internal AWS team collaboration (`2026-12-25 04:36 PST`).
-- **CI & FFmpeg Fixes (`c0e3345`):** Fixed `creative_video.py` privacy scan violation and `motion_studio.py` FFmpeg 6.1.1 `apad` deadlock.
-- **FounderLoop 1.0:** Installed 78 files cleanly.
-- **AWS IaC:** Added scale-to-zero `gpu-worker.yaml`, `orchestration.yaml`, `gpu_worker/`, 5 pinned ComfyUI workflows, `colab_bridge.py`. Verified 6/6 stacks clean with `cfn-lint`.
-- **Creative Engine:** Implemented `apps/engine/grounded/creative/` (15 files); fixed 3 dangling fallback IDs in `ai/models/registry.json`.
-- **BYOK Gateway:** Implemented isolated `services/byok_gateway/`; 2/2 security & loopback E2E tests PASS.
-- **Creative Studio UI:** Implemented `apps/creative_studio/`; fixed 390px mobile header overlap caught by Playwright; both 1440×900 & 390×844 Playwright tests PASS.
-- **Real-World Benchmarks 01–10:** Executed `quality/tests/run_production_benchmarks.py` — 10/10 PASS + static negative control correctly rejected.
+## 2026-12-25 (Pass 1)
+- Audited `grounded-studio` (`main` @ `7032ea2`, PR #9 @ `053edd6`, PR #10 @ `f0e9c20`), `FounderLoop` (`6489091`), `Internet-Well` (`5575508ece32881e5d64de30a819d528042c3138`).
+- Verified AWS Support Case `179820197800523` (`us-east-2`, All G and VT instances, limit = 4) **PENDING** via Gmail (`04:36 PST`).
+- Fixed PR #10 CI privacy scan & FFmpeg `apad` deadlock (`c0e3345`).
+- Built AWS GPU/orchestration IaC, core creative engine, isolated BYOK gateway, Creative Studio UI, FounderLoop 1.0, and executed Benchmarks 01–10 (`8ce7313`).
+
+## 2026-12-25 (Pass 2 — Blockers, Director's Room Redesign & Merge to `main`)
+- Checked Mobbin MCP: refused (`Mobbin MCP requires a paid plan`); recorded honestly and designed from existing `apps/api/app/room.html` theater system.
+- Re-checked Gmail for `179820197800523`: still pending internal AWS review.
+- Fixed B-05 (WebM preview dual-codec inline Chromium playback), B-06 (strict commercial license opt-in gate), and improved B-04 (real Blender 4.0.2 3D render `test11_blender_3d.mp4`, neural-first TTS priority, Docker `registry.json` copy).
+- Added `infra/aws/creative/deploy_all.py` and `product/design/DESIGN_MENTAL_MODEL.md`.
+- Rebuilt `apps/creative_studio/web/{index,landing}.html` in the warm obsidian/jade/amber **Director's Room** theater design system.
+- Verified `pyflakes` clean, `cfn-lint` 6/6 clean, Playwright inline WebM playback + 1440px/390px, all unit suites, FounderLoop sync/check, and merged cleanly to `main`.

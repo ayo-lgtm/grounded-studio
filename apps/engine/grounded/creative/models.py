@@ -180,6 +180,7 @@ class GenerationRequest:
     fps: int = 24
     budget_usd: float = 2.0
     commercial: bool = True
+    acknowledge_conditional_licenses: bool = False
     seed: int = 42
     require_character_consistency: bool = False
     require_real_animation: bool = False

@@ -194,6 +194,7 @@ infra/aws/creative/Dockerfile
 infra/aws/creative/README.md
 infra/aws/creative/build.yaml
 infra/aws/creative/colab_bridge.py
+infra/aws/creative/deploy_all.py
 infra/aws/creative/director.py
 infra/aws/creative/director.yaml
 infra/aws/creative/foundation.yaml
@@ -284,6 +285,7 @@ product-knowledge/17-CONTEXT-ENGINE/README.md
 product-knowledge/18-FOUNDER-DASHBOARD/README.md
 product-knowledge/19-AGENT-GOVERNANCE/README.md
 product-knowledge/20-DEPENDENCY-IMPACT/README.md
+product/design/DESIGN_MENTAL_MODEL.md
 product/research/COMPETITIVE_BENCHMARK.md
 quality/evidence/production_benchmarks_2026-12-25.json
 quality/generated-samples/test01_anime_action.mp4
@@ -302,6 +304,7 @@ quality/generated-samples/test10_autonomous/run_e53ac7f6f95a_project.json
 quality/generated-samples/test10_autonomous/run_e53ac7f6f95a_raw.mp4
 quality/generated-samples/test10_autonomous/run_e53ac7f6f95a_sfx.wav
 quality/generated-samples/test10_autonomous/run_e53ac7f6f95a_voice.wav
+quality/generated-samples/test11_blender_3d.mp4
 quality/tests/run_production_benchmarks.py
 requirements-test.txt
 schema/migrations/0002_grounding_and_provenance.sql
