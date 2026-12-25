@@ -1,13 +1,13 @@
-Last recorded change: 2026-12-25T20:25:44+00:00
+Last recorded change: 2026-12-25T21:02:59+00:00
 No product behavior has been linked to a test yet.
 Current builder report
-Actor: Grounded Studio Engineering Team
-Change: Added VP8/Opus WebM preview dual-codec playback; enforced strict commercial licensing by default; installed Blender 4.0.2 and verified real 3D render; wired neural-first TTS priority and Docker registry.json; added AWS deploy_all.py CLI; rebuilt apps/creative_studio/web into Director's Room matching room.html; fixed timeline split/reorder endpoints
-Decision: Request 8 G/VT vCPUs (g6.2xlarge) or us-west-2 backup quota if AWS Case 179820197800523 is delayed?
-Goal: Fix solvable blockers (B-04, B-05, B-06), redesign UI with Director's Room mental model, and merge to main
-Limits: Mobbin MCP refused (paid plan required); AWS Case 179820197800523 (4 G/VT vCPUs us-east-2) still pending; no AWS IAM or paid BYOK keys in VM; Kokoro/Whisper weights not pre-staged in devbox
-Next: Verify GitHub Actions CI run on main after push
-Open: Monitor AWS Case 179820197800523, run deploy_all.py with AWS operator credentials, stage Kokoro/faster-whisper weights for production
-Resume: Run scripts/verify_platform_governance.py and check gh run list --branch main
-Why: Resolve inline playback, licensing, and Blender gaps and unify UX with Grounded Studio's warm glass theater mental model before merging to main
-Latest file changes: Dockerfile, apps/creative_studio/server.py, apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/web/index.html, apps/creative_studio/web/landing.html, apps/engine/grounded/creative/__init__.py, apps/engine/grounded/creative/audio_engine.py, apps/engine/grounded/creative/model_registry.py, apps/engine/grounded/creative/models.py, apps/engine/grounded/creative/orchestrator.py, apps/engine/grounded/creative/router.py, apps/engine/tests/test_creative_platform.py, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, founder/REMAINING_BLOCKERS.md, founder/WHAT_CHANGED.md, infra/aws/creative/deploy_all.py, product/design/DESIGN_MENTAL_MODEL.md, quality/generated-samples/test11_blender_3d.mp4
+Actor: Antigravity
+Change: Anchored models/ to /models/ in .gitignore so ai/models/registry.json is tracked, and applied 5 Mobbin-backed structural moves to apps/creative_studio/web/index.html preserving warm obsidian/jade/amber palette and zero-CDN privacy boundary
+Decision: Chose Direction A docked studio workstation over Direction B scrolling generation feed
+Goal: Fix main CI failures and ship Mobbin-backed Director's Room redesign
+Limits: No live AWS GPU or paid BYOK credentials in devbox; AWS GPU Quota Case 179820197800523 remains pending
+Next: Run full verification suite, commit, push to main, and confirm CI passes
+Open: Verify green GitHub Actions CI after pushing to main and await AWS GPU quota approval
+Resume: Check gh run list on main and founder/CURRENT_STATUS.md
+Why: Both GitHub Actions workflows on main failed because ai/models/registry.json was gitignored; Director's Room UI needed full-viewport docked workstation ergonomics, proportional timeline tracks, and zero mobile clipping
+Latest file changes: .gitignore, ai/models/registry.json, apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/web/index.html, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, founder/WHAT_CHANGED.md, product/design/DESIGN_MENTAL_MODEL.md

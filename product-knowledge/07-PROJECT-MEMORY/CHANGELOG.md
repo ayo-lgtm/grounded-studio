@@ -1,3 +1,17 @@
+2026-12-25T21:02:59+00:00 · handoff
+actor: Antigravity
+change: Anchored models/ to /models/ in .gitignore so ai/models/registry.json is tracked, and applied 5 Mobbin-backed structural moves to apps/creative_studio/web/index.html preserving warm obsidian/jade/amber palette and zero-CDN privacy boundary
+decision: Chose Direction A docked studio workstation over Direction B scrolling generation feed
+goal: Fix main CI failures and ship Mobbin-backed Director's Room redesign
+limits: No live AWS GPU or paid BYOK credentials in devbox; AWS GPU Quota Case 179820197800523 remains pending
+next: Run full verification suite, commit, push to main, and confirm CI passes
+open: Verify green GitHub Actions CI after pushing to main and await AWS GPU quota approval
+resume: Check gh run list on main and founder/CURRENT_STATUS.md
+why: Both GitHub Actions workflows on main failed because ai/models/registry.json was gitignored; Director's Room UI needed full-viewport docked workstation ergonomics, proportional timeline tracks, and zero mobile clipping
+
+2026-12-25T21:02:59+00:00 · scan
+.gitignore, ai/models/registry.json, apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/web/index.html, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, founder/WHAT_CHANGED.md, product/design/DESIGN_MENTAL_MODEL.md
+
 2026-12-25T20:25:44+00:00 · handoff
 actor: Grounded Studio Engineering Team
 change: Added VP8/Opus WebM preview dual-codec playback; enforced strict commercial licensing by default; installed Blender 4.0.2 and verified real 3D render; wired neural-first TTS priority and Docker registry.json; added AWS deploy_all.py CLI; rebuilt apps/creative_studio/web into Director's Room matching room.html; fixed timeline split/reorder endpoints

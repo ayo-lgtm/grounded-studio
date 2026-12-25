@@ -13,3 +13,8 @@
 - Added `infra/aws/creative/deploy_all.py` and `product/design/DESIGN_MENTAL_MODEL.md`.
 - Rebuilt `apps/creative_studio/web/{index,landing}.html` in the warm obsidian/jade/amber **Director's Room** theater design system.
 - Verified `pyflakes` clean, `cfn-lint` 6/6 clean, Playwright inline WebM playback + 1440px/390px, all unit suites, FounderLoop sync/check, and merged cleanly to `main`.
+
+## 2026-12-25 (Pass 3 — CI Registry Fix & Mobbin-Backed Redesign)
+- Diagnosed both failing `main` CI runs on `e321588` (`51843315955` `private-runtime-tests`, `51843315981` `Publish offline image`): unanchored `models/` in `.gitignore` excluded `ai/models/registry.json`. Fixed `.gitignore` and tracked `ai/models/registry.json`.
+- Searched and visually examined Mobbin web screens (`Descript`, `Riverside`, `Vimeo`, `Krea AI`, `Higgsfield`, `ElevenLabs`, `VEED`, `Leonardo AI`). Adopted Direction A (full-viewport docked studio workstation) and applied 5 structural moves to `apps/creative_studio/web/index.html` while keeping Grounded Studio's warm obsidian/jade/amber palette and zero-CDN privacy boundary.
+- Captured before/after screenshots, built standalone comparison board, strengthened Playwright layout assertions, updated `DESIGN_MENTAL_MODEL.md`, verified full suite + FounderLoop + governance checks.

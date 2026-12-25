@@ -6,7 +6,9 @@ dist/
 .next/
 *.log
 data/
-models/
+/models/
+!ai/models/
+!ai/models/registry.json
 out/
 .DS_Store
 *.whl

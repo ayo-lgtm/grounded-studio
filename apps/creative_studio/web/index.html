@@ -52,72 +52,121 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .aurora i { position: absolute; border-radius: 50%; }
 .aurora i:nth-child(1) { width: 58vmax; height: 58vmax; left: 2%; top: 0%; background: radial-gradient(circle, rgba(47, 107, 88, 0.46), transparent 62%); }
 .aurora i:nth-child(2) { width: 50vmax; height: 50vmax; right: 2%; top: 18%; background: radial-gradient(circle, rgba(231, 184, 114, 0.22), transparent 60%); }
-.shell { position: relative; z-index: 1; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; gap: 12px; padding: 12px; max-width: 1560px; margin: 0 auto; }
+.shell { position: relative; z-index: 1; height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 10px 12px; max-width: 1600px; margin: 0 auto; }
+main { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+[role="tabpanel"] { flex: 1; min-height: 0; overflow: auto; }
+#panel-direct { overflow: hidden; display: flex; flex-direction: column; }
+#panel-direct.is-simple { overflow: auto; }
 
 .glass { background: linear-gradient(180deg, var(--glass-hi), transparent 45%), var(--glass); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
-header.topbar { display: flex; align-items: center; gap: 14px; padding: 8px 14px; min-height: 58px; }
+header.topbar { display: flex; align-items: center; gap: 14px; padding: 6px 14px; min-height: 52px; }
 .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; text-decoration: none; color: var(--text); }
-.brand b { font-family: var(--serif); font-size: 19px; font-weight: 500; letter-spacing: -0.015em; }
-.brand small { display: block; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-3); }
+.brand b { font-family: var(--serif); font-size: 18.5px; font-weight: 500; letter-spacing: -0.015em; }
+.brand small { display: block; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-3); }
 .brand-dot { width: 10px; height: 10px; border-radius: 99px; background: var(--jade); box-shadow: 0 0 12px rgba(143, 211, 182, 0.65); }
 
 nav[role="tablist"] { display: flex; gap: 4px; flex: 1; justify-content: center; overflow-x: auto; }
-nav[role="tablist"] button { position: relative; background: transparent; border: 0; color: var(--text-2); padding: 10px 14px; border-radius: 0; white-space: nowrap; font-weight: 500; }
+nav[role="tablist"] button { position: relative; background: transparent; border: 0; color: var(--text-2); padding: 9px 14px; border-radius: 0; white-space: nowrap; font-weight: 500; }
 nav[role="tablist"] button[aria-selected="true"] { color: var(--paper); }
 nav[role="tablist"] button[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 12px 0; border-block-end: 2px solid var(--jade); }
 
 .top-actions { display: flex; align-items: center; gap: 8px; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 99px; border: 1px solid var(--line); background: rgba(243, 240, 232, 0.04); font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: rgba(243, 240, 232, 0.04); font-size: 12px; color: var(--text-2); white-space: nowrap; }
 .pill.live { color: var(--jade); border-color: rgba(143, 211, 182, 0.35); }
 .pill.warn { color: var(--amber); border-color: rgba(231, 184, 114, 0.35); }
 .mode-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; padding: 2px; background: rgba(0, 0, 0, 0.25); }
 .mode-switch button { border: 0; border-radius: 99px; padding: 4px 11px; font-size: 12px; background: transparent; color: var(--text-2); }
 .mode-switch button[aria-pressed="true"] { background: rgba(243, 240, 232, 0.14); color: var(--paper); }
 
-/* Direct Stage layouts */
-.stage-simple { max-width: 960px; margin: 4px auto 0; display: grid; gap: 14px; }
-.stage-director { display: grid; grid-template-columns: 248px minmax(0, 1fr) 316px; gap: 12px; align-items: start; }
-.panel { padding: 14px; }
-.panel-title { font-family: var(--serif); font-size: 16px; font-weight: 500; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; }
+/* Direct Stage layouts: Docked 100dvh workstation in Director mode, focused pair in Simple mode */
+.stage-director { flex: 1; min-height: 0; height: 100%; display: grid; grid-template-columns: 240px minmax(0, 1fr) 326px; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; align-items: stretch; }
+.stage-simple { max-width: 1080px; width: 100%; margin: 12px auto 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+.panel { padding: 12px 14px; }
+.panel-title { font-family: var(--serif); font-size: 15.5px; font-weight: 500; margin: 0 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-/* Cinema Monitor */
-.monitor-wrap { background: #070605; border: 1px solid var(--line); border-radius: var(--r-md); aspect-ratio: 16/9; display: grid; place-items: center; overflow: hidden; position: relative; }
-.monitor-wrap video { width: 100%; height: 100%; background: #000; object-fit: contain; }
-.monitor-empty { text-align: center; padding: 28px; max-width: 440px; }
+#director-bin { grid-row: 1; grid-column: 1; display: flex; flex-direction: column; min-height: 0; padding: 12px; overflow: hidden; }
+#bin-content { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+#bin-content .card { margin-bottom: 0; }
+.bin-empty { margin: auto 0; padding: 18px 8px; text-align: center; color: var(--text-3); font-size: 12px; line-height: 1.5; }
+
+/* Center Cinema Stage */
+.monitor-stage { grid-row: 1; grid-column: 2; display: flex; flex-direction: column; min-height: 0; padding: 12px; gap: 8px; }
+.stage-simple .monitor-stage { grid-row: auto; grid-column: auto; }
+.monitor-wrap { flex: 1; min-height: 0; width: 100%; background: #070605; border: 1px solid var(--line); border-radius: var(--r-md); display: grid; place-items: center; overflow: hidden; position: relative; }
+.stage-simple .monitor-wrap { aspect-ratio: 16/9; flex: none; }
+.monitor-wrap video { width: 100%; height: 100%; max-width: 100%; max-height: 100%; background: #000; object-fit: contain; }
+.monitor-empty { text-align: center; padding: 24px; max-width: 440px; }
 .monitor-empty h2 { font-family: var(--serif); font-size: 26px; font-weight: 500; margin: 0 0 8px; color: var(--paper); }
-.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
-.phase-rail { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
-.phase { padding: 6px 8px; border-radius: var(--r-sm); border: 1px solid var(--line); font-size: 11px; color: var(--text-3); text-align: center; }
-.phase.done { border-color: rgba(143, 211, 182, 0.4); color: var(--jade); background: rgba(47, 107, 88, 0.16); }
 
-/* Composer */
-.field { display: block; margin-bottom: 10px; }
-.field > span { display: block; font-size: 11.5px; color: var(--text-2); margin-bottom: 4px; }
-input[type="text"], input[type="number"], select, textarea { width: 100%; background: rgba(10, 8, 7, 0.72); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 9px 11px; }
-textarea { resize: vertical; }
+.monitor-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; flex-wrap: nowrap; }
+.phase-rail { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; min-width: 0; }
+.phase { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-3); white-space: nowrap; }
+.phase + .phase::before { content: "›"; color: var(--text-3); opacity: 0.45; margin-right: 1px; }
+.phase.done { color: var(--jade); font-weight: 500; }
+.monitor-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+
+/* Right Inspector / Composer */
+#director-composer { grid-row: 1; grid-column: 3; min-height: 0; overflow-y: auto; padding: 12px 14px; }
+.stage-simple #director-composer { grid-row: auto; grid-column: auto; overflow: visible; }
+.field { display: block; margin-bottom: 8px; }
+.field > span { display: block; font-size: 11px; color: var(--text-2); margin-bottom: 3px; }
+input[type="text"], input[type="number"], select, textarea { width: 100%; background: rgba(10, 8, 7, 0.72); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 7px 10px; font-size: 13px; }
+textarea { resize: vertical; line-height: 1.4; }
 .row { display: flex; gap: 8px; align-items: flex-end; }
 .row > * { flex: 1; min-width: 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
-.chip-btn { font-size: 11.5px; padding: 4px 10px; border-radius: 99px; color: var(--text-2); }
-.preflight { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: var(--r-md); background: rgba(243, 240, 232, 0.035); border: 1px solid var(--line); margin-top: 10px; }
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 4px 0 9px; }
+.chip-btn { font-size: 11.5px; padding: 5px 8px; border-radius: 99px; color: var(--text-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preflight { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; padding: 8px 10px; border-radius: var(--r-md); background: rgba(243, 240, 232, 0.035); border: 1px solid var(--line); margin-top: 6px; }
+.preflight > div { min-width: 0; }
+.preflight button { flex: 0 0 auto; padding: 6px 10px; font-size: 12px; }
 
-/* Timeline */
-.timeline { margin-top: 12px; }
-.ruler { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-3); padding: 0 4px 4px 86px; font-family: var(--mono); }
-.track { display: grid; grid-template-columns: 78px 1fr; gap: 8px; align-items: center; margin: 5px 0; }
-.track-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); }
-.lane { display: flex; gap: 6px; overflow-x: auto; padding: 5px; background: rgba(8, 7, 6, 0.6); border: 1px solid var(--line); border-radius: var(--r-sm); min-height: 40px; }
-.clip { background: rgba(47, 107, 88, 0.25); border: 1px solid rgba(143, 211, 182, 0.32); border-radius: 6px; padding: 6px 10px; font-size: 12px; white-space: nowrap; text-align: left; }
-.clip.audio { background: rgba(231, 184, 114, 0.16); border-color: rgba(231, 184, 114, 0.35); }
+/* Full-width Docked Timeline Deck */
+#director-timeline { grid-row: 2; grid-column: 1 / -1; margin-top: 0; padding: 10px 14px 12px; }
+.tl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.tl-edit-group { display: flex; align-items: center; gap: 6px; flex: 1 1 360px; min-width: 0; }
+#nl-edit { flex: 1 1 260px; max-width: 440px; min-width: 160px; padding: 6px 10px; font-size: 12.5px; }
+.tl-edit-group button { flex: 0 0 auto; padding: 6px 10px; font-size: 12px; }
+.transport { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.transport button { padding: 5px 9px; font-size: 12px; }
+#timecode { min-width: 96px; text-align: center; font-size: 11.5px; }
+#tl-meta { flex: 0 0 auto; white-space: nowrap; border-left: 1px solid var(--line); padding-left: 12px; margin-left: 2px; }
+#edit-feedback { margin-bottom: 4px; }
+#edit-feedback:empty { display: none; }
+
+.tl-body { position: relative; --playhead-pct: 0; }
+.ruler { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 8px; align-items: center; margin-bottom: 4px; }
+.ruler-ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-3); font-family: var(--mono); cursor: pointer; padding: 2px 4px; border-bottom: 1px solid var(--line); user-select: none; }
+.track { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 8px; align-items: center; margin: 4px 0; }
+.track-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); white-space: nowrap; }
+.lane { display: flex; gap: 4px; padding: 3px; background: rgba(8, 7, 6, 0.6); border: 1px solid var(--line); border-radius: var(--r-sm); min-height: 36px; overflow: hidden; }
+.clip { background: rgba(47, 107, 88, 0.25); border: 1px solid rgba(143, 211, 182, 0.34); border-radius: 6px; padding: 5px 8px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; min-width: 0; }
+.clip.audio {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(231, 184, 114, 0.38) 0px,
+      rgba(231, 184, 114, 0.38) 2px,
+      transparent 2px,
+      transparent 5px
+    ) center / 100% 56% no-repeat,
+    rgba(231, 184, 114, 0.12);
+  border-color: rgba(231, 184, 114, 0.38);
+  padding: 4px 6px;
+}
+.clip-lbl { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.clip.audio .clip-lbl { background: rgba(14, 12, 10, 0.80); padding: 1px 6px; border-radius: 4px; }
 .clip.subtitle { background: rgba(243, 240, 232, 0.08); border-color: var(--line-2); }
-.clip.selected { outline: 2px solid var(--jade); outline-offset: 1px; }
+.clip.selected { outline: 2px solid var(--jade); outline-offset: -1px; }
 .clip.affected { border-color: var(--amber); background: rgba(231, 184, 114, 0.28); }
 
+.playhead { position: absolute; top: 0; bottom: 0; left: calc(86px + (100% - 86px) * var(--playhead-pct, 0)); width: 1.5px; background: var(--amber); pointer-events: none; z-index: 3; }
+.playhead::before { content: ""; position: absolute; top: -2px; left: -4px; width: 9px; height: 9px; border-radius: 99px; background: var(--amber); box-shadow: 0 0 8px rgba(231, 184, 114, 0.7); }
+
 /* Lists & Cards */
-.card { padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: rgba(243, 240, 232, 0.03); margin-bottom: 8px; }
+.card { padding: 10px 11px; border: 1px solid var(--line); border-radius: var(--r-md); background: rgba(243, 240, 232, 0.03); margin-bottom: 8px; }
 .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.bin-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+.bin-tabs { display: flex; gap: 4px; margin-bottom: 8px; flex: 0 0 auto; }
 .bin-tabs button { flex: 1; padding: 5px 6px; font-size: 11.5px; }
 .bin-tabs button[aria-pressed="true"] { border-color: var(--jade); color: var(--jade); }
 .wf-canvas { display: flex; gap: 10px; overflow-x: auto; padding: 14px; background: rgba(8, 7, 6, 0.55); border: 1px dashed var(--line-2); border-radius: var(--r-md); }
@@ -132,10 +181,36 @@ dialog.narrow { max-width: 460px; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
 
 @media (max-width: 1020px) {
-  .stage-director, .grid-2 { grid-template-columns: 1fr; }
-  header.topbar { flex-wrap: wrap; gap: 8px; padding: 10px 12px 0; }
-  nav[role="tablist"] { order: 3; flex: 1 0 100%; justify-content: flex-start; border-top: 1px solid var(--line); }
-  .phase-rail { grid-template-columns: repeat(2, 1fr); }
+  .shell { height: auto; min-height: 100dvh; overflow: visible; padding: 8px; gap: 8px; }
+  main, [role="tabpanel"], #panel-direct, #panel-direct.is-simple { overflow: visible; }
+  header.topbar { flex-wrap: wrap; gap: 6px; padding: 8px 10px 0; min-height: 0; }
+  .top-actions { margin-left: auto; gap: 6px; }
+  .top-actions .pill { font-size: 11px; padding: 5px 8px; }
+  nav[role="tablist"] { order: 3; flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; overflow: visible; border-top: 1px solid var(--line); gap: 0; }
+  nav[role="tablist"] button { padding: 8px 2px; font-size: 11.5px; text-align: center; }
+  nav[role="tablist"] button[aria-selected="true"]::after { inset: auto 6px 0; }
+  .stage-director, .stage-simple, .grid-2 { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; gap: 8px; }
+  .panel { padding: 10px 12px; }
+  .stage-director .monitor-stage { order: 1; grid-row: auto; grid-column: auto; padding: 10px; gap: 6px; }
+  .stage-director #director-composer { order: 2; grid-row: auto; grid-column: auto; overflow: visible; padding: 10px 12px; }
+  .stage-director #director-composer textarea { min-height: 54px; height: 54px; }
+  .stage-director #director-timeline { order: 3; grid-row: auto; grid-column: auto; }
+  .stage-director #director-bin { order: 4; grid-row: auto; grid-column: auto; }
+  .monitor-wrap { aspect-ratio: 16/9; flex: none; max-height: 175px; }
+  .monitor-empty { padding: 14px; }
+  .monitor-empty h2 { font-size: 20px; margin-bottom: 4px; }
+  .monitor-empty p { margin: 0; font-size: 12px; line-height: 1.4; }
+  .monitor-footer { flex-wrap: wrap; gap: 6px; min-height: 24px; }
+  .phase-rail { flex-wrap: wrap; gap: 4px 7px; }
+  .tl-toolbar { flex-wrap: wrap; gap: 6px; }
+  .tl-edit-group { flex: 1 0 100%; flex-wrap: wrap; }
+  #nl-edit { flex: 1 0 100%; max-width: none; min-width: 0; }
+  .transport { width: 100%; justify-content: space-between; }
+  #tl-meta { border-left: 0; padding-left: 0; margin-left: 0; }
+  .ruler, .track { grid-template-columns: 58px minmax(0, 1fr); gap: 6px; }
+  .tl-body { --lbl-w: 64px; }
+  .playhead { left: calc(64px + (100% - 64px) * var(--playhead-pct, 0)); }
+  .clip { font-size: 10.5px; padding: 5px 5px; }
 }
 </style>
 </head>
@@ -175,53 +250,31 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
             <button type="button" data-bin="scenes" aria-pressed="false">Scenes</button>
             <button type="button" data-bin="cast" aria-pressed="false">Cast</button>
           </div>
-          <div id="bin-content" class="muted">No takes rendered yet.</div>
+          <div id="bin-content" class="muted"><div class="bin-empty">No takes rendered yet.<br>Generate a take to inspect or switch cuts here.</div></div>
         </aside>
 
         <!-- Center Cinema Stage -->
-        <div>
-          <div class="glass panel">
-            <div class="monitor-wrap">
-              <video id="preview-video" controls playsinline preload="metadata" hidden></video>
-              <div class="monitor-empty" id="monitor-empty">
-                <h2>Direct your next scene.</h2>
-                <p class="muted">Describe the shot in plain language, set a hard dollar cap, and render locally with real articulated motion, narration, and word-synced captions.</p>
-              </div>
-            </div>
-
-            <div class="transport">
-              <button type="button" id="btn-step-back" title="Step back 1 frame">-1f</button>
-              <button type="button" id="btn-play-toggle" title="Play / Pause (Space)">Play</button>
-              <button type="button" id="btn-step-fwd" title="Step forward 1 frame">+1f</button>
-              <span class="mono muted" id="timecode">00:00.0</span>
-              <span class="pill live" id="qa-badge" hidden>QA Pending</span>
-              <a id="download-link" class="primary" style="margin-left:auto;text-decoration:none;padding:6px 12px;border-radius:8px;font-size:12.5px" hidden>Download MP4</a>
-            </div>
-
-            <div class="phase-rail" aria-label="Production progress">
-              <div class="phase" id="ph-brief">1 · Brief</div>
-              <div class="phase" id="ph-cast">2 · Cast</div>
-              <div class="phase" id="ph-gen">3 · Generate</div>
-              <div class="phase" id="ph-audio">4 · Audio &amp; Subs</div>
-              <div class="phase" id="ph-qa">5 · QA</div>
+        <div class="glass panel monitor-stage">
+          <div class="monitor-wrap">
+            <video id="preview-video" controls playsinline preload="metadata" hidden></video>
+            <div class="monitor-empty" id="monitor-empty">
+              <h2>Direct your next scene.</h2>
+              <p class="muted">Describe the shot in plain language, set a hard dollar cap, and render locally with real articulated motion, narration, and word-synced captions.</p>
             </div>
           </div>
 
-          <!-- Timeline (Director Mode only) -->
-          <div class="glass panel timeline" id="director-timeline">
-            <div class="panel-title">
-              <span>Multi-Track Timeline</span>
-              <span class="mono subtle" id="tl-meta">16:9 · 24 fps · 9.0s</span>
+          <div class="monitor-footer">
+            <div class="phase-rail" aria-label="Production progress">
+              <div class="phase" id="ph-brief">1 Brief</div>
+              <div class="phase" id="ph-cast">2 Cast</div>
+              <div class="phase" id="ph-gen">3 Generate</div>
+              <div class="phase" id="ph-audio">4 Audio &amp; Subs</div>
+              <div class="phase" id="ph-qa">5 QA</div>
             </div>
-            <div class="row" style="margin-bottom:8px">
-              <input type="text" id="nl-edit" placeholder="Localized edit: e.g. 'Replace the third scene and make the opening more dramatic'">
-              <button type="button" id="btn-apply-edit" style="flex:0 0 auto">Apply Edit</button>
-              <button type="button" id="btn-undo" style="flex:0 0 auto" title="Undo (Ctrl+Z)">Undo</button>
-              <button type="button" id="btn-redo" style="flex:0 0 auto">Redo</button>
+            <div class="monitor-actions">
+              <span class="pill live" id="qa-badge" hidden>QA Pending</span>
+              <a id="download-link" class="primary" style="text-decoration:none;padding:5px 11px;border-radius:8px;font-size:12px" hidden>Download MP4</a>
             </div>
-            <div id="edit-feedback" class="subtle" aria-live="polite" style="margin-bottom:6px"></div>
-            <div class="ruler"><span>0s</span><span>3s</span><span>6s</span><span>9s+</span></div>
-            <div id="timeline-tracks"></div>
           </div>
         </div>
 
@@ -257,13 +310,13 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
           </div>
           <div class="preflight">
             <div>
-              <div class="mono" style="font-size:12.5px" id="cost-est">Ready to estimate</div>
+              <div class="mono" style="font-size:12px" id="cost-est">Ready to estimate</div>
               <div class="subtle" id="license-est">Strict commercial licenses enforced</div>
             </div>
             <button type="button" id="btn-estimate">Estimate</button>
           </div>
-          <button type="button" class="primary" id="btn-produce" style="width:100%;margin-top:10px;padding:10px">Generate Take</button>
-          <div id="clip-inspector" class="card" style="margin-top:12px" hidden>
+          <button type="button" class="primary" id="btn-produce" style="width:100%;margin-top:8px;padding:9px 12px">Generate Take · ≤ $2.00</button>
+          <div id="clip-inspector" class="card" style="margin-top:10px" hidden>
             <strong id="sel-clip-title">Selected Clip</strong>
             <div class="subtle" id="sel-clip-meta" style="margin:4px 0 8px"></div>
             <div class="row">
@@ -273,6 +326,31 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
             </div>
           </div>
         </aside>
+
+        <!-- Full-width Docked Timeline Deck (Director Mode only) -->
+        <div class="glass panel timeline" id="director-timeline">
+          <div class="tl-toolbar">
+            <div class="tl-edit-group">
+              <input type="text" id="nl-edit" placeholder="Localized edit: e.g. Replace the third scene">
+              <button type="button" id="btn-apply-edit">Apply Edit</button>
+              <button type="button" id="btn-undo" title="Undo (Ctrl+Z)">Undo</button>
+              <button type="button" id="btn-redo">Redo</button>
+            </div>
+            <div class="transport" aria-label="Playback transport">
+              <button type="button" id="btn-step-back" title="Step back 1 frame" disabled>-1f</button>
+              <button type="button" id="btn-play-toggle" title="Play / Pause (Space)" disabled>Play</button>
+              <button type="button" id="btn-step-fwd" title="Step forward 1 frame" disabled>+1f</button>
+              <span class="mono muted" id="timecode">00:00.0 / 00:09.0</span>
+            </div>
+            <span class="mono subtle" id="tl-meta">16:9 · 24 fps · 9s</span>
+          </div>
+          <div id="edit-feedback" class="subtle" aria-live="polite"></div>
+          <div class="tl-body" id="tl-body">
+            <div class="playhead" id="tl-playhead" aria-hidden="true"></div>
+            <div class="ruler"><span></span><div class="ruler-ticks" id="ruler-ticks" title="Click to seek playhead"><span>00:00</span><span>00:03</span><span>00:06</span><span>00:09</span></div></div>
+            <div id="timeline-tracks"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -397,9 +475,18 @@ function setWorkspaceMode(mode) {
   $('#director-bin').hidden = simple;
   $('#director-timeline').hidden = simple;
   $('#direct-layout').className = simple ? 'stage-simple' : 'stage-director';
+  $('#panel-direct').classList.toggle('is-simple', simple);
 }
 $('#btn-mode-simple').onclick = () => setWorkspaceMode('simple');
 $('#btn-mode-director').onclick = () => setWorkspaceMode('director');
+
+// Live budget cap on primary CTA
+function syncProduceLabel() {
+  const cap = Number($('#budget').value || 0);
+  $('#btn-produce').textContent = `Generate Take · ≤ $${cap.toFixed(2)}`;
+}
+$('#budget').addEventListener('input', syncProduceLabel);
+$('#budget').addEventListener('change', syncProduceLabel);
 
 // Starter prompt chips
 $$('.chip-btn').forEach(b => b.onclick = () => { $('#prompt').value = b.dataset.prompt; });
@@ -415,7 +502,13 @@ function renderBin() {
   const box = $('#bin-content');
   box.replaceChildren();
   if (state.bin === 'takes') {
-    if (!state.runs.length) { box.textContent = 'No takes rendered yet.'; return; }
+    if (!state.runs.length) {
+      const empty = document.createElement('div');
+      empty.className = 'bin-empty';
+      empty.textContent = 'No takes rendered yet. Generate a take to inspect or switch cuts here.';
+      box.append(empty);
+      return;
+    }
     state.runs.forEach(r => {
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'card'; btn.style.cssText = 'width:100%;text-align:left';
@@ -438,6 +531,31 @@ function renderBin() {
   }
 }
 
+function fmtTc(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const mins = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${String(mins).padStart(2, '0')}:${String(Math.floor(rem)).padStart(2, '0')}.${Math.floor((rem % 1) * 10)}`;
+}
+
+function fmtTick(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const mins = Math.floor(s / 60);
+  const rem = Math.round(s % 60);
+  return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
+
+function timelineTotal() {
+  return Math.max(Number((state.timeline && state.timeline.total_duration_sec) || 9), 0.1);
+}
+
+function setPlayhead(currentSec, totalSec) {
+  const tot = Math.max(Number(totalSec) || timelineTotal(), 0.1);
+  const pct = Math.max(0, Math.min(1, (Number(currentSec) || 0) / tot));
+  $('#tl-body').style.setProperty('--playhead-pct', pct.toFixed(4));
+  $('#timecode').textContent = `${fmtTc(currentSec)} / ${fmtTc(tot)}`;
+}
+
 function loadVideoTake(webmUrl, mp4Url) {
   const vid = $('#preview-video');
   vid.replaceChildren();
@@ -447,6 +565,11 @@ function loadVideoTake(webmUrl, mp4Url) {
   $('#monitor-empty').hidden = true;
   vid.hidden = false;
   vid.load();
+  $('#btn-step-back').disabled = false;
+  $('#btn-play-toggle').disabled = false;
+  $('#btn-step-fwd').disabled = false;
+  $('#btn-play-toggle').textContent = 'Play';
+  setPlayhead(0, timelineTotal());
   $('#download-link').href = mp4Url;
   $('#download-link').hidden = false;
 }
@@ -454,19 +577,39 @@ function loadVideoTake(webmUrl, mp4Url) {
 const vid = $('#preview-video');
 vid.ontimeupdate = () => {
   const t = vid.currentTime || 0;
-  $('#timecode').textContent = `00:${String(Math.floor(t)).padStart(2, '0')}.${Math.floor((t % 1) * 10)}`;
+  const dur = (Number.isFinite(vid.duration) && vid.duration > 0) ? vid.duration : timelineTotal();
+  setPlayhead(t, dur);
 };
+vid.onplay = () => { $('#btn-play-toggle').textContent = 'Pause'; };
+vid.onpause = () => { $('#btn-play-toggle').textContent = 'Play'; };
+vid.onended = () => { $('#btn-play-toggle').textContent = 'Play'; };
 $('#btn-play-toggle').onclick = () => { if (!vid.hidden) { vid.paused ? vid.play() : vid.pause(); } };
 $('#btn-step-back').onclick = () => { if (!vid.hidden) vid.currentTime = Math.max(0, vid.currentTime - 1 / 24); };
 $('#btn-step-fwd').onclick = () => { if (!vid.hidden) vid.currentTime = Math.min(vid.duration || 999, vid.currentTime + 1 / 24); };
+$('#ruler-ticks').onclick = (e) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(rect.width, 1)));
+  const dur = (!vid.hidden && Number.isFinite(vid.duration) && vid.duration > 0) ? vid.duration : timelineTotal();
+  const target = pct * dur;
+  if (!vid.hidden) vid.currentTime = target;
+  setPlayhead(target, dur);
+};
 
 function setPhases(count) {
-  ['ph-brief','ph-cast','ph-gen','ph-audio','ph-qa'].forEach((id, i) => $( '#' + id ).classList.toggle('done', i < count));
+  ['ph-brief','ph-cast','ph-gen','ph-audio','ph-qa'].forEach((id, i) => $('#' + id).classList.toggle('done', i < count));
 }
 
 function renderTimeline(tl) {
   state.timeline = tl;
+  const totalDur = Math.max(Number(tl.total_duration_sec) || 9, 0.1);
   $('#tl-meta').textContent = `${tl.aspect} · ${tl.fps} fps · ${tl.total_duration_sec}s · v${tl.version}`;
+  const ticks = $('#ruler-ticks');
+  ticks.replaceChildren();
+  for (let i = 0; i <= 3; i++) {
+    const sp = document.createElement('span');
+    sp.textContent = fmtTick((totalDur * i) / 3);
+    ticks.append(sp);
+  }
   const wrap = $('#timeline-tracks'); wrap.replaceChildren();
   for (const [track, clips] of Object.entries(tl.tracks)) {
     if (!clips.length && !['video','audio','subtitle'].includes(track)) continue;
@@ -476,8 +619,14 @@ function renderTimeline(tl) {
     clips.forEach(c => {
       const btn = document.createElement('button');
       btn.type = 'button';
+      const dur = Math.max(Number(c.duration_sec) || 0.1, 0.1);
+      btn.style.flex = `${dur} 0 0%`;
+      btn.title = `${c.label || c.clip_id} (${c.duration_sec}s)`;
       btn.className = 'clip ' + track + (state.selectedClipId === c.clip_id ? ' selected' : '') + (state.affectedIds.has(c.clip_id) ? ' affected' : '');
-      btn.textContent = `${c.label || c.clip_id} (${c.duration_sec}s)`;
+      const lblSpan = document.createElement('span');
+      lblSpan.className = 'clip-lbl';
+      lblSpan.textContent = `${c.label || c.clip_id} (${c.duration_sec}s)`;
+      btn.append(lblSpan);
       btn.onclick = () => {
         state.selectedClipId = c.clip_id;
         $('#clip-inspector').hidden = false;
@@ -492,6 +641,7 @@ function renderTimeline(tl) {
     });
     row.append(lbl, lane); wrap.append(row);
   }
+  setPlayhead(vid.hidden ? 0 : (vid.currentTime || 0), (!vid.hidden && Number.isFinite(vid.duration) && vid.duration > 0) ? vid.duration : totalDur);
   renderBin();
 }
 
@@ -648,6 +798,7 @@ document.addEventListener('keydown', (e) => {
   $('#tts-pill').textContent = `TTS: ${ov.tts_engine}`;
   $('#infra-readout').textContent = `AWS Quota: ${ov.gpu_quota_case} · Region: ${ov.region_target} · TTS: ${ov.tts_engine}`;
   updateBudget(ov.budget_summary);
+  syncProduceLabel();
   renderTimeline(tl); renderCharacters(ch); renderWorkflow(wf); renderModels(md);
 })();
 </script>

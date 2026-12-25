@@ -1,2 +1,2 @@
 No product behavior has been linked to a test yet.
-Verify GitHub Actions CI run on main after push
+Run full verification suite, commit, push to main, and confirm CI passes

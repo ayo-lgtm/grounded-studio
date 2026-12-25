@@ -1,7 +1,7 @@
 Potential effects of the latest change
 No linked feature found. Check unmapped behavior manually.
-Other files that may be affected: apps/engine/grounded/creative/animator.py, apps/engine/grounded/creative/characters.py, apps/engine/grounded/creative/cinematography.py, apps/engine/grounded/creative/qa_engine.py
-Check first: apps/creative_studio/tests/test_creative_studio_app.py, apps/engine/tests/test_creative_platform.py
+Other files that may be affected: none identified
+Check first: apps/creative_studio/tests/test_creative_studio_app.py
 This estimate uses imports and declared links. It never waives a test.
 .railway/railway.ts imports railway/iac
 apps/api/app/auth.py imports from __future__

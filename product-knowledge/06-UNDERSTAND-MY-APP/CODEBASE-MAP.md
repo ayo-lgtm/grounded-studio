@@ -18,6 +18,7 @@ GEMINI.md
 PRODUCT-FRAMEWORK.md
 README.md
 START-HERE.txt
+ai/models/registry.json
 apps/api/Dockerfile
 apps/api/app/__init__.py
 apps/api/app/auth.py

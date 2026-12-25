@@ -84,6 +84,27 @@ class CreativeStudioAppTests(unittest.TestCase):
                         page.goto(f"http://127.0.0.1:{port}/", wait_until="networkidle")
                         page.wait_for_selector("#timeline-tracks .track")
 
+                        if vw == 1440:
+                            desk = page.evaluate("""() => {
+                                const vid = document.querySelector('.clip.video');
+                                const aud = document.querySelector('.clip.audio');
+                                return {
+                                    sh: document.documentElement.scrollHeight,
+                                    sw: document.documentElement.scrollWidth,
+                                    ratio: (vid && aud) ? aud.getBoundingClientRect().width / Math.max(vid.getBoundingClientRect().width, 1) : 0,
+                                };
+                            }""")
+                            self.assertLessEqual(desk["sh"], 920)
+                            self.assertLessEqual(desk["sw"], 1440)
+                            self.assertGreaterEqual(desk["ratio"], 2.2)
+                        else:
+                            mob = page.evaluate("""() => {
+                                const tabs = [...document.querySelectorAll('nav[role="tablist"] button')].map(b => b.getBoundingClientRect().right);
+                                return { sw: document.documentElement.scrollWidth, maxTabRight: Math.max(...tabs) };
+                            }""")
+                            self.assertLessEqual(mob["sw"], 390)
+                            self.assertLessEqual(mob["maxTabRight"], 390)
+
                         # Simple <-> Director mode switch
                         page.click("#btn-mode-simple")
                         assert page.is_hidden("#director-timeline")
