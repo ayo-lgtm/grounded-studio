@@ -13,6 +13,8 @@ def main():
     parser.add_argument("--workflow", required=True, type=Path)
     parser.add_argument("--prompt-node", required=True)
     parser.add_argument("--seed-node", required=True)
+    parser.add_argument("--image-node", help="LoadImage node in the approved I2V workflow")
+    parser.add_argument("--reference", help="Already staged ComfyUI input filename")
     parser.add_argument("--prompt-file", required=True, type=Path)
     parser.add_argument("--seed", required=True, type=int)
     parser.add_argument("--output", required=True, type=Path)
@@ -32,7 +34,8 @@ def main():
     graph = json.loads(args.workflow.read_text(encoding="utf-8"))
     prompt = args.prompt_file.read_text(encoding="utf-8")
     job = client.submit(graph, prompt_node=args.prompt_node, seed_node=args.seed_node,
-                        prompt=prompt, seed=args.seed)
+                        prompt=prompt, seed=args.seed, image_node=args.image_node,
+                        reference=args.reference)
     print("GPU job:", job, flush=True)
     client.download(client.wait(job, args.timeout), args.output)
     print("Clip saved.")

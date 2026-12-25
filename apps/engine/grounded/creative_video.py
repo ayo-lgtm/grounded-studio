@@ -41,7 +41,8 @@ class CreativeVideo:
             raise CreativeError("GPU response exceeds limit")
         return data
 
-    def submit(self, workflow, *, prompt_node, seed_node, prompt, seed):
+    def submit(self, workflow, *, prompt_node, seed_node, prompt, seed,
+               image_node=None, reference=None):
         if not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 4000:
             raise CreativeError("invalid prompt")
         if type(seed) is not int or not 0 <= seed < 2**63:
@@ -49,10 +50,20 @@ class CreativeVideo:
         graph = copy.deepcopy(workflow)
         if graph[prompt_node]["class_type"] != "CLIPTextEncode":
             raise CreativeError("unsupported prompt node")
-        if graph[seed_node]["class_type"] != "KSampler":
+        sampler = graph[seed_node]
+        field = {"KSampler": "seed", "KSamplerAdvanced": "noise_seed"}.get(sampler["class_type"])
+        if not field:
             raise CreativeError("unsupported sampler node")
+        if field == "noise_seed" and sampler["inputs"].get("add_noise") != "enable":
+            raise CreativeError("select the sampler that adds initial noise")
+        if image_node is not None or reference is not None:
+            if (not image_node or not isinstance(reference, str) or ".." in reference
+                    or not re.fullmatch(r"[a-zA-Z0-9_-]{1,120}\.(?:png|jpg|jpeg|webp)", reference)
+                    or graph[image_node]["class_type"] != "LoadImage"):
+                raise CreativeError("expected a staged reference image and LoadImage node")
+            graph[image_node]["inputs"]["image"] = reference
         graph[prompt_node]["inputs"]["text"] = prompt
-        graph[seed_node]["inputs"]["seed"] = seed
+        sampler["inputs"][field] = seed
         result = json.loads(self._request("/prompt", {"prompt": graph}))
         job = result.get("prompt_id", "")
         if not re.fullmatch(r"[0-9a-fA-F-]{36}", job):

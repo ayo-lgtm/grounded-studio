@@ -58,3 +58,12 @@ kajisho5/ffmpeg-skill SKILL.md blob was 9e54aecb5a68a18a8a8cc2a86b50bdd987f35392
 No third-party agent scripts are installed. MotionClone remains research-only
 pending license review. HyperFrames can provide rendered inputs. External
 generation services and automatic publication are outside this workflow.
+
+## Staging review
+
+Restrict validation to synthetic assets pending image review. The first
+Debian 13 scan flagged TIFF (CVE-2026-52490) and Perl (CVE-2026-151128,
+CVE-2026-151129). Review each new digest independently. Review the packages
+and fixes before exposing any upload interface. Neither GPU generation nor
+model weights are included in this render container. The reference-image
+adapter targets an independently managed private ComfyUI server.

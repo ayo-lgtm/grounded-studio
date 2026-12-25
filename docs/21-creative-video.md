@@ -6,7 +6,7 @@ This is an opt-in operator-only clip generation adapter, separate from grounded 
 
 1. On company-controlled GPU infrastructure, install ComfyUI and an approved open-weight video model (e.g. Wan 2.2). Review model and dependency licenses; pin versions, verify checksums, and stage model files before enabling runtime egress denial.
 2. Keep ComfyUI on a private network, restricted to authorized operators. Do not expose its API publicly. Use network-level egress denial on both client and GPU host.
-3. In ComfyUI, build and manually validate a text-to-video workflow with CLIPTextEncode, KSampler and MP4 output in the root output folder. Export the API-format JSON graph. Record the positive prompt and sampler node IDs. The adapter is not a bundled model-specific graph and does not yet support all video workflows.
+3. In ComfyUI, build and manually validate a text-to-video workflow with CLIPTextEncode, KSampler or KSamplerAdvanced and MP4 output in the root output folder. Export the API-format JSON graph. Record the positive prompt and sampler node IDs. The adapter is not a bundled model-specific graph and does not yet support all video workflows.
 4. Keep draft and final graphs separately; use lower resolution/fewer frames in the draft graph. Keep output paths and prompts private.
 5. Run from the repository:
 
@@ -35,9 +35,22 @@ Before enabling for production, validate a synthetic clip on an actual GPU, insp
 
 ## Remaining work
 
-Pinned Wan/LTX workflow fixtures; image-to-video; durable scene projects and budgets; authenticated queued API; asset isolation; creative UI; timeline assembly; cancellation and GPU lifecycle; real GPU integration and regression tests.
+Pinned Wan/LTX workflow fixtures; live image-to-video validation; durable scene projects and budgets; authenticated queued API; asset isolation; creative UI; timeline assembly; cancellation and GPU lifecycle; real GPU integration and regression tests.
 
 ## Finish clips with AI Motion Studio
 
 The [local finishing workflow](ai-motion-studio/README.md) accepts the MP4 from
 `grounded.creative_cli` directly. Re-edit a saved clip without submitting another job.
+
+## Reference-image generation
+
+Use a manually validated image-to-video graph. Stage the authorized source
+image at the private ComfyUI input root. Add `--image-node 12 --reference hero.png`
+to the command above, replacing 12 with the graph's LoadImage node. The adapter
+changes the graph's filename only. It never uploads the file. For a two-stage
+workflow select the initial KSamplerAdvanced with add_noise enabled. Later
+samplers retain their graph settings. Validate the model's conditioning and
+motion on a draft before a full render.
+
+See [AWS staging](../infra/aws/creative/README.md) for private finishing,
+voice preparation and post-render review.

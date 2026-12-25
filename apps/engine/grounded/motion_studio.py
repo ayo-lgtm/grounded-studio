@@ -84,7 +84,8 @@ def render(args, folder):
     elif args.srt:
         if not args.srt.is_file():
             raise ValueError("Missing local SRT")
-        shutil.copyfile(args.srt, folder / "captions.srt")
+        if args.srt.resolve() != (folder / "captions.srt").resolve():
+            shutil.copyfile(args.srt, folder / "captions.srt")
     if args.srt or args.whisper_model:
         filters.append("[video]subtitles=captions.srt:force_style='FontSize=18,Outline=2,MarginV=36'[out]")
     else:

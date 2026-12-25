@@ -39,6 +39,33 @@ class CreativeWorkerTests(unittest.TestCase):
         self.assertTrue(result["key"].startswith("scratch/"))
         self.assertEqual(client.put_object.call_args.kwargs["IfNoneMatch"], "*")
 
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
+    def test_real_input_paths_with_captions_and_voice(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as folder:
+            clip = Path(folder) / "test.mp4"
+            voice = Path(folder) / "voice.wav"
+            for source, path in [("color=blue:s=160x90:d=0.5:r=24", clip), ("sine=d=1", voice)]:
+                subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                                source, str(path)], check=True)
+            files = {"0.mp4": clip.read_bytes(), "1.mp4": clip.read_bytes(),
+                     "captions.srt": b"1\n00:00:00,000 --> 00:00:00,400\nTest\n",
+                     "voice.wav": voice.read_bytes()}
+
+            def get(Bucket, Key):
+                data = files[Key.split("/")[-1]]
+                body = Mock()
+                body.iter_chunks.return_value = [data]
+                return {"ContentLength": len(data), "Body": body}
+
+            client = Mock()
+            client.get_object.side_effect = get
+            result = worker.process(dict(job="c"*32, clips=2, voice=True, captions=True),
+                                    client, "test")
+            self.assertTrue(result["audio"])
+            self.assertEqual(result["seconds"], "1.000000")
+            self.assertEqual(result["key"], "masters/" + "c"*32 + ".mp4")
+
     def test_voice_adapter(self):
         with tempfile.TemporaryDirectory() as folder:
             script = Path(folder) / "text"
