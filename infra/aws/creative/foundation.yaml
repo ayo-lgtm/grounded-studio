@@ -1,0 +1,108 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Grounded Studio private creative staging
+Parameters:
+  Director:
+    Type: String
+    Default: ''
+Conditions:
+  Dashboard: !Not [!Equals [!Ref Director, '']]
+Resources:
+  Media:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      NotificationConfiguration: !If
+        - Dashboard
+        - LambdaConfigurations:
+            - Event: s3:ObjectCreated:Put
+              Function: !Ref Director
+              Filter:
+                S3Key:
+                  Rules:
+                    - {Name: prefix, Value: requests/}
+        - !Ref AWS::NoValue
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - {Id: Sessions, Prefix: sessions/, Status: Enabled, ExpirationInDays: 1}
+          - {Id: Scripts, Prefix: requests/, Status: Enabled, ExpirationInDays: 1}
+          - Id: Scratch
+            Prefix: scratch/
+            Status: Enabled
+            ExpirationInDays: 7
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+  SecureTransport:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Media
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource: [!GetAtt Media.Arn, !Sub '${Media.Arn}/*']
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+  Images:
+    Type: AWS::ECR::Repository
+    Properties:
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+  Network:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.86.0.0/24
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+  Subnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      CidrBlock: 10.86.0.0/25
+      MapPublicIpOnLaunch: false
+  Routes:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Network
+  Association:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref Routes
+      SubnetId: !Ref Subnet
+  StorageEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref Network
+      ServiceName: !Sub 'com.amazonaws.${AWS::Region}.s3'
+      RouteTableIds: [!Ref Routes]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: '*'
+            Action: [s3:GetObject, s3:PutObject]
+            Resource: !Sub '${Media.Arn}/*'
+Outputs:
+  Media:
+    Value: !Ref Media
+  Images:
+    Value: !GetAtt Images.RepositoryUri
+  Subnet:
+    Value: !Ref Subnet
+  Network:
+    Value: !Ref Network
+  Endpoint:
+    Value: !Ref StorageEndpoint

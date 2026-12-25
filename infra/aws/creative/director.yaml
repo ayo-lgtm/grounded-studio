@@ -1,0 +1,75 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Parameters:
+  Bucket: {Type: String}
+  Worker: {Type: String}
+Resources:
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/grounded-studio-director
+      RetentionInDays: 7
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: PrivateStudio
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Logs.Arn
+              - Effect: Allow
+                Action: polly:SynthesizeSpeech
+                Resource: '*'
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${Worker}'
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource:
+                  - !Sub 'arn:aws:s3:::${Bucket}/studio/index.html'
+                  - !Sub 'arn:aws:s3:::${Bucket}/sessions/*'
+                  - !Sub 'arn:aws:s3:::${Bucket}/masters/*'
+                  - !Sub 'arn:aws:s3:::${Bucket}/requests/*'
+                  - !Sub 'arn:aws:s3:::${Bucket}/status/*'
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource:
+                  - !Sub 'arn:aws:s3:::${Bucket}/inputs/*'
+                  - !Sub 'arn:aws:s3:::${Bucket}/requests/*'
+                  - !Sub 'arn:aws:s3:::${Bucket}/sessions/*'
+                  - !Sub 'arn:aws:s3:::${Bucket}/status/*'
+  Director:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: grounded-studio-director
+      Role: !GetAtt Role.Arn
+      Runtime: python3.12
+      Handler: index.main
+      MemorySize: 384
+      Timeout: 720
+      Environment:
+        Variables:
+          MEDIA: !Ref Bucket
+          WORKER: !Ref Worker
+      Code:
+        ZipFile: |
+          # INSERT_DIRECTOR
+  Permission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Director
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub 'arn:aws:s3:::${Bucket}'
+Outputs:
+  Arn:
+    Value: !GetAtt Director.Arn

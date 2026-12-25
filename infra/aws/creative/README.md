@@ -1,0 +1,121 @@
+# Private creative staging in us-east-2
+
+This standalone path processes authorized creative assets only. Keep customer
+and internal briefing data outside this stack. There is no public function URL.
+Use a separate operator profile with permissions to read the foundation stack,
+write inputs, invoke the staging function, and read masters. The worker can
+only read inputs and write results via the stack's S3 endpoint. No public route,
+NAT, GPU or provisioned concurrency is required. Storage, build, logging, data
+transfer and invocation charges can apply. No hard spending cap is configured.
+
+## Run a short edit
+
+Use a trusted workstation with Python, boto3, FFmpeg and ffprobe. Render the
+original clips with [the private adapter](../../../docs/21-creative-video.md)
+or use existing authorized MP4s. Only run the optional voice step on a host
+with staged Piper or Kokoro and faster-whisper weights. Review caption text
+and timing before uploading. Omit voice and captions flags to use original audio.
+
+```bash
+export PYTHONPATH=apps/engine GROUNDED_CREATIVE_ENABLED=1
+python -m grounded.creative_voice script.txt track
+python infra/aws/creative/submit.py shot1.mp4 shot2.mp4 --aspect 9:16 --fps 24 \
+  --voice track/voice.wav --captions track/captions.srt --output short.mp4 --submit
+python -m grounded.creative_qa short.mp4
+```
+
+The staging worker accepts 1–12 inputs, 512 MiB combined, 120 seconds total,
+up to 2160 pixels per side. Test with a few seconds first. The 600 second
+timeout can interrupt large edits. After interruption check masters/JOB.mp4
+in the media bucket before another submission. Inputs and masters persist
+until explicitly removed. Only scratch results expire after seven days.
+Inspect flagged intervals and watch the full edit before any release.
+
+## Reproduce or recover
+
+1. Create grounded-studio-creative-foundation from foundation.yaml in Ohio.
+2. Create grounded-studio-creative-build from build.yaml with Bucket and Image
+   from the Media and Images outputs. Upload Dockerfile, handler.py and
+   grounded/{__init__,motion_studio}.py from apps/engine under build/TAG/
+   preserving paths. Use a unique alphanumeric TAG per build. Start Builder
+   with that TAG override. Review ECR findings and record the digest.
+3. Create grounded-studio-creative-render from worker.yaml with foundation
+   Network, Subnet, Endpoint, Bucket from Media, Prefix from the regional S3
+   prefix list and Image set to the full repository URI plus @sha256 digest.
+   Restrict build starts and source writes to trusted deployers.
+4. Invoke grounded-studio-creative-staging synchronously with a fresh job ID
+   (32 lowercase hex characters), selftest true and aspect 9:16. Verify the
+   scratch result in S3. To roll back, restore the previous worker image digest
+   or disable invocation. Retain source and media until reviewed.
+
+## Internet Well selection
+
+Reviewed ayo-lgtm/Internet-Well at 5575508ece32881e5d64de30a819d528042c3138.
+The structural evaluation passed. Used ComfyUI for the existing private shot
+interface, Whisper through the existing local provider and the FFmpeg Skill
+catalog entry as a reference for native post-render checks. The upstream
+kajisho5/ffmpeg-skill SKILL.md blob was 9e54aecb5a68a18a8a8cc2a86b50bdd987f35392.
+No third-party agent scripts are installed. MotionClone remains research-only
+pending license review. HyperFrames can provide rendered inputs. External
+generation services and automatic publication are outside this workflow.
+
+## Open the private editor
+
+Run `python infra/aws/creative/open_studio.py` from the repository root on a
+workstation with boto3, a browser and an AWS profile with lambda:InvokeFunction
+on grounded-studio-director in us-east-2. Keep the URL private. It grants a
+single export session for up to 30 minutes. Anyone with that URL can access the
+session until its signature expires. Use a fresh session for each edit.
+
+In the AWS Lambda console the same function accepts the synchronous event
+`{"action":"session"}`. Its response is the private URL. Do not publish a function
+URL or turn off S3 Block Public Access. Use a trusted operator role only.
+
+The editor accepts authorized synthetic MP4 clips. Drag-free order controls
+determine the final sequence. A script requests standard US English speech
+and word marks from Amazon Polly. The director groups the marks into SRT cues.
+Leaving the script empty preserves clip audio. This is separate from the
+offline Piper and Whisper path. Polly synthesis and storage can incur charges.
+
+An S3 request object starts the director. A conditional write claims the job
+once before narration or rendering. On timeout, inspect the status and master
+keys before starting another edit. Session pages and request objects have
+a one-day lifecycle. Expiration of the link does not erase saved assets.
+Only the trusted staging operator should access this dashboard. Do not ingest
+confidential briefings, customer data or untrusted media.
+
+## Deploy the editor after the renderer
+
+1. Upload index.html to studio/index.html in the private media bucket.
+2. Generate the director template with `python infra/aws/creative/package_director.py`.
+   Deploy the output as grounded-studio-creative-director, passing the media
+   bucket name and the render stack's Function output as Bucket and Worker.
+3. Update the foundation stack with Director set to the new director ARN.
+   This enables notifications only for PUT requests under requests/. Clear
+   Director before removing the director stack.
+4. Verify a synthetic edit, the generated audio and captions, and the master
+   object. Browser layout checks use Playwright with a simulated transport.
+   The separate AWS integration check exercises actual S3 events and Polly.
+
+## Blender input
+
+On an isolated host with Blender, FFmpeg and no external network access, use
+trusted scenes with an active camera and baked animation. Blender scripts are
+disabled. With PYTHONPATH=apps/engine and GROUNDED_CREATIVE_ENABLED=1 run
+`python -m grounded.creative_blender shot.blend --start 1 --end 48 --fps 24 --output shot.mp4`.
+The resulting silent clip can be imported into the editor. Frame rate sets
+playback speed. No rigging or motion synthesis is performed automatically.
+
+## Staging review
+
+The pilot5 Alpine image replaces both Debian builds. The AWS ECR basic scan
+completed with no findings reported for that image. This result covers the
+scanned packages only. Recheck new digests independently. Earlier images with
+known findings must not be selected for rollback. No GPU instance or model
+weights are bundled with the renderer.
+
+A separate mobile-width Chromium check loaded the signed HTML in an isolated
+test page at the bucket origin, uploaded two synthetic clips, submitted an edit
+and polled the resulting status. S3 returned the media byte range. This test
+did not establish video playback in headless Chromium. When inline decoding
+fails, download the MP4 for review in a compatible player.

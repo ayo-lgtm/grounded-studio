@@ -1,0 +1,96 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Parameters:
+  Bucket:
+    Type: String
+  Image:
+    Type: String
+  Network:
+    Type: AWS::EC2::VPC::Id
+  Subnet:
+    Type: AWS::EC2::Subnet::Id
+  Prefix:
+    Type: String
+  Endpoint:
+    Type: String
+Resources:
+  Firewall:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Access regional S3 only
+      VpcId: !Ref Network
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          DestinationPrefixListId: !Ref Prefix
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/grounded-studio-creative-staging
+      RetentionInDays: 7
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: isolated-renderer
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Logs.Arn
+              - Effect: Allow
+                Action: [ec2:CreateNetworkInterface, ec2:DescribeNetworkInterfaces, ec2:DescribeSubnets, ec2:DeleteNetworkInterface, ec2:AssignPrivateIpAddresses, ec2:UnassignPrivateIpAddresses]
+                Resource: '*'
+              - Effect: Deny
+                Action: ec2:*
+                Resource: '*'
+                Condition:
+                  ArnEquals:
+                    lambda:SourceFunctionArn: !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:grounded-studio-creative-staging'
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub 'arn:aws:s3:::${Bucket}/inputs/*'
+                Condition:
+                  StringEquals:
+                    aws:SourceVpce: !Ref Endpoint
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: [!Sub 'arn:aws:s3:::${Bucket}/masters/*', !Sub 'arn:aws:s3:::${Bucket}/scratch/*']
+                Condition:
+                  StringEquals:
+                    aws:SourceVpce: !Ref Endpoint
+  Worker:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: grounded-studio-creative-staging
+      PackageType: Image
+      Code:
+        ImageUri: !Ref Image
+      MemorySize: 3008
+      Timeout: 600
+      EphemeralStorage: {Size: 3072}
+      Role: !GetAtt Role.Arn
+      VpcConfig:
+        SecurityGroupIds: [!Ref Firewall]
+        SubnetIds: [!Ref Subnet]
+      Environment:
+        Variables:
+          MEDIA: !Ref Bucket
+          GROUNDED_CREATIVE_ENABLED: '1'
+  RetryPolicy:
+    Type: AWS::Lambda::EventInvokeConfig
+    Properties:
+      FunctionName: !Ref Worker
+      Qualifier: '$LATEST'
+      MaximumRetryAttempts: 0
+      MaximumEventAgeInSeconds: 600
+Outputs:
+  Function:
+    Value: !Ref Worker
