@@ -1,13 +1,13 @@
-Last recorded change: 2026-12-25T21:02:59+00:00
+Last recorded change: 2026-12-25T21:28:07+00:00
 No product behavior has been linked to a test yet.
 Current builder report
 Actor: Antigravity
-Change: Anchored models/ to /models/ in .gitignore so ai/models/registry.json is tracked, and applied 5 Mobbin-backed structural moves to apps/creative_studio/web/index.html preserving warm obsidian/jade/amber palette and zero-CDN privacy boundary
-Decision: Chose Direction A docked studio workstation over Direction B scrolling generation feed
-Goal: Fix main CI failures and ship Mobbin-backed Director's Room redesign
-Limits: No live AWS GPU or paid BYOK credentials in devbox; AWS GPU Quota Case 179820197800523 remains pending
-Next: Run full verification suite, commit, push to main, and confirm CI passes
-Open: Verify green GitHub Actions CI after pushing to main and await AWS GPU quota approval
-Resume: Check gh run list on main and founder/CURRENT_STATUS.md
-Why: Both GitHub Actions workflows on main failed because ai/models/registry.json was gitignored; Director's Room UI needed full-viewport docked workstation ergonomics, proportional timeline tracks, and zero mobile clipping
-Latest file changes: .gitignore, ai/models/registry.json, apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/web/index.html, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, founder/WHAT_CHANGED.md, product/design/DESIGN_MENTAL_MODEL.md
+Change: Upgraded Cast & Bible with split roster/environments and SVG rig continuity sheet, Campaigns with proportional beat timelines and handoffs, Pipeline with 2x5 connected node graph and Node Inspector, and landing.html with split hero, miniature workstation preview, interactive tour, capability cards, and guardrails strip
+Decision: Kept zero-CDN warm obsidian/jade/amber design system across all studio views and public landing page
+Goal: Complete Pass 4 Mobbin-backed redesign of landing.html and secondary studio tabs
+Limits: AWS GPU Quota Case 179820197800523 remains pending internal AWS review; no live AWS or paid BYOK credentials in devbox
+Next: Run full verification suite, commit, push to main, and confirm green GitHub Actions CI
+Open: Await AWS GPU quota approval and operator deployment credentials
+Resume: Check gh run list on main and founder/REMAINING_BLOCKERS.md
+Why: Secondary tabs had empty space, raw JSON pre dumps, and right-edge clipping in Pipeline; landing.html needed a full product showcase matching Director's Room
+Latest file changes: apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/web/index.html, apps/creative_studio/web/landing.html, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, founder/WHAT_CHANGED.md, product/design/DESIGN_MENTAL_MODEL.md

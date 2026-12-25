@@ -169,9 +169,120 @@ textarea { resize: vertical; line-height: 1.4; }
 .bin-tabs { display: flex; gap: 4px; margin-bottom: 8px; flex: 0 0 auto; }
 .bin-tabs button { flex: 1; padding: 5px 6px; font-size: 11.5px; }
 .bin-tabs button[aria-pressed="true"] { border-color: var(--jade); color: var(--jade); }
-.wf-canvas { display: flex; gap: 10px; overflow-x: auto; padding: 14px; background: rgba(8, 7, 6, 0.55); border: 1px dashed var(--line-2); border-radius: var(--r-md); }
-.wf-node { min-width: 148px; padding: 10px; border-radius: var(--r-sm); background: rgba(243, 240, 232, 0.04); border: 1px solid var(--line); }
-.wf-node.done { border-color: var(--jade); background: rgba(47, 107, 88, 0.20); }
+
+/* Stage 2: Cast & Continuity Bible */
+.cast-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 12px; height: 100%; min-height: 0; align-items: stretch; }
+.cast-roster { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.char-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+.char-item { width: 100%; text-align: left; padding: 10px 11px; border-radius: var(--r-md); border: 1px solid var(--line); background: rgba(243, 240, 232, 0.03); }
+.char-item[aria-pressed="true"] { border-color: var(--jade); background: rgba(47, 107, 88, 0.18); }
+.env-sec { border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.swatch { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 99px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.35); font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
+.swatch i { width: 10px; height: 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.2); display: inline-block; }
+.char-sheet { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; }
+.sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.sheet-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sheet-title-row h2 { font-family: var(--serif); font-size: 24px; font-weight: 500; margin: 0; color: var(--paper); }
+.sheet-hero { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 16px; align-items: start; }
+.rig-box { background: rgba(8, 7, 6, 0.65); border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px; display: grid; place-items: center; }
+.turnaround-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.angle-pill { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 8px; text-align: center; font-size: 11px; color: var(--text-2); background: rgba(243, 240, 232, 0.025); }
+.angle-pill b { display: block; color: var(--text); font-weight: 600; font-size: 11.5px; }
+.meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.meta-cell { padding: 9px 11px; border: 1px solid var(--line); border-radius: var(--r-sm); background: rgba(243, 240, 232, 0.025); }
+.meta-cell span { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 3px; }
+.meta-cell strong { font-weight: 500; font-size: 12.5px; color: var(--text); }
+
+/* Stage 3: Campaigns */
+.camp-layout { height: 100%; min-height: 0; align-items: stretch; }
+.camp-panel { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.plan-out { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.plan-banner { padding: 12px; border-radius: var(--r-md); border: 1px solid var(--line); border-left: 3px solid var(--jade); background: rgba(8, 7, 6, 0.5); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.plan-banner h4 { font-family: var(--serif); font-size: 18px; font-weight: 500; margin: 2px 0 3px; color: var(--paper); }
+.beat-strip { display: flex; gap: 5px; width: 100%; }
+.beat-seg { min-width: 0; padding: 7px 8px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: rgba(47, 107, 88, 0.16); display: flex; flex-direction: column; gap: 2px; }
+.beat-seg.hook { background: rgba(231, 184, 114, 0.14); border-color: rgba(231, 184, 114, 0.35); }
+.beat-seg.cta, .beat-seg.loop_close { background: rgba(143, 211, 182, 0.18); border-color: rgba(143, 211, 182, 0.42); }
+.beat-seg b { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.beat-seg small { font-size: 10.5px; color: var(--text-2); font-family: var(--mono); }
+.beat-list { display: grid; gap: 6px; }
+.beat-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; align-items: start; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: rgba(243, 240, 232, 0.025); }
+.beat-tc { font-family: var(--mono); font-size: 11px; color: var(--amber); background: rgba(231, 184, 114, 0.12); border: 1px solid rgba(231, 184, 114, 0.28); border-radius: 4px; padding: 2px 6px; text-align: center; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { padding: 3px 8px; border-radius: 99px; border: 1px solid var(--line); background: rgba(243, 240, 232, 0.04); font-size: 11px; color: var(--text-2); }
+.tag.jade { color: var(--jade); border-color: rgba(143, 211, 182, 0.35); background: rgba(47, 107, 88, 0.14); }
+.tag.amber { color: var(--amber); border-color: rgba(231, 184, 114, 0.35); background: rgba(231, 184, 114, 0.10); }
+details.raw-json summary { cursor: pointer; font-size: 11.5px; color: var(--text-3); padding: 4px 0; }
+details.raw-json pre { margin: 6px 0 0; max-height: 180px; overflow: auto; white-space: pre-wrap; }
+
+/* Stage 4: Connected 2x5 Node-Graph Pipeline */
+.wf-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; height: 100%; min-height: 0; align-items: stretch; }
+.wf-stage { display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+.wf-canvas {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: 20px 18px;
+  background-color: rgba(8, 7, 6, 0.65);
+  background-image: radial-gradient(rgba(243, 240, 232, 0.10) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: auto;
+}
+.wf-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; align-items: stretch; position: relative; }
+.wf-row-bridge { display: flex; align-items: center; gap: 10px; padding: 0 9%; margin: -10px 0; color: var(--text-3); font-family: var(--mono); font-size: 10.5px; }
+.wf-row-bridge i { flex: 1; height: 1px; border-top: 1px dashed var(--line-2); display: inline-block; }
+.wf-node {
+  position: relative;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: var(--r-md);
+  background: rgba(26, 22, 18, 0.92);
+  border: 1px solid var(--line-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.wf-node::before, .wf-node::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--night-2);
+  border: 1.5px solid var(--text-3);
+  transform: translateY(-50%);
+}
+.wf-node::before { left: -4px; }
+.wf-node::after { right: -4px; }
+.wf-node.first::before, .wf-node.last::after { display: none; }
+.wf-node:not(.row-end) .wf-arrow {
+  position: absolute;
+  right: -15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  font-size: 11px;
+  pointer-events: none;
+}
+.wf-node.done { border-color: rgba(143, 211, 182, 0.55); background: rgba(47, 107, 88, 0.24); }
+.wf-node.done::after, .wf-node.done::before { border-color: var(--jade); background: var(--jade); }
+.wf-node.done .wf-arrow { color: var(--jade); }
+.wf-node[aria-pressed="true"] { outline: 2px solid var(--jade); outline-offset: 2px; }
+.wf-step { font-family: var(--mono); font-size: 10px; color: var(--text-3); display: flex; justify-content: space-between; align-items: center; }
+.wf-node.done .wf-step { color: var(--jade); }
+.wf-node strong { font-size: 12.5px; font-weight: 600; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-node .subtle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
+.wf-inspector { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
+.wf-meta-box { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
 th { color: var(--text-3); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
@@ -189,7 +300,11 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
   nav[role="tablist"] { order: 3; flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; overflow: visible; border-top: 1px solid var(--line); gap: 0; }
   nav[role="tablist"] button { padding: 8px 2px; font-size: 11.5px; text-align: center; }
   nav[role="tablist"] button[aria-selected="true"]::after { inset: auto 6px 0; }
-  .stage-director, .stage-simple, .grid-2 { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; gap: 8px; }
+  .stage-director, .stage-simple, .grid-2, .cast-layout, .wf-layout, .sheet-hero { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; gap: 8px; }
+  .meta-grid, .turnaround-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wf-row { grid-template-columns: 1fr; gap: 10px; }
+  .wf-node .wf-arrow, .wf-row-bridge, .wf-node::before, .wf-node::after { display: none; }
+  .beat-strip { flex-wrap: wrap; }
   .panel { padding: 10px 12px; }
   .stage-director .monitor-stage { order: 1; grid-row: auto; grid-column: auto; padding: 10px; gap: 6px; }
   .stage-director #director-composer { order: 2; grid-row: auto; grid-column: auto; overflow: visible; padding: 10px 12px; }
@@ -356,49 +471,73 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
 
     <!-- STAGE 2: CAST & BIBLE -->
     <section id="panel-cast" role="tabpanel" aria-labelledby="tab-cast" hidden>
-      <div class="glass panel">
-        <div class="panel-title">
-          <span>Cast &amp; Continuity Bible</span>
-          <button type="button" class="primary" id="btn-new-char">+ New Character</button>
+      <div class="cast-layout">
+        <aside class="glass panel cast-roster">
+          <div class="panel-title">
+            <span>Cast &amp; Bible</span>
+            <button type="button" class="primary" id="btn-new-char" style="padding:5px 10px;font-size:12px">+ New</button>
+          </div>
+          <p class="subtle" style="margin:0 0 10px">Consistent identity, wardrobe, rigs, and voice consent across shots.</p>
+          <div id="characters-grid" class="char-list"></div>
+          <div class="env-sec">
+            <div class="panel-title" style="font-size:13.5px;margin-bottom:6px"><span>Environments</span></div>
+            <div id="environments-list" class="char-list" style="margin-bottom:0"></div>
+          </div>
+        </aside>
+        <div class="glass panel char-sheet" id="char-sheet">
+          <div class="muted">Select a character from the roster to inspect their continuity sheet.</div>
         </div>
-        <p class="muted" style="margin-top:0">Consistent identity, wardrobe, color palettes, rigs, and voice-cloning consent gates across every shot.</p>
-        <div id="characters-grid" class="grid-cards"></div>
       </div>
     </section>
 
     <!-- STAGE 3: CAMPAIGNS -->
     <section id="panel-campaigns" role="tabpanel" aria-labelledby="tab-campaigns" hidden>
-      <div class="grid-2">
-        <div class="glass panel">
-          <h3 class="panel-title">Advertising Studio</h3>
+      <div class="grid-2 camp-layout">
+        <div class="glass panel camp-panel">
+          <div class="panel-title">
+            <span>Advertising Studio</span>
+            <span class="subtle">Commercial beats</span>
+          </div>
           <div class="row">
             <label class="field"><span>Brand</span><select id="ad-brand"><option value="heft">HEFT (Fitness)</option><option value="lexura">Lexura (Legal Tech)</option><option value="grounded-studio">Grounded Studio</option></select></label>
             <label class="field"><span>Length</span><select id="ad-dur"><option value="6">6s</option><option value="15" selected>15s</option><option value="30">30s</option><option value="60">60s</option></select></label>
+            <button type="button" class="primary" id="btn-ad-plan" style="flex:0 0 auto;margin-bottom:8px;padding:7px 14px">Build Campaign</button>
           </div>
-          <button type="button" class="primary" id="btn-ad-plan">Build Campaign</button>
-          <pre id="ad-out" class="card muted mono" style="white-space:pre-wrap;margin-top:10px;max-height:320px;overflow:auto"></pre>
+          <div id="ad-out" class="plan-out"></div>
         </div>
-        <div class="glass panel">
-          <h3 class="panel-title">Short-Form Pack</h3>
+        <div class="glass panel camp-panel">
+          <div class="panel-title">
+            <span>Short-Form Pack</span>
+            <span class="subtle">Retention &amp; specs</span>
+          </div>
           <div class="row">
             <label class="field"><span>Topic</span><input type="text" id="short-topic" value="Why self-hosted AI cuts video spend"></label>
-            <label class="field"><span>Platform</span><select id="short-platform"><option value="youtube_shorts">YouTube Shorts</option><option value="tiktok">TikTok</option><option value="instagram_reels">Instagram Reels</option><option value="linkedin_video">LinkedIn Video</option></select></label>
+            <label class="field" style="flex:0 0 156px"><span>Platform</span><select id="short-platform"><option value="youtube_shorts">YouTube Shorts</option><option value="tiktok">TikTok</option><option value="instagram_reels">Instagram Reels</option><option value="linkedin_video">LinkedIn Video</option></select></label>
+            <button type="button" class="primary" id="btn-short-plan" style="flex:0 0 auto;margin-bottom:8px;padding:7px 14px">Build Pack</button>
           </div>
-          <button type="button" class="primary" id="btn-short-plan">Build Hook &amp; Pack</button>
-          <pre id="short-out" class="card muted mono" style="white-space:pre-wrap;margin-top:10px;max-height:320px;overflow:auto"></pre>
+          <div id="short-out" class="plan-out"></div>
         </div>
       </div>
     </section>
 
     <!-- STAGE 4: PIPELINE -->
     <section id="panel-pipeline" role="tabpanel" aria-labelledby="tab-pipeline" hidden>
-      <div class="glass panel">
-        <div class="panel-title">
-          <span>Visual Production Workflow</span>
-          <button type="button" class="primary" id="btn-run-wf">Execute Pipeline</button>
+      <div class="wf-layout">
+        <div class="glass panel wf-stage">
+          <div class="panel-title" style="margin-bottom:0">
+            <div>
+              <span id="wf-title">Visual Production Workflow</span>
+              <span class="mono subtle" id="wf-meta" style="margin-left:8px">10 stages · 2 rows</span>
+            </div>
+            <button type="button" class="primary" id="btn-run-wf">Execute Pipeline</button>
+          </div>
+          <div id="wf-canvas" class="wf-canvas"></div>
+          <div id="wf-status" class="muted" aria-live="polite">Select any node to inspect its dependencies, status, and budget gate.</div>
         </div>
-        <div id="wf-canvas" class="wf-canvas"></div>
-        <div id="wf-status" class="muted" style="margin-top:10px" aria-live="polite"></div>
+        <aside class="glass panel wf-inspector" id="wf-inspector">
+          <h3 class="panel-title"><span>Node Inspector</span></h3>
+          <div class="muted">Select a node on the canvas to view its configuration and connected stages.</div>
+        </aside>
       </div>
     </section>
   </main>
@@ -449,7 +588,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-let state = { mode: 'director', bin: 'takes', runs: [], chars: {}, timeline: null, selectedClipId: null, affectedIds: new Set(), suspended: false };
+let state = { mode: 'director', bin: 'takes', runs: [], chars: {}, envs: {}, selectedCharId: null, timeline: null, selectedClipId: null, affectedIds: new Set(), suspended: false, wf: null, selectedNodeId: null, campaignsLoaded: false };
 
 async function api(path, opts) {
   const r = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
@@ -463,6 +602,10 @@ $$('nav[role="tablist"] button').forEach(btn => {
   btn.onclick = () => {
     $$('nav[role="tablist"] button').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
     $$('[role="tabpanel"]').forEach(p => p.hidden = p.id !== btn.dataset.panel);
+    if (btn.id === 'tab-campaigns' && !state.campaignsLoaded) {
+      state.campaignsLoaded = true;
+      loadDefaultCampaigns();
+    }
   };
 });
 
@@ -645,29 +788,398 @@ function renderTimeline(tl) {
   renderBin();
 }
 
+function makeRigSvg(rig) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const r = rig || {};
+  const skin = r.skin || '#ecc7a3';
+  const hair = r.hair || '#141a2b';
+  const primary = r.outfit_primary || '#1f2937';
+  const secondary = r.outfit_secondary || '#0f172a';
+  const accent = r.accent || '#8fd3b6';
+  const scarf = r.scarf || accent;
+  const el = (tag, attrs) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    return n;
+  };
+  const svg = el('svg', { viewBox: '0 0 140 190', width: 132, height: 178, 'aria-label': 'Character rig palette preview' });
+  svg.append(
+    el('ellipse', { cx: 70, cy: 178, rx: 32, ry: 6, fill: 'rgba(0,0,0,0.55)' }),
+    // Flowing scarf / accent tail
+    el('path', { d: 'M62 60 Q32 76 24 106 Q42 96 66 72 Z', fill: scarf, opacity: '0.88' }),
+    // Legs
+    el('rect', { x: 52, y: 120, width: 14, height: 54, rx: 6, fill: secondary }),
+    el('rect', { x: 74, y: 120, width: 14, height: 54, rx: 6, fill: secondary }),
+    // Torso
+    el('path', { d: 'M44 62 Q70 54 96 62 L90 124 L50 124 Z', fill: primary, stroke: accent, 'stroke-width': 1.5 }),
+    // Arms
+    el('rect', { x: 30, y: 66, width: 14, height: 52, rx: 7, fill: primary }),
+    el('rect', { x: 96, y: 66, width: 14, height: 52, rx: 7, fill: primary }),
+    // Accent shoulder / collar trim
+    el('path', { d: 'M44 62 Q70 74 96 62 L92 70 Q70 82 48 70 Z', fill: scarf }),
+    // Head
+    el('circle', { cx: 70, cy: 38, r: 20, fill: skin }),
+    // Hair cap
+    el('path', { d: 'M49 38 Q50 14 70 15 Q92 14 91 38 Q84 26 70 28 Q56 26 49 38 Z', fill: hair }),
+    // Eyes
+    el('circle', { cx: 63, cy: 40, r: 2.2, fill: accent }),
+    el('circle', { cx: 77, cy: 40, r: 2.2, fill: accent }),
+  );
+  return svg;
+}
+
+function renderCharSheet(c) {
+  const sheet = $('#char-sheet');
+  sheet.replaceChildren();
+  if (!c) {
+    const empty = document.createElement('div');
+    empty.className = 'muted';
+    empty.textContent = 'Select a character from the roster to inspect their continuity sheet.';
+    sheet.append(empty);
+    return;
+  }
+  const head = document.createElement('div'); head.className = 'sheet-head';
+  const left = document.createElement('div');
+  const titleRow = document.createElement('div'); titleRow.className = 'sheet-title-row';
+  const h2 = document.createElement('h2'); h2.textContent = c.name;
+  const ver = document.createElement('span'); ver.className = 'tag mono'; ver.textContent = `v${c.version}`;
+  const consent = document.createElement('span');
+  consent.className = 'tag ' + (c.voice_consent_verified ? 'jade' : 'amber');
+  consent.textContent = c.voice_consent_verified ? 'Voice consent verified' : 'Voice consent required for cloning';
+  titleRow.append(h2, ver, consent);
+  const desc = document.createElement('div'); desc.className = 'muted'; desc.style.marginTop = '4px';
+  desc.textContent = c.identity_description;
+  left.append(titleRow, desc);
+
+  const useBtn = document.createElement('button');
+  useBtn.type = 'button'; useBtn.className = 'primary'; useBtn.id = 'btn-use-char';
+  useBtn.textContent = "Use in Director's Brief";
+  useBtn.onclick = () => {
+    const anchor = `${c.name} (${c.clothing || c.identity_description})`;
+    const cur = $('#prompt').value.trim();
+    $('#prompt').value = cur ? `${cur} Featuring ${anchor}.` : `Create a cinematic sequence featuring ${anchor}.`;
+    $('#tab-direct').click();
+    $('#prompt').focus();
+  };
+  head.append(left, useBtn);
+
+  const hero = document.createElement('div'); hero.className = 'sheet-hero';
+  const rigBox = document.createElement('div'); rigBox.className = 'rig-box';
+  rigBox.append(makeRigSvg(c.rig));
+
+  const right = document.createElement('div');
+  const palLbl = document.createElement('div'); palLbl.className = 'subtle'; palLbl.style.marginBottom = '6px';
+  palLbl.textContent = 'Color Palette & Rig Tokens';
+  const swatches = document.createElement('div'); swatches.className = 'swatches';
+  const palette = (c.color_palette && c.color_palette.length)
+    ? c.color_palette
+    : Object.values(c.rig || {}).filter(v => typeof v === 'string' && v.startsWith('#')).slice(0, 4);
+  palette.forEach(hex => {
+    const sw = document.createElement('span'); sw.className = 'swatch';
+    const dot = document.createElement('i'); dot.style.background = hex;
+    sw.append(dot, hex); swatches.append(sw);
+  });
+
+  const turnLbl = document.createElement('div'); turnLbl.className = 'subtle'; turnLbl.style.cssText = 'margin:14px 0 6px';
+  turnLbl.textContent = 'Turnaround Views';
+  const turn = document.createElement('div'); turn.className = 'turnaround-row';
+  const views = c.views || {};
+  [['front', 'Front'], ['three_quarter', '3/4'], ['side', 'Side'], ['back', 'Back']].forEach(([k, label]) => {
+    const pill = document.createElement('div'); pill.className = 'angle-pill';
+    const b = document.createElement('b'); b.textContent = label;
+    const st = document.createElement('span'); st.textContent = views[k] ? 'Linked' : 'Ready';
+    pill.append(b, st); turn.append(pill);
+  });
+  right.append(palLbl, swatches, turnLbl, turn);
+  hero.append(rigBox, right);
+
+  const meta = document.createElement('div'); meta.className = 'meta-grid';
+  [
+    ['Wardrobe', c.clothing || 'Not specified'],
+    ['Hairstyle', c.hairstyle || 'Not specified'],
+    ['Personality', c.personality || 'Not specified'],
+    ['Proportions', c.proportions || 'Standard'],
+    ['Accessories', (c.accessories && c.accessories.length) ? c.accessories.join(', ') : 'None'],
+    ['Voice Profile', `${c.voice_profile || 'en_us_neutral'} · ${c.movement_style || 'balanced'} movement`],
+  ].forEach(([k, v]) => {
+    const cell = document.createElement('div'); cell.className = 'meta-cell';
+    const sp = document.createElement('span'); sp.textContent = k;
+    const st = document.createElement('strong'); st.textContent = v;
+    cell.append(sp, st); meta.append(cell);
+  });
+
+  sheet.append(head, hero, meta);
+}
+
+function renderEnvironments(envs) {
+  const list = $('#environments-list');
+  if (!list) return;
+  list.replaceChildren();
+  const entries = Object.values(envs || {});
+  if (!entries.length) {
+    const d = document.createElement('div'); d.className = 'subtle'; d.textContent = 'No saved environments yet.';
+    list.append(d); return;
+  }
+  entries.forEach(e => {
+    const card = document.createElement('div'); card.className = 'card'; card.style.marginBottom = '0';
+    const t = document.createElement('strong'); t.textContent = e.name;
+    const m = document.createElement('div'); m.className = 'subtle'; m.textContent = `Time of day: ${e.time_of_day || '—'}`;
+    const sw = document.createElement('div'); sw.className = 'swatches'; sw.style.marginTop = '6px';
+    (e.palette || []).forEach(hex => {
+      const s = document.createElement('span'); s.className = 'swatch';
+      const dot = document.createElement('i'); dot.style.background = hex;
+      s.append(dot, hex); sw.append(s);
+    });
+    card.append(t, m, sw); list.append(card);
+  });
+}
+
 function renderCharacters(data) {
   state.chars = data.characters || {};
+  state.envs = data.environments || {};
+  const list = Object.values(state.chars);
+  if (!state.selectedCharId || !state.chars[state.selectedCharId]) {
+    state.selectedCharId = list.length ? list[0].character_id : null;
+  }
   const grid = $('#characters-grid'); grid.replaceChildren();
-  Object.values(state.chars).forEach(c => {
-    const card = document.createElement('div'); card.className = 'card';
-    const sw = document.createElement('span'); sw.style.cssText = `display:inline-block;width:10px;height:10px;border-radius:99px;background:${(c.rig||{}).accent||'#8fd3b6'};margin-right:7px`;
+  list.forEach(c => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'char-item';
+    btn.setAttribute('aria-pressed', String(c.character_id === state.selectedCharId));
+    const sw = document.createElement('span');
+    sw.style.cssText = `display:inline-block;width:9px;height:9px;border-radius:99px;background:${(c.rig||{}).accent||'#8fd3b6'};margin-right:7px`;
     const h = document.createElement('strong'); h.append(sw, `${c.name} · v${c.version}`);
-    const d = document.createElement('div'); d.className = 'muted'; d.textContent = c.identity_description;
-    const m = document.createElement('div'); m.className = 'subtle'; m.style.marginTop = '5px';
-    m.textContent = `Clothing: ${c.clothing || '—'} · Voice: ${c.voice_profile}`;
-    card.append(h, d, m); grid.append(card);
+    const d = document.createElement('div'); d.className = 'subtle'; d.style.marginTop = '3px';
+    d.textContent = c.clothing || c.identity_description.slice(0, 48);
+    btn.append(h, d);
+    btn.onclick = () => {
+      state.selectedCharId = c.character_id;
+      renderCharacters({ characters: state.chars, environments: state.envs });
+    };
+    grid.append(btn);
   });
+  renderEnvironments(state.envs);
+  renderCharSheet(state.selectedCharId ? state.chars[state.selectedCharId] : null);
   renderBin();
 }
 
-function renderWorkflow(wf) {
-  const box = $('#wf-canvas'); box.replaceChildren();
-  (wf.nodes || []).forEach(n => {
-    const el = document.createElement('div'); el.className = 'wf-node' + (n.status === 'completed' ? ' done' : '');
-    const t = document.createElement('strong'); t.textContent = n.label;
-    const m = document.createElement('div'); m.className = 'subtle'; m.textContent = `${n.node_type} · ${n.status}`;
-    el.append(t, m); box.append(el);
+function makeRawDetails(obj) {
+  const det = document.createElement('details'); det.className = 'raw-json';
+  const sum = document.createElement('summary'); sum.textContent = 'Inspect raw JSON';
+  const pre = document.createElement('pre'); pre.className = 'card muted mono';
+  pre.textContent = JSON.stringify(obj, null, 2);
+  det.append(sum, pre);
+  return det;
+}
+
+function sendPromptToDirect(promptText, durationSec, aspectRatio) {
+  $('#prompt').value = promptText;
+  if (durationSec) $('#duration').value = String(Math.min(30, Math.max(2, Math.round(durationSec))));
+  if (aspectRatio) $('#aspect').value = aspectRatio;
+  $('#tab-direct').click();
+  $('#prompt').focus();
+}
+
+function renderAdPlan(ad) {
+  const out = $('#ad-out'); out.replaceChildren();
+  const banner = document.createElement('div'); banner.className = 'plan-banner';
+  if (ad.accent_hex) banner.style.borderLeftColor = ad.accent_hex;
+  const info = document.createElement('div'); info.style.flex = '1 1 220px';
+  const eyebrow = document.createElement('div'); eyebrow.className = 'mono subtle';
+  eyebrow.textContent = `${ad.brand || 'Brand'} · ${ad.duration_sec}s commercial`;
+  const h4 = document.createElement('h4'); h4.textContent = ad.headline || `${ad.brand} spot`;
+  const sub = document.createElement('div'); sub.className = 'muted'; sub.textContent = ad.subheadline || '';
+  info.append(eyebrow, h4, sub);
+  const sendBtn = document.createElement('button');
+  sendBtn.type = 'button'; sendBtn.id = 'btn-send-ad';
+  sendBtn.textContent = "Send to Director's Brief";
+  sendBtn.onclick = () => sendPromptToDirect(`${ad.duration_sec}s ${ad.brand} commercial: ${ad.headline}. ${ad.subheadline}`, ad.duration_sec, '16:9');
+  banner.append(info, sendBtn);
+
+  const stripLbl = document.createElement('div'); stripLbl.className = 'subtle'; stripLbl.textContent = 'Storyboard Beat Timeline';
+  const strip = document.createElement('div'); strip.className = 'beat-strip';
+  const beats = ad.beats || [];
+  beats.forEach(b => {
+    const seg = document.createElement('div');
+    seg.className = `beat-seg ${b.beat || ''}`;
+    seg.style.flex = `${Math.max(Number(b.duration_sec) || 1, 1)} 0 0%`;
+    seg.title = b.purpose || '';
+    const bn = document.createElement('b'); bn.textContent = (b.beat || 'beat').replaceAll('_', ' ');
+    const bd = document.createElement('small'); bd.textContent = `${b.duration_sec}s`;
+    seg.append(bn, bd); strip.append(seg);
   });
+
+  const beatList = document.createElement('div'); beatList.className = 'beat-list';
+  beats.forEach(b => {
+    const row = document.createElement('div'); row.className = 'beat-row';
+    const tc = document.createElement('span'); tc.className = 'beat-tc'; tc.textContent = `${b.duration_sec}s`;
+    const body = document.createElement('div');
+    const title = document.createElement('strong'); title.style.fontSize = '12.5px'; title.textContent = (b.beat || '').replaceAll('_', ' ').toUpperCase();
+    const p = document.createElement('div'); p.className = 'subtle'; p.textContent = b.purpose || '';
+    body.append(title, p); row.append(tc, body); beatList.append(row);
+  });
+
+  const featRow = document.createElement('div'); featRow.className = 'tag-row';
+  (ad.features || []).forEach(f => { const t = document.createElement('span'); t.className = 'tag jade'; t.textContent = f; featRow.append(t); });
+
+  const ctaRow = document.createElement('div'); ctaRow.className = 'tag-row';
+  (ad.cta_variants || []).forEach(c => { const t = document.createElement('span'); t.className = 'tag'; t.textContent = `CTA: ${c}`; ctaRow.append(t); });
+
+  const vo = document.createElement('div'); vo.className = 'card'; vo.style.marginBottom = '0';
+  const voLbl = document.createElement('div'); voLbl.className = 'subtle'; voLbl.style.marginBottom = '3px'; voLbl.textContent = 'Voiceover Script';
+  const voTxt = document.createElement('div'); voTxt.style.fontSize = '12.5px'; voTxt.textContent = ad.voiceover_script || '';
+  vo.append(voLbl, voTxt);
+
+  const comp = document.createElement('div'); comp.className = 'subtle'; comp.textContent = ad.compliance_note || '';
+  out.append(banner, stripLbl, strip, beatList, featRow, ctaRow, vo, comp, makeRawDetails(ad));
+}
+
+function renderShortPlan(sh) {
+  const out = $('#short-out'); out.replaceChildren();
+  const spec = sh.spec || {};
+  const pub = sh.publishing_pack || {};
+  const banner = document.createElement('div'); banner.className = 'plan-banner';
+  const info = document.createElement('div'); info.style.flex = '1 1 220px';
+  const eyebrow = document.createElement('div'); eyebrow.className = 'mono subtle';
+  eyebrow.textContent = `${(sh.platform || '').replaceAll('_', ' ')} · ${spec.aspect || '9:16'} · Max ${spec.max_sec || 60}s · Safe bottom ${spec.caption_safe_bottom_pct || 18}%`;
+  const h4 = document.createElement('h4'); h4.textContent = pub.title || 'Short-Form Pack';
+  info.append(eyebrow, h4);
+  const sendBtn = document.createElement('button');
+  sendBtn.type = 'button'; sendBtn.id = 'btn-send-short';
+  sendBtn.textContent = "Send to Director's Brief";
+  sendBtn.onclick = () => sendPromptToDirect(`Short-form ${spec.aspect || '9:16'} video on: ${pub.title || ''}`, 15, spec.aspect === '16:9' ? '16:9' : '9:16');
+  banner.append(info, sendBtn);
+
+  const list = document.createElement('div'); list.className = 'beat-list';
+  (sh.structure || []).forEach(s => {
+    const row = document.createElement('div'); row.className = 'beat-row';
+    const tc = document.createElement('span'); tc.className = 'beat-tc'; tc.textContent = s.t || s.beat;
+    const body = document.createElement('div');
+    const title = document.createElement('strong'); title.style.fontSize = '12.5px'; title.textContent = (s.beat || '').replaceAll('_', ' ').toUpperCase();
+    const goal = document.createElement('div'); goal.className = 'subtle'; goal.textContent = s.goal || '';
+    body.append(title, goal);
+    if (s.line) {
+      const ln = document.createElement('div'); ln.style.cssText = 'font-size:12.5px;margin-top:3px;color:var(--paper)'; ln.textContent = `"${s.line}"`;
+      body.append(ln);
+    }
+    row.append(tc, body); list.append(row);
+  });
+
+  const pubCard = document.createElement('div'); pubCard.className = 'card'; pubCard.style.marginBottom = '0';
+  const pHead = document.createElement('div'); pHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap';
+  const pTitle = document.createElement('strong'); pTitle.textContent = 'Publishing Pack';
+  const lock = document.createElement('span'); lock.className = 'tag amber';
+  lock.textContent = pub.requires_human_publish_approval ? 'Human approval required' : 'Ready';
+  pHead.append(pTitle, lock);
+  const pDesc = document.createElement('div'); pDesc.className = 'muted'; pDesc.style.marginBottom = '6px'; pDesc.textContent = pub.description || '';
+  const tags = document.createElement('div'); tags.className = 'tag-row';
+  (pub.hashtags || []).forEach(h => { const t = document.createElement('span'); t.className = 'tag jade'; t.textContent = h; tags.append(t); });
+  pubCard.append(pHead, pDesc, tags);
+
+  const disc = document.createElement('div'); disc.className = 'subtle'; disc.textContent = sh.disclaimer || '';
+  out.append(banner, list, pubCard, disc, makeRawDetails(sh));
+}
+
+function renderWfInspector(wf) {
+  const ins = $('#wf-inspector');
+  if (!ins) return;
+  ins.replaceChildren();
+  const h = document.createElement('h3'); h.className = 'panel-title';
+  const hs = document.createElement('span'); hs.textContent = 'Node Inspector';
+  h.append(hs);
+  ins.append(h);
+  const nodes = (wf && wf.nodes) || [];
+  const edges = (wf && wf.edges) || [];
+  const node = nodes.find(n => n.node_id === state.selectedNodeId) || nodes[0];
+  if (!node) {
+    const empty = document.createElement('div'); empty.className = 'muted'; empty.textContent = 'No workflow nodes loaded.';
+    ins.append(empty); return;
+  }
+  const byId = Object.fromEntries(nodes.map(n => [n.node_id, n]));
+  const upstream = edges.filter(e => e.target === node.node_id).map(e => (byId[e.source] || {}).label || e.source);
+  const downstream = edges.filter(e => e.source === node.node_id).map(e => (byId[e.target] || {}).label || e.target);
+
+  const top = document.createElement('div'); top.className = 'card'; top.style.marginBottom = '0';
+  const nm = document.createElement('strong'); nm.style.fontSize = '15px'; nm.textContent = node.label;
+  const st = document.createElement('span');
+  st.className = 'tag ' + (node.status === 'completed' ? 'jade' : 'amber');
+  st.style.marginLeft = '8px';
+  st.textContent = node.status;
+  const type = document.createElement('div'); type.className = 'mono subtle'; type.style.marginTop = '5px';
+  type.textContent = `${node.node_type} · ${node.node_id}`;
+  top.append(nm, st, type);
+
+  const conn = document.createElement('div'); conn.className = 'meta-grid'; conn.style.gridTemplateColumns = '1fr';
+  const mk = (k, v) => {
+    const cell = document.createElement('div'); cell.className = 'meta-cell';
+    const sp = document.createElement('span'); sp.textContent = k;
+    const sv = document.createElement('strong'); sv.textContent = v;
+    cell.append(sp, sv); return cell;
+  };
+  conn.append(
+    mk('Upstream Input', upstream.length ? upstream.join(', ') : 'Entry node'),
+    mk('Downstream Target', downstream.length ? downstream.join(', ') : 'Terminal output'),
+  );
+
+  const wfMeta = document.createElement('div'); wfMeta.className = 'wf-meta-box';
+  wfMeta.append(
+    mk('Workflow', `${wf.name || 'Production DAG'} (v${wf.version || 1})`),
+    mk('Budget Cap', `$${Number(wf.budget_usd || 2).toFixed(2)} max · ${nodes.length} nodes · ${edges.length} edges`),
+  );
+  ins.append(top, conn, wfMeta);
+}
+
+function renderWorkflow(wf) {
+  state.wf = wf;
+  const nodes = wf.nodes || [];
+  if (!state.selectedNodeId && nodes.length) state.selectedNodeId = nodes[0].node_id;
+  $('#wf-title').textContent = wf.name || 'Visual Production Workflow';
+  $('#wf-meta').textContent = `${nodes.length} stages · v${wf.version || 1} · ≤ $${Number(wf.budget_usd || 2).toFixed(2)}`;
+  const box = $('#wf-canvas'); box.replaceChildren();
+  const row1 = document.createElement('div'); row1.className = 'wf-row';
+  const row2 = document.createElement('div'); row2.className = 'wf-row';
+  nodes.forEach((n, idx) => {
+    const isRowEnd = idx === 4 || idx === nodes.length - 1;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'wf-node' + (n.status === 'completed' ? ' done' : '') + (idx === 0 ? ' first' : '') + (idx === nodes.length - 1 ? ' last' : '') + (isRowEnd ? ' row-end' : '');
+    btn.setAttribute('aria-pressed', String(n.node_id === state.selectedNodeId));
+    btn.dataset.nodeId = n.node_id;
+    const step = document.createElement('div'); step.className = 'wf-step';
+    step.textContent = `0${idx + 1}`.slice(-2) + ` · ${n.status === 'completed' ? 'DONE' : 'WAIT'}`;
+    const t = document.createElement('strong'); t.textContent = n.label;
+    const m = document.createElement('div'); m.className = 'subtle mono'; m.textContent = n.node_type;
+    btn.append(step, t, m);
+    if (!isRowEnd) {
+      const ar = document.createElement('span'); ar.className = 'wf-arrow'; ar.textContent = '→';
+      btn.append(ar);
+    }
+    btn.onclick = () => {
+      state.selectedNodeId = n.node_id;
+      renderWorkflow(state.wf);
+    };
+    (idx < 5 ? row1 : row2).append(btn);
+  });
+  box.append(row1);
+  if (nodes.length > 5) {
+    const bridge = document.createElement('div'); bridge.className = 'wf-row-bridge';
+    const arrowL = document.createElement('span'); arrowL.textContent = '↙ 06';
+    const line = document.createElement('i');
+    const bTxt = document.createElement('span'); bTxt.textContent = '05 ↩';
+    bridge.append(arrowL, line, bTxt);
+    box.append(bridge, row2);
+  }
+  renderWfInspector(wf);
+}
+
+async function loadDefaultCampaigns() {
+  const [ad, sh] = await Promise.all([
+    api('/api/creative/ads/plan', { method: 'POST', body: JSON.stringify({ brand_key: $('#ad-brand').value, duration_sec: Number($('#ad-dur').value) }) }),
+    api('/api/creative/shorts/plan', { method: 'POST', body: JSON.stringify({ topic: $('#short-topic').value, platform: $('#short-platform').value }) }),
+  ]);
+  renderAdPlan(ad);
+  renderShortPlan(sh);
 }
 
 function renderModels(data) {
@@ -760,10 +1272,12 @@ $('#btn-run-wf').onclick = async () => {
   $('#wf-status').textContent = `Completed ${res.execution.completed_nodes.length} nodes in ${res.execution.duration_ms} ms.`;
 };
 $('#btn-ad-plan').onclick = async () => {
-  $('#ad-out').textContent = JSON.stringify(await api('/api/creative/ads/plan', { method: 'POST', body: JSON.stringify({ brand_key: $('#ad-brand').value, duration_sec: Number($('#ad-dur').value) }) }), null, 2);
+  state.campaignsLoaded = true;
+  renderAdPlan(await api('/api/creative/ads/plan', { method: 'POST', body: JSON.stringify({ brand_key: $('#ad-brand').value, duration_sec: Number($('#ad-dur').value) }) }));
 };
 $('#btn-short-plan').onclick = async () => {
-  $('#short-out').textContent = JSON.stringify(await api('/api/creative/shorts/plan', { method: 'POST', body: JSON.stringify({ topic: $('#short-topic').value, platform: $('#short-platform').value }) }), null, 2);
+  state.campaignsLoaded = true;
+  renderShortPlan(await api('/api/creative/shorts/plan', { method: 'POST', body: JSON.stringify({ topic: $('#short-topic').value, platform: $('#short-platform').value }) }));
 };
 
 // Dialogs

@@ -18,3 +18,9 @@
 - Diagnosed both failing `main` CI runs on `e321588` (`51843315955` `private-runtime-tests`, `51843315981` `Publish offline image`): unanchored `models/` in `.gitignore` excluded `ai/models/registry.json`. Fixed `.gitignore` and tracked `ai/models/registry.json`.
 - Searched and visually examined Mobbin web screens (`Descript`, `Riverside`, `Vimeo`, `Krea AI`, `Higgsfield`, `ElevenLabs`, `VEED`, `Leonardo AI`). Adopted Direction A (full-viewport docked studio workstation) and applied 5 structural moves to `apps/creative_studio/web/index.html` while keeping Grounded Studio's warm obsidian/jade/amber palette and zero-CDN privacy boundary.
 - Captured before/after screenshots, built standalone comparison board, strengthened Playwright layout assertions, updated `DESIGN_MENTAL_MODEL.md`, verified full suite + FounderLoop + governance checks.
+
+## 2026-12-25 (Pass 4 — Landing Page & Secondary Studio Views)
+- Confirmed AWS GPU Quota Case `179820197800523` remains pending via Gmail (`Fri, 25 Dec 2026 04:36 PST`).
+- Searched and visually examined Mobbin marketing sections (`Vimeo`, `Descript`, `Framer`, `Runway`, `Spline`, `Leonardo AI`) and workflow canvas (`Weavy`, `FLORA`).
+- Upgraded `Cast & Bible` (split roster + SVG rig continuity sheet + environments), `Campaigns` (proportional beat timelines + approval locks + handoff buttons), `Pipeline` (connected 2×5 node graph + live Node Inspector), and `landing.html` (split hero + miniature workstation + interactive tour + guardrails strip).
+- Verified `390×844` mobile landing overflow fixed (`394px -> 390px`), built Pass 4 standalone before/after comparison board, extended Playwright tests, and synced FounderLoop.

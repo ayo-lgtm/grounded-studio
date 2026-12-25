@@ -123,9 +123,35 @@ class CreativeStudioAppTests(unittest.TestCase):
                         page.click("#btn-undo")
 
                         # Stage tabs work on both desktop & 390px mobile
+                        page.click("#tab-cast")
+                        page.wait_for_selector("#char-sheet svg")
+                        if vw == 1440:
+                            self.assertGreaterEqual(page.locator("#environments-list .card").count(), 1)
+                            page.click("#btn-use-char")
+                            self.assertIn("Kaze", page.input_value("#prompt"))
+
+                        page.click("#tab-campaigns")
+                        page.wait_for_selector("#ad-out .beat-strip")
+                        page.wait_for_selector("#short-out .beat-list")
+                        if vw == 1440:
+                            self.assertEqual(page.locator("#ad-out .beat-seg").count(), 4)
+                            page.click("#btn-send-ad")
+                            self.assertIn("HEFT", page.input_value("#prompt"))
+
                         page.click("#tab-pipeline")
                         page.click("#btn-run-wf")
                         page.wait_for_function("() => document.querySelector('#wf-status').textContent.includes('Completed')")
+                        if vw == 1440:
+                            pipe = page.evaluate("""() => {
+                                const c = document.querySelector('#wf-canvas').getBoundingClientRect();
+                                const nodes = [...document.querySelectorAll('#wf-canvas .wf-node')];
+                                const maxR = Math.max(...nodes.map(n => n.getBoundingClientRect().right));
+                                return { count: nodes.length, clipped: maxR > c.right + 1 };
+                            }""")
+                            self.assertEqual(pipe["count"], 10)
+                            self.assertFalse(pipe["clipped"])
+                            page.locator("#wf-canvas .wf-node").nth(1).click()
+                            self.assertIn("Script", page.text_content("#wf-inspector"))
                         page.click("#tab-direct")
 
                         # On desktop, generate a real 2s clip and verify inline WebM playback decodes cleanly (B-05 fix)
@@ -138,6 +164,13 @@ class CreativeStudioAppTests(unittest.TestCase):
                                 "() => { const v = document.querySelector('#preview-video'); return v.readyState >= 2 && v.videoWidth > 0 && !v.error; }",
                                 timeout=20000,
                             )
+
+                        # Public landing page check (desktop & 390px mobile zero overflow + interactive studio tour)
+                        page.goto(f"http://127.0.0.1:{port}/landing", wait_until="networkidle")
+                        land_sw = page.evaluate("() => document.documentElement.scrollWidth")
+                        self.assertLessEqual(land_sw, vw)
+                        page.click('.tour-btn[data-stage="pipeline"]')
+                        self.assertIn("Pipeline", page.text_content("#tour-eyebrow"))
                         page.close()
                     browser.close()
                 self.assertEqual(errors, [])
