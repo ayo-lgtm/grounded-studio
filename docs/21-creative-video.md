@@ -36,3 +36,8 @@ Before enabling for production, validate a synthetic clip on an actual GPU, insp
 ## Remaining work
 
 Pinned Wan/LTX workflow fixtures; image-to-video; durable scene projects and budgets; authenticated queued API; asset isolation; creative UI; timeline assembly; cancellation and GPU lifecycle; real GPU integration and regression tests.
+
+## Finish clips with AI Motion Studio
+
+The [local finishing workflow](ai-motion-studio/README.md) accepts the MP4 from
+`grounded.creative_cli` directly. Re-edit a saved clip without submitting another job.
