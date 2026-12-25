@@ -1,8 +1,10 @@
-FROM public.ecr.aws/docker/library/python:3.12-slim-trixie
+FROM public.ecr.aws/docker/library/python:3.12-alpine3.23 AS runtime
+RUN apk upgrade --no-cache && apk add --no-cache ffmpeg font-dejavu ca-certificates libstdc++ libcurl \
+    && ffmpeg -hide_banner -filters | grep -w subtitles \
+    && ffmpeg -hide_banner -encoders | grep -w libx264
+RUN pip install --no-cache-dir boto3==1.38.46
 WORKDIR /var/task
-RUN apt-get update && apt-get -y upgrade && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core ca-certificates && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir awslambdaric==3.1.1 boto3==1.38.46
 COPY grounded ./grounded
 COPY handler.py .
 ENV PYTHONDONTWRITEBYTECODE=1
-ENTRYPOINT ["python","-m","awslambdaric"]
-CMD ["handler.main"]
+ENTRYPOINT ["python","handler.py"]

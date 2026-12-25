@@ -59,11 +59,57 @@ No third-party agent scripts are installed. MotionClone remains research-only
 pending license review. HyperFrames can provide rendered inputs. External
 generation services and automatic publication are outside this workflow.
 
+## Open the private editor
+
+Run `python infra/aws/creative/open_studio.py` from the repository root on a
+workstation with boto3, a browser and an AWS profile with lambda:InvokeFunction
+on grounded-studio-director in us-east-2. Keep the URL private. It grants a
+single export session for up to 30 minutes. Anyone with that URL can access the
+session until its signature expires. Use a fresh session for each edit.
+
+In the AWS Lambda console the same function accepts the synchronous event
+`{"action":"session"}`. Its response is the private URL. Do not publish a function
+URL or turn off S3 Block Public Access. Use a trusted operator role only.
+
+The editor accepts authorized synthetic MP4 clips. Drag-free order controls
+determine the final sequence. A script requests standard US English speech
+and word marks from Amazon Polly. The director groups the marks into SRT cues.
+Leaving the script empty preserves clip audio. This is separate from the
+offline Piper and Whisper path. Polly synthesis and storage can incur charges.
+
+An S3 request object starts the director. A conditional write claims the job
+once before narration or rendering. On timeout, inspect the status and master
+keys before starting another edit. Session pages and request objects have
+a one-day lifecycle. Expiration of the link does not erase saved assets.
+Only the trusted staging operator should access this dashboard. Do not ingest
+confidential briefings, customer data or untrusted media.
+
+## Deploy the editor after the renderer
+
+1. Upload index.html to studio/index.html in the private media bucket.
+2. Generate the director template with `python infra/aws/creative/package_director.py`.
+   Deploy the output as grounded-studio-creative-director, passing the media
+   bucket name and the render stack's Function output as Bucket and Worker.
+3. Update the foundation stack with Director set to the new director ARN.
+   This enables notifications only for PUT requests under requests/. Clear
+   Director before removing the director stack.
+4. Verify a synthetic edit, the generated audio and captions, and the master
+   object. Browser layout checks use Playwright with a simulated transport.
+   The separate AWS integration check exercises actual S3 events and Polly.
+
+## Blender input
+
+On an isolated host with Blender, FFmpeg and no external network access, use
+trusted scenes with an active camera and baked animation. Blender scripts are
+disabled. With PYTHONPATH=apps/engine and GROUNDED_CREATIVE_ENABLED=1 run
+`python -m grounded.creative_blender shot.blend --start 1 --end 48 --fps 24 --output shot.mp4`.
+The resulting silent clip can be imported into the editor. Frame rate sets
+playback speed. No rigging or motion synthesis is performed automatically.
+
 ## Staging review
 
-Restrict validation to synthetic assets pending image review. The first
-Debian 13 scan flagged TIFF (CVE-2026-52490) and Perl (CVE-2026-151128,
-CVE-2026-151129). Review each new digest independently. Review the packages
-and fixes before exposing any upload interface. Neither GPU generation nor
-model weights are included in this render container. The reference-image
-adapter targets an independently managed private ComfyUI server.
+The pilot5 Alpine image replaces both Debian builds. The AWS ECR basic scan
+completed with no findings reported for that image. This result covers the
+scanned packages only. Recheck new digests independently. Earlier images with
+known findings must not be selected for rollback. No GPU instance or model
+weights are bundled with the renderer.

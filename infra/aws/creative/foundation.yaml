@@ -1,11 +1,27 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: Grounded Studio private creative staging
+Parameters:
+  Director:
+    Type: String
+    Default: ''
+Conditions:
+  Dashboard: !Not [!Equals [!Ref Director, '']]
 Resources:
   Media:
     Type: AWS::S3::Bucket
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
+      NotificationConfiguration: !If
+        - Dashboard
+        - LambdaConfigurations:
+            - Event: s3:ObjectCreated:Put
+              Function: !Ref Director
+              Filter:
+                S3Key:
+                  Rules:
+                    - {Name: prefix, Value: requests/}
+        - !Ref AWS::NoValue
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
@@ -17,6 +33,8 @@ Resources:
               SSEAlgorithm: AES256
       LifecycleConfiguration:
         Rules:
+          - {Id: Sessions, Prefix: sessions/, Status: Enabled, ExpirationInDays: 1}
+          - {Id: Scripts, Prefix: requests/, Status: Enabled, ExpirationInDays: 1}
           - Id: Scratch
             Prefix: scratch/
             Status: Enabled

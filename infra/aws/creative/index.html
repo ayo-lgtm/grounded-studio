@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; media-src 'self' blob:; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Grounded Studio • Edit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101112;color:#f4f3ef;font:15px system-ui,sans-serif}
+header,main{max-width:1240px;margin:auto;padding:24px 4%}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:1px solid #303133;font-weight:650;font-size:19px;letter-spacing:-.6px}
+i{display:inline-block;width:20px;height:18px;background:repeating-linear-gradient(90deg,#cbff73 0 4px,transparent 4px 7px);transform:skew(-16deg);margin-right:8px}
+small,p,label,output{color:#b9babd;font-size:13px;line-height:1.6;letter-spacing:0}
+h1{font-size:clamp(28px,4vw,46px);letter-spacing:-1.6px;margin:8px 0 22px}h2{font-size:16px;margin:0 0 14px}
+section{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(295px,1fr);gap:26px}
+aside,article{background:#1c1d20;padding:22px;border:1px solid #323438;border-radius:16px}
+#screen{display:grid;place-items:center;background:radial-gradient(#313435 1px,transparent 1px) 0 0/20px 20px,#131416;aspect-ratio:16/9;border-radius:9px;text-align:center;overflow:hidden}
+video{width:100%;height:100%;max-height:440px;background:black}button,a,.add{font:inherit;text-decoration:none;background:#313237;color:#f4f3ef;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}
+button:hover,.add:hover{filter:brightness(1.14)}button:disabled{cursor:default;opacity:.55}
+.primary,a{display:block;text-align:center;font-weight:650;background:#cbff73;color:#111812;width:100%;margin:18px 0 8px}
+select,textarea{display:block;font:inherit;border:1px solid #424447;border-radius:7px;background:#141518;color:white;padding:11px;margin:6px 0 14px;width:100%}textarea{resize:vertical}
+.row label{flex:1;min-width:0}aside .row{align-items:start}input{accent-color:#cbff73}
+#list{margin-top:12px;max-height:250px;overflow:auto}#list div{display:flex;margin:5px 0;gap:4px}#list button:first-child{flex:1;text-align:left;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[hidden]{display:none!important}hr{border:0;border-top:1px solid #393a3e;margin:18px 0}
+@media(max-width:760px){section{grid-template-columns:1fr}header{font-size:17px}article,aside{padding:15px}}
+</style>
+<header><span><i></i>Grounded Studio</span><small>Private staging · Ohio</small></header>
+<main><h1>New edit</h1><section><article>
+<div id="screen"><div id="empty"><label for="clips" class="add">＋ Choose MP4 clips</label><p>12 clips · 2 minutes · 512 MiB total</p></div>
+<video controls playsinline hidden></video></div>
+<input type="file" id="clips" multiple accept="video/mp4" hidden>
+<hr><div class="row"><strong>Sequence</strong><button id="more">＋ Add clips</button></div>
+<div id="list"></div><p id="note">Select a clip to preview it. Use the arrows to change the order.</p>
+</article><aside><h2>Export settings</h2>
+<div class="row"><label>Canvas<select id="aspect"><option value="keep">Match first clip</option><option>9:16</option><option>16:9</option></select></label>
+<label>Frame rate<select id="fps"><option>24</option><option>30</option><option>60</option></select></label></div>
+<label>Narration (optional)<textarea id="script" rows="5" maxlength="1500" placeholder="Add a short script to replace the original audio."></textarea></label>
+<label>English voice<select id="voice"><option>Joanna</option><option>Matthew</option></select></label>
+<label><input type="checkbox" checked id="captions"> Burn in narration captions</label>
+<p>Speech longer than the edit will be cut. Use synthetic material only. Files stay in AWS after the session ends.</p>
+<button id="render" class="primary" disabled>Render MP4</button><output aria-live="polite">One export per 30-minute session.</output>
+<a hidden download="grounded.mp4">Download MP4</a></aside></section></main>
+<script>
+const session=/*SESSION*/null;
+const $=s=>document.querySelector(s),video=$('video'),files=[],out=$('output');
+let busy=false,previewURL;
+function preview(src){
+ if(previewURL)URL.revokeObjectURL(previewURL);
+ previewURL=src instanceof File?URL.createObjectURL(src):null;
+ $('#empty').hidden=!!src;video.hidden=!src;
+ if(src)video.src=previewURL||src;else video.removeAttribute('src')
+}
+function refresh(){
+ $('#list').replaceChildren();
+ files.forEach((file,i)=>{
+ const row=document.createElement('div');
+ const button=(label,fn,disabled=false)=>{const b=document.createElement('button');b.textContent=label;b.disabled=busy||disabled;b.onclick=fn;row.append(b)};
+ const swap=j=>{[files[i],files[j]]=[files[j],files[i]];refresh()};
+ button((i+1)+'   '+file.name,()=>preview(file));button('↑',()=>swap(i-1),i===0);button('↓',()=>swap(i+1),i===files.length-1);
+ button('×',()=>{files.splice(i,1);preview(files[0]);refresh()});$('#list').append(row)
+ });
+ $('#render').disabled=busy||!session||!files.length;
+}
+$('#more').onclick=()=>$('#clips').click();
+$('#clips').onchange=e=>{
+ const added=[...e.target.files];e.target.value='';
+ if(busy||!added.length)return;
+ if([...files,...added].length>12||added.some(f=>!f.name.toLowerCase().endsWith('.mp4'))||[...files,...added].reduce((a,b)=>a+b.size,0)>536870912){out.textContent='Check clip format, count and total size.';return}
+ files.push(...added);preview(added[0]);refresh()
+};
+async function put(url,body){
+ const r=await fetch(url,{method:'PUT',headers:{'Content-Type':'application/octet-stream','If-None-Match':'*'},body});
+ if(!r.ok)throw Error('Upload failed. Open a fresh session before trying again.')
+}
+$('#render').onclick=async()=>{
+ if(!session||busy||!files.length)return;
+ busy=true;refresh();document.querySelectorAll('input,textarea,select,button').forEach(el=>el.disabled=true);
+ try{
+ for(let i=0;i<files.length;i++){out.textContent='Uploading '+(i+1)+' of '+files.length;await put(session.files[i],files[i])}
+ await put(session.submit,JSON.stringify({clips:files.length,aspect:$('#aspect').value,fps:Number($('#fps').value),script:$('#script').value,voice:$('#voice').value,captions:$('#captions').checked}));
+ out.textContent='Rendering in AWS…';
+ for(let i=0;i<180;i++){
+ await new Promise(resolve=>setTimeout(resolve,4000));
+ const r=await fetch(session.status,{cache:'no-store'});if(!r.ok)continue;
+ const status=await r.json();
+ if(status==='Ready'){preview(session.result);$('a').href=session.result;$('a').hidden=false;out.textContent='Export ready';return}
+ if(status==='Failed')throw Error('Render failed. Check clip duration and format.')
+ }
+ throw Error('Check the saved job before submitting again.')
+ }catch(e){out.textContent=e.message+' Job '+session.job}
+};
+if(!session)out.textContent='Preview only. Open a signed session to export.';
+</script></html>

@@ -67,3 +67,39 @@ def main(event, context):
     if os.environ.get("GROUNDED_CREATIVE_ENABLED") != "1":
         raise RuntimeError("creative worker disabled")
     return process(event, boto3.client("s3", region_name=os.environ["AWS_REGION"]), os.environ["MEDIA"])
+
+
+def serve():
+    """Use the Lambda Runtime API over the local sandbox connection."""
+    import http.client
+    import json
+    import traceback
+
+    def request(method, path, body=None):
+        conn = http.client.HTTPConnection(os.environ["AWS_LAMBDA_RUNTIME_API"])
+        try:
+            conn.request(method, "/2018-06-01/runtime/invocation/" + path,
+                         None if body is None else json.dumps(body).encode(),
+                         {"Content-Type": "application/json"})
+            response = conn.getresponse()
+            data = response.read()
+            if response.status not in (200, 202):
+                raise RuntimeError("Lambda runtime connection failed")
+            return response.getheader("Lambda-Runtime-Aws-Request-Id"), data
+        finally:
+            conn.close()
+
+    while True:
+        request_id, data = request("GET", "next")
+        try:
+            value = main(json.loads(data), None)
+        except Exception as exc:
+            traceback.print_exc()
+            request("POST", request_id + "/error",
+                    dict(errorType=type(exc).__name__, errorMessage="Creative render failed"))
+        else:
+            request("POST", request_id + "/response", value)
+
+
+if __name__ == "__main__":
+    serve()
