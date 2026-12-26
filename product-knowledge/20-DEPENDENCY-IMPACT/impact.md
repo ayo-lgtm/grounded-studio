@@ -1,7 +1,7 @@
 Potential effects of the latest change
 No linked feature found. Check unmapped behavior manually.
-Other files that may be affected: none identified
-Check first: apps/creative_studio/tests/test_creative_studio_app.py
+Other files that may be affected: apps/creative_studio/tests/test_creative_studio_app.py, services/byok_gateway/__init__.py
+Check first: apps/creative_studio/tests/test_creative_studio_app.py, services/byok_gateway/tests/test_byok_gateway.py
 This estimate uses imports and declared links. It never waives a test.
 .railway/railway.ts imports railway/iac
 apps/api/app/auth.py imports from __future__
@@ -106,10 +106,14 @@ apps/creative_studio/server.py imports from __future__
 apps/creative_studio/server.py imports from fastapi
 apps/creative_studio/server.py imports from fastapi.responses
 apps/creative_studio/server.py imports from grounded.creative
+apps/creative_studio/server.py imports from grounded.net
 apps/creative_studio/server.py imports from pathlib
 apps/creative_studio/server.py imports from pydantic
 apps/creative_studio/server.py imports from typing
+apps/creative_studio/server.py imports json
 apps/creative_studio/server.py imports os
+apps/creative_studio/server.py imports time
+apps/creative_studio/server.py imports uuid
 apps/creative_studio/tests/test_creative_studio_app.py imports from apps.creative_studio.server
 apps/creative_studio/tests/test_creative_studio_app.py imports from fastapi.testclient
 apps/creative_studio/tests/test_creative_studio_app.py imports from pathlib
@@ -989,21 +993,32 @@ scripts/verify_platform_governance.py imports subprocess
 scripts/verify_platform_governance.py imports sys
 services/byok_gateway/__init__.py imports from providers
 services/byok_gateway/__init__.py imports from vault
+services/byok_gateway/providers.py imports base64
 services/byok_gateway/providers.py imports from __future__
 services/byok_gateway/providers.py imports from dataclasses
+services/byok_gateway/providers.py imports from pathlib
 services/byok_gateway/providers.py imports from typing
 services/byok_gateway/providers.py imports json
+services/byok_gateway/providers.py imports os
+services/byok_gateway/providers.py imports re
+services/byok_gateway/providers.py imports time
+services/byok_gateway/providers.py imports urllib.error
 services/byok_gateway/providers.py imports urllib.request
+services/byok_gateway/providers.py imports uuid
 services/byok_gateway/server.py imports from __future__
 services/byok_gateway/server.py imports from fastapi
 services/byok_gateway/server.py imports from providers
 services/byok_gateway/server.py imports from pydantic
 services/byok_gateway/server.py imports from typing
 services/byok_gateway/server.py imports from vault
+services/byok_gateway/server.py imports os
+services/byok_gateway/tests/test_byok_gateway.py imports base64
 services/byok_gateway/tests/test_byok_gateway.py imports from byok_gateway.providers
 services/byok_gateway/tests/test_byok_gateway.py imports from byok_gateway.vault
 services/byok_gateway/tests/test_byok_gateway.py imports from http.server
+services/byok_gateway/tests/test_byok_gateway.py imports from pathlib
 services/byok_gateway/tests/test_byok_gateway.py imports json
+services/byok_gateway/tests/test_byok_gateway.py imports tempfile
 services/byok_gateway/tests/test_byok_gateway.py imports threading
 services/byok_gateway/tests/test_byok_gateway.py imports unittest
 services/byok_gateway/vault.py imports base64

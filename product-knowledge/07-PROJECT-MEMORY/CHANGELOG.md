@@ -1,3 +1,17 @@
+2026-12-26T05:03:28+00:00 · handoff
+actor: Builder A
+change: Added meta-muse (muse-video-2.0 and muse-image-2.0) to services/byok_gateway, registered both in ai/models/registry.json (30 models, sdxl-1.0 fallback), wired optional loopback-only BYOK mode in apps/creative_studio/server.py via grounded.net.post_json, updated index.html and founder docs
+decision: Keep Meta Muse 2 strictly inside services/byok_gateway and never mix with confidential briefings
+goal: Add Meta Muse 2 BYOK provider support
+limits: Loopback mock verified only; no live MODEL_API_KEY in devbox yet; Meta API retains data for 30 days (not ZDR) so isolated from confidential briefings
+next: Save MODEL_API_KEY via credential card and run one 4-5s live smoke test (~$0.32-$0.40)
+open: AWS GPU Quota Case 179820197800523 pending; awaiting user MODEL_API_KEY via credential card for live smoke test
+resume: Check services/byok_gateway/providers.py, ai/models/registry.json, and apps/creative_studio/server.py
+why: Allow founder to generate live AI videos using their own Meta Model API key inside budget caps without weakening offline/privacy boundaries
+
+2026-12-26T05:03:28+00:00 · scan
+ai/models/registry.json, apps/creative_studio/server.py, apps/creative_studio/web/index.html, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, founder/WHAT_CHANGED.md, services/byok_gateway/providers.py, services/byok_gateway/server.py, services/byok_gateway/tests/test_byok_gateway.py
+
 2026-12-25T21:28:07+00:00 · handoff
 actor: Antigravity
 change: Upgraded Cast & Bible with split roster/environments and SVG rig continuity sheet, Campaigns with proportional beat timelines and handoffs, Pipeline with 2x5 connected node graph and Node Inspector, and landing.html with split hero, miniature workstation preview, interactive tour, capability cards, and guardrails strip

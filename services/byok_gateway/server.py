@@ -1,6 +1,7 @@
 """Optional isolated FastAPI BYOK Gateway service (separate from confidential briefing API)."""
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException
@@ -20,16 +21,44 @@ class AddConnectionIn(BaseModel):
     restrict_to_own: bool = False
 
 
+class TestIn(BaseModel):
+    base_url_override: str | None = None
+
+
 class GenerateIn(BaseModel):
     connection_id: str
     prompt: str = Field(min_length=1, max_length=4000)
     task: str = "text-to-image"
     estimated_cost_usd: float = Field(default=0.05, ge=0.0)
     base_url_override: str | None = None
+    duration_sec: float = Field(default=6.0, ge=4.0, le=30.0)
+    ratio: str = "16:9"
+    model: str | None = None
+    reference_images: list[dict[str, Any]] | None = None
+    reference_videos: list[dict[str, Any]] | None = None
+    reference_audios: list[dict[str, Any]] | None = None
+    previous_video: str | None = None
+    output_dir: str | None = None
+    poll_interval_sec: float = Field(default=5.0, ge=0.01, le=30.0)
 
 
-def create_app(vault: ByokVault | None = None) -> FastAPI:
+def create_app(vault: ByokVault | None = None, *, auto_bootstrap_env: bool = True) -> FastAPI:
     store = vault or ByokVault(":memory:")
+    if auto_bootstrap_env:
+        env_muse_key = os.environ.get("MODEL_API_KEY", "").strip()
+        if len(env_muse_key) >= 8:
+            existing = store.list_connections("founder")
+            if not any(c["name"] == "Meta Muse 2 (Env)" and c["provider"] == "meta-muse" for c in existing):
+                limit = float(os.environ.get("MUSE_MONTHLY_LIMIT_USD", "10.0"))
+                store.add_connection(
+                    tenant_id="founder",
+                    name="Meta Muse 2 (Env)",
+                    provider="meta-muse",
+                    api_key=env_muse_key,
+                    models=["muse-video-2.0", "muse-image-2.0"],
+                    monthly_limit_usd=max(0.0, limit),
+                    preferred=True,
+                )
     app = FastAPI(title="Grounded Studio Isolated BYOK Gateway", version="1.0.0")
 
     def _tenant(x_tenant_id: str = Header(..., alias="X-Tenant-Id")) -> str:
@@ -68,6 +97,27 @@ def create_app(vault: ByokVault | None = None) -> FastAPI:
         except ByokError as exc:
             raise HTTPException(400, str(exc)) from exc
 
+    @app.post("/connections/{conn_id}/test")
+    def test_conn(
+        conn_id: str,
+        body: TestIn | None = None,
+        x_tenant_id: str = Header(..., alias="X-Tenant-Id"),
+    ) -> dict[str, Any]:
+        tenant = _tenant(x_tenant_id)
+        try:
+            provider, secret = store.get_secret_for_execution(tenant, conn_id, 0.0)
+            adapter = get_adapter(provider)
+            override = body.base_url_override if body else None
+            return adapter.test_connectivity(secret, base_url_override=override)
+        except TenantAccessError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        except SpendLimitError as exc:
+            raise HTTPException(402, str(exc)) from exc
+        except ByokError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(502, str(exc)) from exc
+
     @app.post("/connections/{conn_id}/disable")
     def disable_conn(conn_id: str, x_tenant_id: str = Header(..., alias="X-Tenant-Id")) -> dict[str, Any]:
         try:
@@ -93,7 +143,21 @@ def create_app(vault: ByokVault | None = None) -> FastAPI:
         try:
             provider, secret = store.get_secret_for_execution(tenant, body.connection_id, body.estimated_cost_usd)
             adapter = get_adapter(provider)
-            res = adapter.generate(secret, body.prompt, task=body.task, base_url_override=body.base_url_override)
+            res = adapter.generate(
+                secret,
+                body.prompt,
+                task=body.task,
+                base_url_override=body.base_url_override,
+                duration_sec=body.duration_sec,
+                ratio=body.ratio,
+                model=body.model,
+                reference_images=body.reference_images,
+                reference_videos=body.reference_videos,
+                reference_audios=body.reference_audios,
+                previous_video=body.previous_video,
+                output_dir=body.output_dir,
+                poll_interval_sec=body.poll_interval_sec,
+            )
             updated = store.record_usage(tenant, body.connection_id, res.cost_usd, f"task={body.task}")
             return {
                 "status": res.status,

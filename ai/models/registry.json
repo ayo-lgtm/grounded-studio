@@ -729,6 +729,60 @@
       "provider_type": "byok-isolated-gateway",
       "fallbacks": ["wan2.2-ti2v-5b", "procedural-2d-animator"],
       "limitations": ["Isolated from confidential briefings", "User bears external API charges; never assumed included in consumer plans"]
+    },
+    {
+      "id": "muse-video-2.0",
+      "name": "Meta Muse Video 2.0 (BYOK via Meta Model API)",
+      "family": "Muse",
+      "version": "2.0",
+      "source": "byok://services/byok_gateway/meta-muse",
+      "license": "Meta-Model-API-Terms",
+      "commercial_use": true,
+      "capabilities": ["text-to-video", "image-to-video", "video-to-video", "video-extension", "cinematic", "professional"],
+      "hardware": {"min_vram_gb": 0, "recommended_vram_gb": 0, "aws_4vcpu_compatible": ["external-user-funded"]},
+      "supported_resolutions": ["720p"],
+      "supported_durations_sec": [4, 5, 6, 10, 15, 30],
+      "supported_aspect_ratios": ["16:9", "9:16", "4:3", "3:4", "1:1", "21:9"],
+      "fps": [24],
+      "controls": ["prompt", "duration", "ratio", "reference_images", "reference_videos", "reference_audios", "previous_video"],
+      "est_cost_usd_per_5s_clip": {"balanced": 0.40, "professional": 0.40, "cinematic": 0.40},
+      "measured_cost_usd": null,
+      "quality_tier": 92,
+      "deployment_status": "adapter-ready-requires-user-key",
+      "provider_type": "byok-isolated-gateway",
+      "fallbacks": ["wan2.2-ti2v-5b", "procedural-2d-animator"],
+      "limitations": [
+        "30-day API data retention (not zero data retention); strictly isolated from confidential briefings",
+        "$0.08/sec for output video (and input video when editing/continuing); user bears external API charges",
+        "Requires authorized MODEL_API_KEY in isolated services/byok_gateway/ (not live-verified in this devbox without user key)"
+      ]
+    },
+    {
+      "id": "muse-image-2.0",
+      "name": "Meta Muse Image 2.0 (BYOK via Meta Model API)",
+      "family": "Muse",
+      "version": "2.0",
+      "source": "byok://services/byok_gateway/meta-muse",
+      "license": "Meta-Model-API-Terms",
+      "commercial_use": true,
+      "capabilities": ["text-to-image", "image-to-image", "character-reference", "storyboard"],
+      "hardware": {"min_vram_gb": 0, "recommended_vram_gb": 0, "aws_4vcpu_compatible": ["external-user-funded"]},
+      "supported_resolutions": ["1024x1024"],
+      "supported_durations_sec": [],
+      "supported_aspect_ratios": ["16:9", "9:16", "4:3", "3:4", "1:1"],
+      "fps": [],
+      "controls": ["prompt", "reference_images"],
+      "est_cost_usd_per_image": {"balanced": 0.01},
+      "measured_cost_usd": null,
+      "quality_tier": 90,
+      "deployment_status": "adapter-ready-requires-user-key",
+      "provider_type": "byok-isolated-gateway",
+      "fallbacks": ["sdxl-1.0"],
+      "limitations": [
+        "30-day API data retention (not zero data retention); strictly isolated from confidential briefings",
+        "$0.01/image billed to user's Meta Model API key",
+        "Requires authorized MODEL_API_KEY in isolated services/byok_gateway/ (not live-verified in this devbox without user key)"
+      ]
     }
   ]
 }

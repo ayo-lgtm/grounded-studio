@@ -1,2 +1,2 @@
 No product behavior has been linked to a test yet.
-Run full verification suite, commit, push to main, and confirm green GitHub Actions CI
+Save MODEL_API_KEY via credential card and run one 4-5s live smoke test (~$0.32-$0.40)

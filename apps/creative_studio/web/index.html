@@ -415,6 +415,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
                 <option value="professional">Professional</option>
                 <option value="cinematic">Cinematic</option>
                 <option value="self_hosted_only">Self-hosted only</option>
+                <option value="byok">BYOK (Muse 2 / External)</option>
               </select>
             </label>
             <label class="field"><span>Cap ($)</span><input type="number" id="budget" value="2.00" step="0.25" min="0"></label>
@@ -558,7 +559,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
   </div>
   <div class="card">
     <strong>BYOK Isolation &amp; Privacy</strong>
-    <div class="muted">External API keys live strictly in <code>services/byok_gateway/</code> (AES-256-GCM, tenant-isolated, instant revocation). Confidential briefings never access BYOK credentials. Zero remote CDNs or fonts loaded here.</div>
+    <div class="muted">External API keys live strictly in <code>services/byok_gateway/</code> (AES-256-GCM, tenant-isolated, instant revocation), including optional <strong>Meta Muse 2</strong> (<code>muse-video-2.0</code> / <code>muse-image-2.0</code>; 30-day API retention, billed to your own key). Confidential briefings never access BYOK credentials. Zero remote CDNs or fonts loaded here.</div>
   </div>
   <div style="overflow-x:auto">
     <table>

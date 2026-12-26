@@ -23,4 +23,9 @@
 - Confirmed AWS GPU Quota Case `179820197800523` remains pending via Gmail (`Fri, 25 Dec 2026 04:36 PST`).
 - Searched and visually examined Mobbin marketing sections (`Vimeo`, `Descript`, `Framer`, `Runway`, `Spline`, `Leonardo AI`) and workflow canvas (`Weavy`, `FLORA`).
 - Upgraded `Cast & Bible` (split roster + SVG rig continuity sheet + environments), `Campaigns` (proportional beat timelines + approval locks + handoff buttons), `Pipeline` (connected 2×5 node graph + live Node Inspector), and `landing.html` (split hero + miniature workstation + interactive tour + guardrails strip).
-- Verified `390×844` mobile landing overflow fixed (`394px -> 390px`), built Pass 4 standalone before/after comparison board, extended Playwright tests, and synced FounderLoop.
+- **Verified:** `390×844` mobile landing overflow fixed (`394px -> 390px`), built Pass 4 standalone before/after comparison board, extended Playwright tests, and synced FounderLoop.
+
+## 2026-12-26 (Pass 5 — Meta Muse 2 BYOK Adapter & Studio Loopback Wiring)
+- Added `meta-muse` (`muse-video-2.0` & `muse-image-2.0`) to `services/byok_gateway/{providers,server}.py` and `ai/models/registry.json` (`30` total models, `sdxl-1.0` fallback).
+- Added optional loopback-only BYOK execution path in `apps/creative_studio/server.py` strictly via `grounded.net.post_json()`, plus `BYOK (Muse 2 / External)` option and 30-day retention note in `apps/creative_studio/web/index.html`.
+- Verified `services/byok_gateway/tests` (3/3 including loopback mock of `GET /v1/videos?limit=1`, `POST /v1/images/generations`, async `POST /v1/videos` -> poll -> download, and spend cap enforcement). Live Meta API inference awaits user `MODEL_API_KEY`.

@@ -5,7 +5,10 @@ Connects directly to grounded.creative engines and persists state locally.
 """
 from __future__ import annotations
 
+import json
 import os
+import time
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +16,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
+from grounded.net import post_json
 from grounded.creative import (
     active_tts_engine,
     BudgetLedger,
@@ -28,9 +32,11 @@ from grounded.creative import (
     ProductionOrchestrator,
     TimelineClip,
     TimelineProject,
+    WorkflowState,
     build_ad_campaign,
     default_anime_duo_bible,
     default_production_template,
+    inspect_video_quality,
     plan_short_form_pack,
     plan_shots_from_prompt,
     transcode_webm_preview,
@@ -51,6 +57,7 @@ class RouteIn(BaseModel):
     commercial: bool = True
     acknowledge_conditional_licenses: bool = False
     preferred_model_id: str | None = None
+    has_byok_key: bool = False
 
 
 class ProduceIn(BaseModel):
@@ -60,6 +67,7 @@ class ProduceIn(BaseModel):
     budget_usd: float = Field(default=2.0, ge=0.0)
     mode: str = "balanced"
     render_media: bool = True
+    byok_connection_id: str | None = None
 
 
 class EditInstructionIn(BaseModel):
@@ -174,8 +182,9 @@ def create_app(work_dir: Path | None = None) -> FastAPI:
             acknowledge_conditional_licenses=body.acknowledge_conditional_licenses,
             preferred_model_id=body.preferred_model_id,
         )
+        has_byok = body.has_byok_key or bool(os.environ.get("GROUNDED_BYOK_GATEWAY_URL", "").strip())
         try:
-            dec = router.route(req)
+            dec = router.route(req, has_byok_key=has_byok)
         except (ValueError, PermissionError) as exc:
             raise HTTPException(400, str(exc)) from exc
         shots = plan_shots_from_prompt(body.prompt, duration_sec=body.duration_sec, model_id=dec.selected_model_id)
@@ -185,6 +194,114 @@ def create_app(work_dir: Path | None = None) -> FastAPI:
     def produce(body: ProduceIn) -> dict[str, Any]:
         try:
             mode = GenerationMode(body.mode)
+            if mode == GenerationMode.BYOK:
+                gateway_url = os.environ.get("GROUNDED_BYOK_GATEWAY_URL", "").strip().rstrip("/")
+                if not gateway_url:
+                    raise HTTPException(
+                        400,
+                        "BYOK mode requires GROUNDED_BYOK_GATEWAY_URL configured to the local isolated services/byok_gateway/ service.",
+                    )
+                conn_id = (body.byok_connection_id or os.environ.get("GROUNDED_BYOK_CONNECTION_ID", "")).strip()
+                if not conn_id:
+                    raise HTTPException(
+                        400,
+                        "BYOK mode requires byok_connection_id (or GROUNDED_BYOK_CONNECTION_ID).",
+                    )
+                dur = max(4.0, min(30.0, float(body.duration_sec)))
+                est_cost = round(dur * 0.08, 4)
+                if est_cost > body.budget_usd:
+                    raise HTTPException(
+                        400,
+                        f"Estimated BYOK cost ${est_cost:.2f} for {dur:.0f}s exceeds budget cap ${body.budget_usd:.2f}.",
+                    )
+                run_id = f"run_{uuid.uuid4().hex[:12]}"
+                idem = f"byok_{run_id}"
+                export_dir = out_root / "exports"
+                export_dir.mkdir(parents=True, exist_ok=True)
+                ledger.reserve(
+                    idempotency_key=idem,
+                    project_id="creative-byok",
+                    user_id="founder",
+                    model_id="muse-video-2.0",
+                    amount_usd=est_cost,
+                )
+                try:
+                    gw_resp = post_json(
+                        f"{gateway_url}/generate",
+                        {
+                            "connection_id": conn_id,
+                            "prompt": body.prompt,
+                            "task": "text-to-video",
+                            "duration_sec": dur,
+                            "ratio": body.aspect_ratio,
+                            "estimated_cost_usd": est_cost,
+                            "output_dir": str(export_dir),
+                        },
+                        headers={"X-Tenant-Id": "founder"},
+                        timeout=320.0,
+                        label="byok_gateway",
+                    )
+                except Exception as exc:
+                    ledger.commit(idem, 0.0, status="failed", error=str(exc))
+                    raise
+                actual_cost = float(gw_resp.get("cost_usd", est_cost))
+                ledger.commit(idem, actual_cost, status="completed")
+                gw_result = gw_resp.get("result") or {}
+                out_path_str = gw_result.get("output_path")
+                qa: dict[str, Any] | None = None
+                if out_path_str and Path(out_path_str).is_file():
+                    mp4_path = Path(out_path_str)
+                    webm_path = mp4_path.with_name(f"{mp4_path.stem}_preview.webm")
+                    if not webm_path.is_file():
+                        transcode_webm_preview(mp4_path, webm_path)
+                    qa = inspect_video_quality(
+                        mp4_path,
+                        expect_animation=True,
+                        expect_audio=False,
+                        tier="balanced",
+                        cost_usd=actual_cost,
+                    )
+                now = time.time()
+                ctx = {
+                    "prompt": body.prompt,
+                    "mode": "byok",
+                    "provider": gw_resp.get("provider", "meta-muse"),
+                    "billing_attribution": gw_resp.get("billing_attribution", "user_byok"),
+                    "duration_sec": dur,
+                    "aspect_ratio": body.aspect_ratio,
+                    "result": gw_result,
+                }
+                orchestrator.conn.execute(
+                    "INSERT INTO runs (run_id, prompt, state, budget_usd, actual_cost_usd, context_json, output_path, created_at, updated_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        run_id,
+                        body.prompt,
+                        WorkflowState.COMPLETED.value,
+                        body.budget_usd,
+                        actual_cost,
+                        json.dumps(ctx),
+                        out_path_str,
+                        now,
+                        now,
+                    ),
+                )
+                orchestrator.conn.commit()
+                result: dict[str, Any] = {
+                    "run_id": run_id,
+                    "state": WorkflowState.COMPLETED.value,
+                    "actual_cost_usd": actual_cost,
+                    "stages_completed": ["byok_route", "byok_generate", "qa_review"],
+                    "qa": qa,
+                    "output_path": out_path_str,
+                    "provider": gw_resp.get("provider", "meta-muse"),
+                    "billing_attribution": gw_resp.get("billing_attribution", "user_byok"),
+                }
+                if out_path_str:
+                    result["download_url"] = f"/api/creative/runs/{run_id}/media"
+                    result["preview_url"] = f"/api/creative/runs/{run_id}/media?format=webm"
+                return result
+
             result = orchestrator.run_autonomous(
                 body.prompt,
                 out_root / "exports",
@@ -199,6 +316,8 @@ def create_app(work_dir: Path | None = None) -> FastAPI:
                 result["download_url"] = f"/api/creative/runs/{result['run_id']}/media"
                 result["preview_url"] = f"/api/creative/runs/{result['run_id']}/media?format=webm"
             return result
+        except HTTPException:
+            raise
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(400, str(exc)) from exc
 
@@ -222,7 +341,10 @@ def create_app(work_dir: Path | None = None) -> FastAPI:
         if not mp4_path.is_file():
             raise HTTPException(404, "media file missing on disk")
         if format.lower() == "webm":
-            webm_path = mp4_path.with_name(mp4_path.name.replace("_master.mp4", "_preview.webm"))
+            if mp4_path.name.endswith("_master.mp4"):
+                webm_path = mp4_path.with_name(mp4_path.name.replace("_master.mp4", "_preview.webm"))
+            else:
+                webm_path = mp4_path.with_name(f"{mp4_path.stem}_preview.webm")
             if not webm_path.is_file():
                 transcode_webm_preview(mp4_path, webm_path)
             return FileResponse(webm_path, media_type="video/webm", filename=f"{run_id}.webm")
