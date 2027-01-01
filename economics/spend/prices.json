@@ -1,0 +1,21 @@
+{
+  "note": "Unit prices in US dollars. Only add a price that was read from the vendor's own price list, with the date it was read. A missing or old price is reported as unknown and blocks paid work.",
+  "max_age_days": 90,
+  "prices": {
+    "local.compute_second": {"usd": "0", "unit": "second", "checked": "2027-01-01", "source": "Runs on the owner's computer. Electricity is not counted.", "never_stale": true},
+    "aws.lambda_gb_second": {"usd": "0.0000166667", "unit": "GB-second", "checked": "2027-01-01", "source": "AWS Price List API, AWSLambda, us-east-2, x86 tier 1"},
+    "aws.lambda_request": {"usd": "0.0000002", "unit": "request", "checked": "2027-01-01", "source": "AWS Price List API, AWSLambda, us-east-2"},
+    "aws.lambda_disk_gb_second": {"usd": "0.0000000309", "unit": "GB-second above 512 MB", "checked": "2027-01-01", "source": "AWS Price List API, AWSLambda, us-east-2"},
+    "aws.polly_standard_character": {"usd": "0.000004", "unit": "character", "checked": "2027-01-01", "source": "AWS Price List API, AmazonPolly, us-east-2, standard voices"},
+    "aws.s3_gb_month": {"usd": "0.023", "unit": "GB-month", "checked": "2027-01-01", "source": "AWS Price List API, AmazonS3, us-east-2, first 50 TB"},
+    "aws.s3_write": {"usd": "0.000005", "unit": "request", "checked": "2027-01-01", "source": "AWS Price List API, AmazonS3, us-east-2, tier 1"},
+    "aws.s3_read": {"usd": "0.0000004", "unit": "request", "checked": "2027-01-01", "source": "AWS Price List API, AmazonS3, us-east-2, tier 2"},
+    "aws.download_gb": {"usd": "0.09", "unit": "GB", "checked": "2027-01-01", "source": "AWS Price List API, AWSDataTransfer, us-east-2 to internet, after the free allowance"},
+    "aws.ecr_gb_month": {"usd": "0.10", "unit": "GB-month", "checked": "2027-01-01", "source": "AWS Price List API, AmazonECR, us-east-2"},
+    "aws.kms_key_month": {"usd": "1", "unit": "key-month", "checked": "2027-01-01", "source": "AWS Price List API, awskms, us-east-2"},
+    "aws.gpu_g4dn_xlarge_hour": {"usd": "0.526", "unit": "hour", "checked": "2027-01-01", "source": "AWS Price List API, AmazonEC2, us-east-2, Linux on demand"},
+    "aws.gpu_g5_xlarge_hour": {"usd": "1.006", "unit": "hour", "checked": "2027-01-01", "source": "AWS Price List API, AmazonEC2, us-east-2, Linux on demand"},
+    "aws.gpu_g6_xlarge_hour": {"usd": "0.8048", "unit": "hour", "checked": "2027-01-01", "source": "AWS Price List API, AmazonEC2, us-east-2, Linux on demand"},
+    "aws.gpu_g6e_xlarge_hour": {"usd": "1.861", "unit": "hour", "checked": "2027-01-01", "source": "AWS Price List API, AmazonEC2, us-east-2, Linux on demand"}
+  }
+}

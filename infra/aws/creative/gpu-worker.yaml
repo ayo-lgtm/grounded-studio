@@ -1,4 +1,9 @@
 AWSTemplateFormatVersion: '2010-09-09'
+# Not ready to run and never deployed. Missing: a worker image with a working model,
+# a startup script that launches it, and private network routes to SQS, ECR and logs.
+# Nothing here starts a GPU by itself. An approved operator must set Enabled to true
+# put a job in the queue, wait for QueueIdleAlarm to read OK, and then raise the
+# group from 0 to 1. QueueIdleAlarm and RunTimeAlarm bring it back to 0.
 Description: Grounded Studio scale-to-zero private EC2 GPU worker ASG (us-east-2)
 Parameters:
   Network:
@@ -24,12 +29,24 @@ Parameters:
     Type: String
     Default: on-demand
     AllowedValues: [on-demand, spot]
-  MaxLifetimeSeconds:
-    Type: Number
-    Default: 3600
-    MinValue: 600
-    MaxValue: 14400
+  Enabled:
+    Description: Keep false until the owner approves a GPU budget. False makes a launch impossible.
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+  MaxRunMinutes:
+    Description: The group returns to 0 after about this long, at most a third longer, even if a job is running.
+    Type: String
+    Default: '60'
+    AllowedValues: ['15', '30', '60', '120']
+Mappings:
+  RunTime:
+    '15': {Period: 300}
+    '30': {Period: 600}
+    '60': {Period: 1200}
+    '120': {Period: 2400}
 Conditions:
+  GpuAllowed: !Equals [!Ref Enabled, 'true']
   UseSpot: !Equals [!Ref PurchaseOption, spot]
 Resources:
   WorkerSG:
@@ -138,8 +155,10 @@ Resources:
       VPCZoneIdentifier: [!Ref Subnet]
       MinSize: '0'
       DesiredCapacity: '0'
-      MaxSize: '1'
-      MaxInstanceLifetime: !Ref MaxLifetimeSeconds
+      MaxSize: !If [GpuAllowed, '1', '0']
+      MetricsCollection:
+        - Granularity: 1Minute
+          Metrics: [GroupInServiceInstances]
       Cooldown: '300'
       LaunchTemplate:
         LaunchTemplateId: !Ref LaunchTemplate
@@ -151,14 +170,6 @@ Resources:
         - Key: CostGuard
           Value: scale-to-zero
           PropagateAtLaunch: true
-  ScaleOutPolicy:
-    Type: AWS::AutoScaling::ScalingPolicy
-    Properties:
-      AutoScalingGroupName: !Ref GpuAsg
-      PolicyType: SimpleScaling
-      AdjustmentType: ExactCapacity
-      ScalingAdjustment: 1
-      Cooldown: 120
   ScaleInPolicy:
     Type: AWS::AutoScaling::ScalingPolicy
     Properties:
@@ -167,35 +178,49 @@ Resources:
       AdjustmentType: ExactCapacity
       ScalingAdjustment: 0
       Cooldown: 300
-  QueueHasWorkAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: Scale GPU worker from 0 to 1 when generation jobs wait in SQS
-      Namespace: AWS/SQS
-      MetricName: ApproximateNumberOfMessagesVisible
-      Dimensions:
-        - Name: QueueName
-          Value: !Ref JobQueueName
-      Statistic: Sum
-      Period: 60
-      EvaluationPeriods: 1
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      AlarmActions: [!Ref ScaleOutPolicy]
   QueueIdleAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
-      AlarmDescription: Scale GPU worker back to 0 after 10 minutes idle
-      Namespace: AWS/SQS
-      MetricName: ApproximateNumberOfMessagesVisible
-      Dimensions:
-        - Name: QueueName
-          Value: !Ref JobQueueName
-      Statistic: Maximum
-      Period: 300
+      AlarmDescription: Back to 0 after 10 minutes with nothing waiting and nothing in progress
+      Metrics:
+        - Id: open
+          Expression: waiting + working
+          Label: Jobs waiting or in progress
+        - Id: waiting
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/SQS
+              MetricName: ApproximateNumberOfMessagesVisible
+              Dimensions: [{Name: QueueName, Value: !Ref JobQueueName}]
+            Period: 300
+            Stat: Maximum
+        - Id: working
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/SQS
+              MetricName: ApproximateNumberOfMessagesNotVisible
+              Dimensions: [{Name: QueueName, Value: !Ref JobQueueName}]
+            Period: 300
+            Stat: Maximum
       EvaluationPeriods: 2
       Threshold: 0
       ComparisonOperator: LessThanOrEqualToThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref ScaleInPolicy]
+  RunTimeAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Back to 0 when a GPU has been on for the longest allowed time
+      Namespace: AWS/AutoScaling
+      MetricName: GroupInServiceInstances
+      Dimensions: [{Name: AutoScalingGroupName, Value: !Ref GpuAsg}]
+      Statistic: Minimum
+      Period: !FindInMap [RunTime, !Ref MaxRunMinutes, Period]
+      EvaluationPeriods: 3
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
       TreatMissingData: notBreaching
       AlarmActions: [!Ref ScaleInPolicy]
 Outputs:
