@@ -4,12 +4,13 @@ from __future__ import annotations
 from ..contract import Adapter, Fault, FaultCode
 from .bedrock import BedrockVideo
 from .fal import Fal
+from .mapped import Mapped
 from .runway import Runway
 from .text import OpenAI, OpenAICompatible, OpenRouter
 from .simulated import Simulated
 
 ADAPTERS: dict[str, type[Adapter]] = {c.provider: c for c in (
-    Runway, Fal, BedrockVideo, OpenAI, OpenRouter, OpenAICompatible, Simulated)}
+    Runway, Fal, BedrockVideo, OpenAI, OpenRouter, OpenAICompatible, Mapped, Simulated)}
 
 
 def adapter_class(provider: str) -> type[Adapter]:

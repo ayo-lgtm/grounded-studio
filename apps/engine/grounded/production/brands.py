@@ -39,11 +39,23 @@ KITS: dict[str, dict[str, Any]] = {
     },
     "lexura": {
         "id": "lexura", "name": "Lexura", "font": "atkinson",
-        "palette": {"ink": "#141a24", "paper": "#f7f5f0", "muted": "#59606b", "accent": "#1f5f8b"},
-        "tagline": "", "descriptor": "", "promise": "", "logo": None, "pronounce": {"Lexura": "Lex ura"}, "facts": [],
-        "offer": "", "disclaimer": "Not legal advice.", "pain": "", "audience": "",
+        "palette": {"ink": "#12172b", "paper": "#f7f8fb", "muted": "#555c70", "accent": "#0f37ff"},
+        "tagline": "Keep a record. Know where you stand.", "descriptor": "Keep a record. Know where you stand.",
+        "promise": "Lexura helps you write down what happened and keep it in order",
+        "logo": {"width": 9, "strokes": [
+            {"color": "#12172b", "ops": [["M", 25, 22], ["L", 25, 78], ["L", 78, 78]]},
+            {"color": "#12172b", "ops": [["M", 53, 28], ["L", 64, 28]]},
+            {"color": "#12172b", "ops": [["M", 53, 50], ["L", 73, 50]]}]},
+        "pronounce": {"Lexura": "Lex ura"},
+        "facts": [
+            {"id": "story", "say": "Tell it what happened, in your own words.", "label": "Your words", "show": "screen", "source": "Lexura public home page, 2027-01-01"},
+            {"id": "gaps", "say": "Every section is marked solid, missing or unknown.", "label": "Gaps are shown", "show": "screen", "source": "Lexura public home page, 2027-01-01"},
+            {"id": "handover", "say": "Print it, share it, or hand it to a lawyer.", "label": "Yours to hand over", "show": "screen", "source": "Lexura public home page, 2027-01-01"},
+        ],
+        "offer": "Tell Lexura what happened", "disclaimer": "Not a law firm. Not legal advice.",
+        "pain": "Something went wrong. What should you write down?", "audience": "People facing a legal problem on their own",
         "banned": ["guaranteed", "win your case", "replace your lawyer", "legal advice you can trust"],
-        "voice_note": "Needs verified product facts before it can make claims.",
+        "voice_note": "Calm and plain. Never say whether someone has a case, will win, or should act by a date.",
     },
     "caughtfirst": {
         "id": "caughtfirst", "name": "CaughtFirst", "font": "archivo",
@@ -74,8 +86,9 @@ def get(brand_id: str) -> dict[str, Any]:
 def custom(name: str, accent: str = "#2456a6") -> dict[str, Any]:
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", accent):
         raise ValueError("accent must be a colour like #2456a6")
-    kit = get("lexura")
-    kit.update({"id": "custom", "name": name, "font": "archivo", "pronounce": {}, "disclaimer": "", "banned": ["guaranteed"],
+    # Built from nothing, never from another brand: a new brand must not inherit someone else's logo, facts or offer.
+    kit: dict[str, Any] = dict.fromkeys(("tagline", "descriptor", "promise", "offer", "disclaimer", "pain", "audience"), "")
+    kit.update({"id": "custom", "name": name, "font": "archivo", "logo": None, "facts": [], "pronounce": {}, "banned": ["guaranteed"],
                 "palette": {"ink": "#15191c", "paper": "#f6f7f8", "muted": "#545c62", "accent": accent.lower()}, "voice_note": ""})
     return kit
 

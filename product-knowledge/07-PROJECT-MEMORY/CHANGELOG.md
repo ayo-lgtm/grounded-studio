@@ -1,3 +1,31 @@
+2027-01-01T23:19:38+00:00 · test
+exit: 0
+id: REQ-1
+mismatch: false
+observed: {"different openings offered":3,"finished file passes inspection":true,"older window can overwrite newer work":false,"private footage accepted":false,"shots redrawn after one line changes":1}
+protocol: 4
+results: [{"exit":0,"path":"quality/tests/probe_studio.py","stderr":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"e2fc2073af3e7428af84d3bc34ae806865a93a4c09af0ab83c39006194d1c199"}]
+
+2027-01-01T23:18:50+00:00 · handoff
+actor: Claude
+change: Brands screen; guided setup for a video service the studio does not know; backup, restore and footage deletion; chart scene and six demonstration projects; private briefing demo from a spreadsheet; totals file for the owner; three guides; layout fixes for square and wide ads; GitHub checks now run on feature branches
+decision: Tall footage in shorter frames keeps its upper part. A key check is only believed if the same page refuses a wrong key
+goal: Fill the gaps between a working ad studio and the full founder brief
+limits: Demo videos were checked as still frames and loudness readings, not watched at normal speed with sound. The guided provider setup has never met a real service. No Safari or real phone. The private stack test cannot run on this computer because it has no Postgres or Redis
+next: Read the GitHub checks, finish the failure tests, then prepare the release and the handoff
+open: No provider keys, no approved paid video budget, Kokoro voice download not approved, logos cannot be added from the Brands screen
+resume: Run python studio.py, open quality/ACCEPTANCE_MATRIX.md, and continue from the rows marked partial
+why: The brief asks for saved brands, an adapter wizard, recovery, demonstrations with evidence and reporting without private details
+
+2027-01-01T23:18:50+00:00 · scan
+.github/workflows/engine-tests.yml, README.md, apps/engine/grounded/campaigns/media.py, apps/engine/grounded/production/scenes.py, docs/guides/make-my-first-ad.md, docs/guides/private-briefing.md
+
+2027-01-01T23:08:20+00:00 · scan
+.github/workflows/engine-tests.yml, apps/creative_studio/web/studio/app.css, apps/creative_studio/web/studio/app.providers.js, apps/engine/grounded/briefing_demo.py, apps/engine/grounded/production/demos.py, apps/engine/grounded/production/planner.py, apps/engine/grounded/production/scenes.py, apps/engine/grounded/production/totals.py, apps/engine/grounded/render_video.py, apps/engine/tests/test_backup.py, apps/engine/tests/test_briefing_demo.py, docs/guides/connect-a-provider.md, docs/guides/make-my-first-ad.md, quality/ACCEPTANCE_MATRIX.md, services/byok_gateway/adapters/__init__.py, services/byok_gateway/adapters/mapped.py, services/byok_gateway/center.py, services/byok_gateway/simulator.py, services/byok_gateway/tests/test_mapped.py, studio.py
+
+2027-01-01T22:40:37+00:00 · scan
+.github/workflows/engine-tests.yml, README.md, apps/creative_studio/brands_api.py, apps/creative_studio/campaigns_api.py, apps/creative_studio/server.py, apps/creative_studio/studio_api.py, apps/creative_studio/tests/test_studio_api.py, apps/creative_studio/web/studio/app.brands.js, apps/creative_studio/web/studio/app.css, apps/creative_studio/web/studio/app.js, apps/creative_studio/web/studio/index.html, apps/engine/grounded/production/backup.py, apps/engine/grounded/production/brands.py, apps/engine/grounded/production/character.py, apps/engine/grounded/production/demos.py, apps/engine/grounded/production/document.py, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/production/scenes.py, apps/engine/grounded/production/store.py, apps/engine/tests/test_backup.py, apps/engine/tests/test_campaigns.py, apps/engine/tests/test_demos.py, docs/guides/connect-a-provider.md, docs/guides/make-my-first-ad.md, studio.py
+
 2027-01-01T22:04:27+00:00 · test
 exit: 0
 id: REQ-1

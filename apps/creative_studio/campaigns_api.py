@@ -14,8 +14,10 @@ from grounded.campaigns import builder, kits
 from grounded.campaigns.meta import Meta
 from grounded.campaigns.results import MAX_BYTES, Results
 from grounded.campaigns.service import NAMES, Campaigns
-from grounded.production import brands, voice
+from grounded.production import voice
 from grounded.production.store import Store
+
+from .brands_api import resolve
 
 CURRENCIES = ["USD", "GBP", "EUR", "CAD", "AUD", "NZD", "ZAR", "NGN"]
 
@@ -87,7 +89,7 @@ def campaigns_router(store: Store, guard: Callable[..., Any]) -> APIRouter:
     @api.post("/campaigns", status_code=201)
     def create(body: CampaignIn) -> dict[str, Any]:
         def go() -> dict[str, Any]:
-            kit = brands.custom(body.brand_name.strip() or "My brand", body.accent) if body.brand_id == "custom" else brands.get(body.brand_id)
+            kit = resolve(store, body.brand_id, body.brand_name.strip() or "My brand", body.accent)
             return svc.create({**body.doc, "brand": kit})
         return guard(go)
 

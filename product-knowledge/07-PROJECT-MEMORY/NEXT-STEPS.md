@@ -1,2 +1,2 @@
 All listed local checks passed. Independent review is a separate step.
-Make the six demo projects and run the failure tests
+Read the GitHub checks, finish the failure tests, then prepare the release and the handoff

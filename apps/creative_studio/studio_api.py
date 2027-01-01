@@ -18,12 +18,13 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field, ValidationError
 
-from grounded.production import brands, document, pipeline, planner, samples, segment, voice
+from grounded.production import document, pipeline, planner, samples, segment, voice
 from grounded.production import gfx as g
 from grounded.production.store import RIGHTS, BadMedia, Conflict, Store
 from skills.creative import Library
 from skills.creative.web import skills_router
 
+from .brands_api import brands_router, every, resolve
 from .campaigns_api import campaigns_router
 from .providers_api import Gateway, providers_router
 
@@ -170,7 +171,7 @@ def build(root: Path, gate: Gateway | None = None) -> tuple[APIRouter, Store, pi
 
     @api.get("/options")
     def options() -> dict[str, Any]:
-        return {"brands": [brands.get(b) for b in brands.KITS], "channels": planner.CHANNELS, "rights": RIGHTS}
+        return {"brands": every(store), "channels": planner.CHANNELS, "rights": RIGHTS}
 
     # projects
     @api.post("/projects", status_code=201)
@@ -178,7 +179,7 @@ def build(root: Path, gate: Gateway | None = None) -> tuple[APIRouter, Store, pi
         def go() -> dict[str, Any]:
             if body.brief.channel not in planner.CHANNELS:
                 raise ValueError("choose a channel from the list")
-            kit = brands.custom(body.brand_name.strip() or body.name, body.accent) if body.brand_id == "custom" else brands.get(body.brand_id)
+            kit = resolve(store, body.brand_id, body.brand_name.strip() or body.name, body.accent)
             for a in (body.brief.asset_id, body.brief.clip_id):
                 if a:
                     store.asset(a)
@@ -293,6 +294,11 @@ def build(root: Path, gate: Gateway | None = None) -> tuple[APIRouter, Store, pi
     def assets() -> list[dict[str, Any]]:
         return [{k: v for k, v in a.items() if k != "file"} for a in store.assets()]
 
+    @api.delete("/assets/{aid}")
+    def remove_asset(aid: str) -> dict[str, bool]:
+        guard(store.delete_asset, aid)
+        return {"deleted": True}
+
     @api.post("/assets/samples")
     def make_samples() -> dict[str, str]:
         with sample_lock:
@@ -376,6 +382,7 @@ def build(root: Path, gate: Gateway | None = None) -> tuple[APIRouter, Store, pi
             raise HTTPException(404, "file not found")
         return FileResponse(folder / name, media_type=EXPORT_FILES[name], filename=f"{file_stem(row)}-{name}" if download else None)
 
+    api.include_router(brands_router(store, guard))
     api.include_router(campaigns_router(store, guard))
     api.include_router(providers_router(store, gate or Gateway()))
     api.include_router(skills_router(Library(store.root / "skills.json"), store, checked))

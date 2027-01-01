@@ -51,7 +51,7 @@ class StudioApiTest(unittest.TestCase):
     def test_pages(self):
         self.assertIn("Grounded Studio", self.c.get("/").text)
         self.assertEqual(self.c.get("/directors-room").status_code, 200)
-        for f in ("app.js", "app.providers.js", "app.skills.js", "app.campaigns.js", "app.css", "Archivo.ttf"):
+        for f in ("app.js", "app.providers.js", "app.skills.js", "app.campaigns.js", "app.brands.js", "app.css", "Archivo.ttf"):
             self.assertEqual(self.c.get(f"/studio/{f}").status_code, 200)
         self.assertEqual(self.c.get("/studio/index.html").status_code, 404)
 
@@ -87,9 +87,31 @@ class StudioApiTest(unittest.TestCase):
         self.assertEqual(self.c.post("/api/studio/uploads", json=body, headers={"Origin": BASE}).status_code, 201)
 
     def test_brand_without_facts_needs_a_promise(self):
-        r = self.c.post("/api/studio/projects", json={"name": "L", "brand_id": "lexura", "brief": {}})
+        r = self.c.post("/api/studio/projects", json={"name": "L", "brand_id": "custom", "brand_name": "Nobody Said Yet", "brief": {}})
         self.assertEqual(r.status_code, 422)
         self.assertIn("will not invent", r.json()["detail"])
+
+    def test_saved_brand_is_checked_and_used(self):
+        url = "/api/studio/brands"
+        kit = {"name": "Kora", "font": "archivo", "palette": {"ink": "#111111", "paper": "#ffffff", "muted": "#555555", "accent": "#8a2be2"}, "promise": "Kora keeps recipes in order",
+               "banned": ["best ever"], "facts": [{"say": "Recipes print on one page.", "source": "Kora help page"}]}
+        made = self.c.post(url, json={"kit": kit})
+        self.assertEqual(made.status_code, 201, made.text)
+        bid = made.json()["id"]
+        for bad, why in (({"facts": [{"say": "It is fast."}]}, "shown to be true"), ({"palette": kit["palette"] | {"paper": "#222222"}}, "too close"),
+                         ({"tagline": "The best ever"}, "do-not-say"), ({"logo": {"width": 1, "strokes": [{"color": "url(x)", "ops": []}]}}, "logo")):
+            r = self.c.post(url, json={"kit": kit | bad})
+            self.assertEqual(r.status_code, 422, r.text)
+            self.assertIn(why, r.json()["detail"])
+        p = self.c.post("/api/studio/projects", json={"name": "K", "brand_id": bid, "brief": {}}).json()
+        self.assertEqual((p["doc"]["brand"]["name"], p["doc"]["brand"]["logo"]), ("Kora", None))
+        self.assertIn("Recipes print on one page.", [s["line"] for s in p["doc"]["shots"]])
+        self.assertEqual(self.c.put(f"{url}/{bid}", json={"kit": kit | {"name": "Kora Two"}, "base": 1}).status_code, 200)
+        self.assertEqual(self.c.put(f"{url}/{bid}", json={"kit": kit, "base": 1}).status_code, 409)
+        self.assertEqual(self.c.get(f"/api/studio/projects/{p['id']}").json()["doc"]["brand"]["name"], "Kora")
+        self.assertEqual(self.c.put(f"{url}/popmiles", json={"kit": kit, "base": 1}).status_code, 422)
+        self.c.post(f"{url}/{bid}/archive")
+        self.assertEqual(self.c.post("/api/studio/projects", json={"name": "K", "brand_id": bid, "brief": {}}).status_code, 404)
 
     def test_make_edit_export_and_download(self):
         p = self.make()

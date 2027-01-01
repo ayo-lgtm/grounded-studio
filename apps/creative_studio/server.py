@@ -167,7 +167,7 @@ def create_app(work_dir: Path | None = None, studio_dir: Path | None = None) -> 
 
         @app.get("/studio/{name}")
         def studio_file(name: str):
-            kinds = {"app.js": "text/javascript", "app.providers.js": "text/javascript", "app.skills.js": "text/javascript", "app.campaigns.js": "text/javascript", "app.css": "text/css", "Archivo.ttf": "font/ttf", "AtkinsonNext.ttf": "font/ttf"}
+            kinds = {"app.js": "text/javascript", "app.providers.js": "text/javascript", "app.skills.js": "text/javascript", "app.campaigns.js": "text/javascript", "app.brands.js": "text/javascript", "app.css": "text/css", "Archivo.ttf": "font/ttf", "AtkinsonNext.ttf": "font/ttf"}
             if name not in kinds:
                 raise HTTPException(404, "not found")
             folder = WEB_DIR / "studio" if name.startswith("app.") else Path(__file__).resolve().parents[1] / "engine/grounded/production/fonts"

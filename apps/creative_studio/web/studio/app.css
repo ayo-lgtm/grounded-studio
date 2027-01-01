@@ -60,7 +60,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{font:700 1rem 
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#101315;padding:12px 18px;border-radius:var(--r);max-width:min(92vw,520px);font-weight:600;z-index:20}#toast:empty{display:none}
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:24px;width:min(520px,calc(100vw - 32px));max-height:88dvh;overflow:auto}dialog::backdrop{background:#000a}
 @media(max-width:900px){.ws{display:block;height:auto}.stage{height:62dvh;padding:10px 14px}.side{border-left:0;border-top:1px solid var(--line)}.panel{overflow:visible}
- .strip{border-top:1px solid var(--line);padding:10px 14px}.two{grid-template-columns:1fr}.top{flex-wrap:wrap;padding:6px 14px;gap:4px 10px}.top:has(#crumb input) .mark{font-size:0;gap:0}}
+ .strip{border-top:1px solid var(--line);padding:10px 14px}.two{grid-template-columns:1fr}.top{flex-wrap:wrap;padding:6px 14px;gap:4px 10px}.top:has(#crumb input) .mark{font-size:0;gap:0}.top:has(#crumb input) #crumb{flex:1 1 45%;min-width:0}.top:has(#crumb input) nav{order:5;width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .view video:not([src]){display:none}.tabs{scrollbar-width:none}.tabs button{padding:0 3px;font-size:.8125rem}.shot.dirty b{padding-right:14px}
@@ -83,3 +83,5 @@ dl{margin:0;display:grid;gap:8px}dt{font-size:.8125rem;color:var(--dim)}dd{margi
 .postgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:start}.filmbox{position:relative;width:fit-content;max-width:100%}.filmbox video{display:block;max-height:60dvh;max-width:100%;border-radius:8px}.zone{position:absolute;border:1.5px dashed #fff;outline:1.5px dashed #0008;pointer-events:none}
 table{border-collapse:collapse;width:100%;font-size:.875rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 @media(max-width:760px){.postgrid{grid-template-columns:minmax(0,1fr)}.cal{grid-template-columns:minmax(0,1fr)}.cal li{display:none;min-height:0}.cal li.has,.cal li.now{display:grid}}
+.swatches{display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.swatches span{width:18px;height:36px}
+.page p,.page li{overflow-wrap:anywhere}

@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, project_id TEXT NOT NULL, r
   error TEXT NOT NULL DEFAULT '', attempts INTEGER NOT NULL DEFAULT 0, export_id TEXT, created REAL NOT NULL, updated REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS exports(id TEXT PRIMARY KEY, project_id TEXT NOT NULL, revision INTEGER NOT NULL, quality TEXT NOT NULL,
   aspect TEXT NOT NULL, dir TEXT NOT NULL, evidence TEXT NOT NULL, created REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS brand_kits(id TEXT PRIMARY KEY, kit TEXT NOT NULL, revision INTEGER NOT NULL, created REAL NOT NULL,
+  updated REAL NOT NULL, archived INTEGER NOT NULL DEFAULT 0);
 """
 
 
@@ -217,6 +219,22 @@ class Store:
         row["probe"] = json.loads(row["probe"])
         row["file"] = str(self.root / "assets" / row.pop("path"))
         return row
+
+    def used_by(self, aid: str) -> list[str]:
+        """Projects that use this footage now or in a version someone could restore."""
+        rows = self.all("SELECT DISTINCT p.name FROM projects p LEFT JOIN versions v ON v.project_id=p.id WHERE instr(p.doc,?)>0 OR instr(v.doc,?)>0", aid, aid)
+        return [r["name"] for r in rows]
+
+    def delete_asset(self, aid: str) -> None:
+        with self.lock:
+            a, users = self.asset(aid), self.used_by(aid)
+            if users:
+                raise Conflict(f"This is used in {', '.join(users[:3])}{' and others' if len(users) > 3 else ''}. Delete those projects first.")
+            with self.tx() as db:
+                db.execute("DELETE FROM assets WHERE id=?", (aid,))
+            if not self.one("SELECT 1 FROM assets WHERE sha256=?", a["sha256"]):
+                for path in (Path(a["file"]), self.root / "assets" / f"{a['sha256']}.jpg"):
+                    path.unlink(missing_ok=True)
 
     def assets(self) -> list[dict[str, Any]]:
         return [self.asset(r["id"]) for r in self.all("SELECT id FROM assets ORDER BY created DESC")]

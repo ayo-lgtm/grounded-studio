@@ -40,6 +40,14 @@ def _font(name: str, size: int):
         path = base / name
         if path.is_file():
             return ImageFont.truetype(str(path), size)
+    bundled = Path(__file__).with_name("production") / "fonts" / "AtkinsonNext.ttf"  # Windows and macOS have no DejaVu
+    if bundled.is_file():
+        font = ImageFont.truetype(str(bundled), size)
+        try:
+            font.set_variation_by_axes([700 if "Bold" in name else 400])
+        except (OSError, NotImplementedError):  # this build of Pillow cannot vary fonts: regular weight is still readable
+            pass
+        return font
     return ImageFont.load_default(size)
 
 

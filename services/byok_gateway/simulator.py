@@ -6,6 +6,7 @@ It cannot prove that the vendor still behaves as documented.
 from __future__ import annotations
 
 import json
+import time
 import uuid
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -43,6 +44,7 @@ class VendorSim:
         self.calls: list[dict[str, Any]] = []
         self.polls = self.made = 0
         self.jwks: dict[str, Any] = {"keys": []}
+        self.mapping: dict[str, Any] = {}  # a service the person described: answers are built from the description
 
     def _new_id(self, first: str) -> str:
         """A known id for the first job and a fresh one after that, since vendors never repeat them."""
@@ -77,6 +79,8 @@ class VendorSim:
             if self.fault == "link_expired":
                 return Response(403)
             return Response(200, b"broken" if self.fault == "corrupt" else MP4)
+        if self.mapping:
+            return self._mapped(method, url, headers)
         if GOOD_KEY not in headers.get("Authorization", ""):
             return _json(401, {"error": "unauthorized"})
         if host == "api.dev.runwayml.com":
@@ -84,6 +88,20 @@ class VendorSim:
         if host in ("queue.fal.run", "api.fal.ai"):
             return self._fal(method, path, parse_qs(parts.query))
         return self._text(method, path, json.loads(body) if body else {})
+
+    def _mapped(self, method: str, url: str, headers: dict[str, str]) -> Response:
+        m = self.mapping
+        if url.endswith("/x.mp4") and m["key_header"] not in headers:
+            return Response(403) if self.fault == "link_expired" else Response(200, b"broken" if self.fault == "corrupt" else MP4)
+        if headers.get(m["key_header"]) != m["key_prefix"] + GOOD_KEY and not (self.fault == "open_page" and url == m["check_url"]):
+            return _json(401, {"error": "unauthorized"})
+        if url == m["check_url"] or method == "POST":
+            return self._hiccup() or _json(200, _nest({m["id_at"]: self._new_id(RUNWAY_ID)}))
+        self.polls += 1
+        busy = self.polls <= self.finish_after and m["working"]
+        word = "pondering" if self.fault == "odd_status" else m["working"][0] if busy else m["failed"][0] if self.fault == "vendor_failed" else m["done"][0]
+        host = "evil.example.com" if self.fault == "odd_host" else ("files" if m["file_hosts"][0].startswith(".") else "") + m["file_hosts"][0]
+        return _json(200, _nest({m["state_at"]: word.upper(), m["video_at"]: f"https://{host}/x.mp4"}))
 
     def _runway(self, method: str, path: str, headers: dict[str, str]) -> Response:
         if headers.get("X-Runway-Version") != "2024-11-06":
@@ -207,19 +225,50 @@ class _Aws:
         return sent[-1]["clientRequestToken"] if sent else ""
 
 
+def _nest(values: dict[str, Any]) -> Any:
+    """Build an answer with each value at its dotted place."""
+    top: dict[str, Any] = {}
+    for path, value in values.items():
+        node: Any = top
+        parts = path.split(".")
+        for part, after in zip(parts, parts[1:] + [""]):
+            new: Any = value if not after else [] if after.isdigit() else {}
+            if isinstance(node, list):
+                while len(node) <= int(part):
+                    node.append(None)
+                node[int(part)] = new if node[int(part)] is None or not after else node[int(part)]
+                node = node[int(part)]
+            else:
+                node[part] = new if part not in node or not after else node[part]
+                node = node[part]
+    return top
+
+
+SAMPLE_MAPPING = {
+    "service": "Example Video", "model": "paper-1", "start_url": "https://api.example.com/v1/videos",
+    "status_url": "https://api.example.com/v1/videos/{id}", "check_url": "https://api.example.com/v1/account",
+    "key_header": "Authorization", "key_prefix": "Bearer ", "id_at": "data.id", "state_at": "data.status", "video_at": "data.files.0.url",
+    "body": {"model": "{{model}}", "input": {"text": "{{prompt}}"}, "options": ["{{seconds}}", "{{shape}}"]},
+    "done": ["succeeded"], "failed": ["failed"], "working": ["queued", "running"], "file_hosts": ["cdn.example.com"],
+    "seconds": [5, 10], "shapes": ["16:9", "9:16"], "usd_per_second": "0.10", "price_checked": time.strftime("%Y-%m-%d"),
+    "docs_page": "https://docs.example.com/video"}
 SAMPLE_CONFIG: dict[str, dict[str, Any]] = {
     "aws-bedrock": {"s3_uri": "s3://offline-contract/studio"},
     "openai-compatible": {"base_url": "http://127.0.0.1:9/v1"},
+    "mapped": {"mapping": json.dumps(SAMPLE_MAPPING)},
 }
 
 
-def run_contract_test(provider: str) -> tuple[bool, str]:
-    """Drive one adapter through its whole life offline. Free and instant."""
+def run_contract_test(provider: str, described: dict[str, Any] | None = None) -> tuple[bool, str]:
+    """Drive one adapter through its whole life offline. Free and instant. A described service is tested as described."""
     cls = ADAPTERS[provider]
-    config = cls.check_config(SAMPLE_CONFIG.get(provider, {}))
+    config = cls.check_config(described if provider == "mapped" and described else SAMPLE_CONFIG.get(provider, {}))
+    mapping = json.loads(config["mapping"]) if provider == "mapped" else {}
 
     def make(fault: str = "") -> Any:
-        return cls(GOOD_KEY, config, VendorSim(fault))
+        sim = VendorSim(fault)
+        sim.mapping = mapping
+        return cls(GOOD_KEY, config, sim)
 
     def expect(step: str, code: FaultCode, act: Any, ambiguous: bool | None = None) -> None:
         try:
@@ -239,16 +288,18 @@ def run_contract_test(provider: str) -> tuple[bool, str]:
     try:
         if cls.synthetic:
             return True, "The practice provider needs no contract test."
-        must("check", make().check().authenticated is True)
-        expect("refused key", FaultCode.INVALID_CREDENTIAL, make("401").check)
+        if not mapping or mapping["check_url"]:
+            must("check", make().check().authenticated is True)
+            expect("refused key", FaultCode.INVALID_CREDENTIAL, make("401").check)
         if "video" in cls.slots:
-            spec = cls.models[0]
-            req = VideoRequest(spec.id, "A paper boat drifts past", spec.durations[0], "16:9")
             adapter = make()
+            spec = adapter.models[0]
+            req = VideoRequest(spec.id, "A paper boat drifts past", spec.durations[0], "16:9" if "16:9" in spec.ratios else spec.ratios[0])
             adapter.estimate(req)
             sub = adapter.submit(req, idempotency_key="contract-test")
-            must("still working", adapter.status(sub.provider_job_id, sub.handle).state not in (
-                JobState.COMPLETED, JobState.FAILED))
+            if not mapping or mapping["working"]:
+                must("still working", adapter.status(sub.provider_job_id, sub.handle).state not in (
+                    JobState.COMPLETED, JobState.FAILED))
             done = adapter.status(sub.provider_job_id, sub.handle)
             must("finished", done.state is JobState.COMPLETED)
             must("download", adapter.download(done, 1000) == MP4)

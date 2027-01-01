@@ -38,6 +38,7 @@ apps/api/tests/test_bootstrap.py
 apps/api/tests/test_room.py
 apps/api/tests/test_storage.py
 apps/api/tests/test_upload_validation.py
+apps/creative_studio/brands_api.py
 apps/creative_studio/campaigns_api.py
 apps/creative_studio/providers_api.py
 apps/creative_studio/requirements.txt
@@ -49,6 +50,7 @@ apps/creative_studio/tests/test_providers_api.py
 apps/creative_studio/tests/test_studio_api.py
 apps/creative_studio/web/index.html
 apps/creative_studio/web/landing.html
+apps/creative_studio/web/studio/app.brands.js
 apps/creative_studio/web/studio/app.campaigns.js
 apps/creative_studio/web/studio/app.css
 apps/creative_studio/web/studio/app.js
@@ -63,6 +65,7 @@ apps/engine/fixtures/weekly.json
 apps/engine/grounded/__init__.py
 apps/engine/grounded/assist.py
 apps/engine/grounded/brand.py
+apps/engine/grounded/briefing_demo.py
 apps/engine/grounded/campaigns/README.md
 apps/engine/grounded/campaigns/__init__.py
 apps/engine/grounded/campaigns/builder.py
@@ -128,8 +131,10 @@ apps/engine/grounded/numbers.py
 apps/engine/grounded/objectstore.py
 apps/engine/grounded/policy.py
 apps/engine/grounded/production/__init__.py
+apps/engine/grounded/production/backup.py
 apps/engine/grounded/production/brands.py
 apps/engine/grounded/production/character.py
+apps/engine/grounded/production/demos.py
 apps/engine/grounded/production/document.py
 apps/engine/grounded/production/fonts/Archivo-OFL.txt
 apps/engine/grounded/production/fonts/Archivo.ttf
@@ -147,6 +152,7 @@ apps/engine/grounded/production/scenes.py
 apps/engine/grounded/production/segment.py
 apps/engine/grounded/production/sound.py
 apps/engine/grounded/production/store.py
+apps/engine/grounded/production/totals.py
 apps/engine/grounded/production/verify.py
 apps/engine/grounded/production/voice.py
 apps/engine/grounded/providers/__init__.py
@@ -166,6 +172,8 @@ apps/engine/grounded/source_screen.py
 apps/engine/grounded/sources.py
 apps/engine/grounded/studio.py
 apps/engine/tests/test_ask_me.py
+apps/engine/tests/test_backup.py
+apps/engine/tests/test_briefing_demo.py
 apps/engine/tests/test_campaigns.py
 apps/engine/tests/test_chat.py
 apps/engine/tests/test_compile_sources.py
@@ -175,6 +183,7 @@ apps/engine/tests/test_creative_director.py
 apps/engine/tests/test_creative_platform.py
 apps/engine/tests/test_creative_reference.py
 apps/engine/tests/test_creative_video.py
+apps/engine/tests/test_demos.py
 apps/engine/tests/test_director.py
 apps/engine/tests/test_engine.py
 apps/engine/tests/test_grounding.py
@@ -237,6 +246,9 @@ docs/21-creative-video.md
 docs/22-colab-optional-compute.md
 docs/ai-motion-studio/LICENSE
 docs/ai-motion-studio/README.md
+docs/guides/connect-a-provider.md
+docs/guides/make-my-first-ad.md
+docs/guides/private-briefing.md
 economics/README.md
 economics/__init__.py
 economics/benchmarks/BENCHMARK_MATRIX.md
@@ -388,6 +400,7 @@ services/byok_gateway/__main__.py
 services/byok_gateway/adapters/__init__.py
 services/byok_gateway/adapters/bedrock.py
 services/byok_gateway/adapters/fal.py
+services/byok_gateway/adapters/mapped.py
 services/byok_gateway/adapters/runway.py
 services/byok_gateway/adapters/simulated.py
 services/byok_gateway/adapters/text.py
@@ -400,6 +413,7 @@ services/byok_gateway/server.py
 services/byok_gateway/simulator.py
 services/byok_gateway/spending.py
 services/byok_gateway/tests/test_byok_gateway.py
+services/byok_gateway/tests/test_mapped.py
 services/byok_gateway/tests/test_provider_center.py
 services/byok_gateway/transport.py
 services/byok_gateway/vault.py

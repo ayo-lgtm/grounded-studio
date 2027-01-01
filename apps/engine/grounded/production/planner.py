@@ -65,6 +65,11 @@ def shot(purpose: str, line: str, scene: dict[str, Any], hold: float = 1.6, **kw
             "enter": "cut", "leave": "cut", **kw}
 
 
+def crop_for(aspect: str) -> list[float]:
+    """Where to crop tall footage in a shorter frame. Faces sit in the upper third, and captions near the bottom."""
+    return [0.5, 0.33 if aspect == "16:9" else 0.21]
+
+
 def _fact_scene(fact: dict[str, Any], asset: str | None, clip: str | None, used: set[str]) -> dict[str, Any]:
     show = fact.get("show")
     label = fact.get("label", "")
@@ -139,9 +144,13 @@ def new_ad(name: str, brief: dict[str, Any], kit: dict[str, Any]) -> dict[str, A
     options = hooks(brief, kit)
     chosen = options[0]
     channel = CHANNELS[brief.get("channel", "instagram_reels")]
+    shots = plan_shots(brief, kit, chosen)
+    for s in shots:
+        if s["scene"]["type"] == "footage":
+            s["scene"]["focus"] = crop_for(channel["aspect"])
     return {
         "schema": 1, "kind": "ad", "name": name, "workspace": "creative", "brief": brief, "brand": kit, "hooks": options,
-        "hook_id": chosen["id"], "shots": plan_shots(brief, kit, chosen),
+        "hook_id": chosen["id"], "shots": shots,
         "voice": {"on": True, "id": "auto", "rate": 0}, "music": {"mood": "steady", "db": -7, "seed": 7},
         "captions": {"on": True}, "format": {"aspect": channel["aspect"], "fps": 30},
         "motion_kind": "Procedural animation and supplied footage. No generative video.",

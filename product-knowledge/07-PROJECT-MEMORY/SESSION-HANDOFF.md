@@ -1,13 +1,13 @@
-Last recorded change: 2027-01-01T22:04:27+00:00
+Last recorded change: 2027-01-01T23:19:38+00:00
 All listed local checks passed. Independent review is a separate step.
 Current builder report
 Actor: Claude
-Change: Merged the campaign work and added its screens: campaign plan, versions, posts, calendar, exact approval, upload kits, results import and platform limits
-Decision: Every detail an approval covers is shown and ticked; any later change withdraws it. Ayo set a 10 dollar monthly AWS limit, which does not cover paid video providers, so those stay at zero
-Goal: Plan, schedule, approve and pack campaigns without publishing
-Limits: Publishing, ads and spending are off. Instagram and Facebook run only on a simulator and have no connection screen. Results import was tried by test, not by hand
-Next: Make the six demo projects and run the failure tests
-Open: Live publishing needs Ayo's approval, a Meta app and a stored sign-in that survives a restart
-Resume: Branch feat/local-ad-studio
-Why: Ayo needs finished ads to become scheduled, approved posts that can be uploaded by hand
-Latest file changes: .github/workflows/engine-tests.yml, apps/creative_studio/campaigns_api.py, apps/creative_studio/requirements.txt, apps/creative_studio/server.py, apps/creative_studio/studio_api.py, apps/creative_studio/tests/test_campaigns_api.py, apps/creative_studio/tests/test_studio_api.py, apps/creative_studio/web/studio/app.campaigns.js, apps/creative_studio/web/studio/app.css, apps/creative_studio/web/studio/app.js, apps/creative_studio/web/studio/index.html, apps/engine/grounded/campaigns/README.md, apps/engine/grounded/campaigns/__init__.py, apps/engine/grounded/campaigns/builder.py, apps/engine/grounded/campaigns/claims.py, apps/engine/grounded/campaigns/kits.py, apps/engine/grounded/campaigns/links.py, apps/engine/grounded/campaigns/media.py, apps/engine/grounded/campaigns/meta.py, apps/engine/grounded/campaigns/model.py, apps/engine/grounded/campaigns/presets.json, apps/engine/grounded/campaigns/presets.py, apps/engine/grounded/campaigns/results.py, apps/engine/grounded/campaigns/service.py, apps/engine/grounded/campaigns/simulator.py, apps/engine/grounded/campaigns/when.py, apps/engine/grounded/production/planner.py, apps/engine/tests/test_campaigns.py, quality/ACCEPTANCE_MATRIX.md
+Change: Brands screen; guided setup for a video service the studio does not know; backup, restore and footage deletion; chart scene and six demonstration projects; private briefing demo from a spreadsheet; totals file for the owner; three guides; layout fixes for square and wide ads; GitHub checks now run on feature branches
+Decision: Tall footage in shorter frames keeps its upper part. A key check is only believed if the same page refuses a wrong key
+Goal: Fill the gaps between a working ad studio and the full founder brief
+Limits: Demo videos were checked as still frames and loudness readings, not watched at normal speed with sound. The guided provider setup has never met a real service. No Safari or real phone. The private stack test cannot run on this computer because it has no Postgres or Redis
+Next: Read the GitHub checks, finish the failure tests, then prepare the release and the handoff
+Open: No provider keys, no approved paid video budget, Kokoro voice download not approved, logos cannot be added from the Brands screen
+Resume: Run python studio.py, open quality/ACCEPTANCE_MATRIX.md, and continue from the rows marked partial
+Why: The brief asks for saved brands, an adapter wizard, recovery, demonstrations with evidence and reporting without private details
+Latest file changes: .github/workflows/engine-tests.yml, README.md, apps/engine/grounded/campaigns/media.py, apps/engine/grounded/production/scenes.py, docs/guides/make-my-first-ad.md, docs/guides/private-briefing.md

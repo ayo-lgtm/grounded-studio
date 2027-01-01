@@ -277,6 +277,15 @@ def walk(t: float, step: float = 0.52, stride: float = 118.0) -> tuple[Pose, flo
     return replace(base, hands=hands, smile=0.7, blink=blink_at(t, 0.3), head=0.02 * swing), travel
 
 
+def carry(t: float) -> tuple[Pose, float]:
+    """The walk, hugging something heavy: arms stay closed, the back leans against the weight."""
+    p, travel = walk(t)
+    p = replace(p, lean=-0.04, effort=0.15, smile=0.8)
+    sx, sy = shoulder(p)
+    sway = 3 * math.sin(math.pi * t / 0.52)
+    return replace(p, hands=((sx + 78, sy + 92 + sway), (sx + 88, sy + 112 + sway))), travel
+
+
 def stir(t: float) -> Pose:
     """Standing at a stove: the near hand circles the pot, the body sways with it, then a pleased look."""
     a = t * 4.2

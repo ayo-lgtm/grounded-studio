@@ -58,7 +58,7 @@ async function route() {
   main.replaceChildren(h("div", { class: "page" }, h("p", { class: "dim" }, "Loading")));
   try {
     options ||= await get("/options");
-    const view = a === "new" ? await newAd() : a === "p" && sub === "opening" ? await chooseOpening(id) : a === "p" ? await workspace(id) : a === "providers" ? await providersPage() : a === "clip" ? await clipPage() : a === "campaigns" ? await campaignsPage() : a === "campaign" && id === "new" ? await campaignForm() : a === "campaign" && sub === "edit" ? await campaignForm(id) : a === "campaign" ? await campaignPage(id) : a === "post" ? await postPage(id) : await home();
+    const view = a === "new" ? await newAd() : a === "p" && sub === "opening" ? await chooseOpening(id) : a === "p" ? await workspace(id) : a === "providers" ? await providersPage() : a === "clip" ? await clipPage() : a === "campaigns" ? await campaignsPage() : a === "brands" ? await brandsPage() : a === "brand" ? await brandPage(id === "new" ? "" : id) : a === "campaign" && id === "new" ? await campaignForm() : a === "campaign" && sub === "edit" ? await campaignForm(id) : a === "campaign" ? await campaignPage(id) : a === "post" ? await postPage(id) : await home();
     if (mine !== token) return;
     main.replaceChildren(view); view.dispatchEvent(new Event("ready")); main.focus({ preventScroll: true }); scrollTo(0, 0);
   } catch (e) {
@@ -71,7 +71,7 @@ addEventListener("DOMContentLoaded", route);
 // ---------- home
 async function home() {
   document.title = "Grounded Studio";
-  const [d, st] = await Promise.all([get("/home"), get("/status")]);
+  const [d, st, clips] = await Promise.all([get("/home"), get("/status"), get("/assets")]);
   const outside = h("p", {}); get("/providers").then(p => outside.replaceChildren(`${p.connections.length ? `${plural(p.connections.length, "provider")} connected` : "No outside provider is connected"}. ${p.limits?.paid_work === "on" ? `Paid work is on, with ${usd(p.limits.left)} left right now.` : "Paid work is off."} `, h("a", { href: "#/providers" }, "Open Providers")), e => outside.textContent = e.message);
   const box = h("div", { class: "stack" });
   const jobs = async () => {
@@ -90,6 +90,7 @@ async function home() {
       h("a", { class: "card", href: `#/p/${p.id}` }, h("div", { class: "pic" }, p.last_export ? h("img", { src: `/api/studio/exports/${p.last_export.id}/thumbnail.jpg`, alt: "", loading: "lazy" }) : "No preview yet"), h("strong", {}, p.name), h("span", { class: "dim small" }, `${p.brand}, ${p.aspect}, ${ago(p.updated)}`))))),
     d.recent_exports.length > 0 && h("section", { class: "stack" }, h("h2", {}, "Finished videos"), d.recent_exports.map(e => h("div", { class: "ver" }, h("div", {}, h("strong", {}, e.name), h("div", { class: "dim small" }, `${e.aspect}, ${ago(e.created)}`)), h("a", { class: "btn", href: `/api/studio/exports/${e.id}/video.mp4?download=true`, "aria-label": `Download ${e.name}` }, "Download")))),
     h("section", { class: "stack" }, h("h2", {}, "This studio"), h("p", {}, `${st.provider.name} is ${st.provider.state}. Videos made here are free.`), outside, h("p", { class: "dim small" }, `${st.free_gb} GB free. Projects are kept in ${st.data_dir}.`)),
+    clips.length > 0 && h("details", {}, h("summary", {}, `Your footage (${clips.length})`), clips.map(a => h("div", { class: "ver" }, h("div", {}, h("strong", {}, a.name), h("div", { class: "dim small" }, `${a.probe.duration.toFixed(1)} s, ${options.rights[a.rights]}`)), btn("Delete", async () => { if (await ask(`Delete ${a.name}?`, "The file will be removed from this computer's studio. This cannot be undone.", "Delete", true)) { await send("DELETE", `/assets/${a.id}`); route(); } }, "plain", { "aria-label": `Delete ${a.name}` })))),
     d.archived.length > 0 && h("details", {}, h("summary", {}, `Archived projects (${d.archived.length})`), d.archived.map(p => h("div", { class: "ver" }, h("span", {}, p.name), h("div", { class: "row" }, btn("Bring back", async () => { await send("POST", `/projects/${p.id}/unarchive`); route(); }), btn("Delete forever", async () => { if (await ask("Delete this project forever?", `${p.name}, its versions and its exported videos will be removed. This cannot be undone. Uploaded footage stays.`, "Delete forever", true)) { await send("DELETE", `/projects/${p.id}`); route(); } }, "bad"))))));
 }
 const progress = j => h("div", { class: "stack", style: "gap:6px" }, h("div", { class: "bar", role: "progressbar", "aria-label": "Render progress", "aria-valuenow": j.done, "aria-valuemax": j.total || 1 }, h("i", { style: `width:${j.total ? Math.max(4, 100 * j.done / j.total) : 4}%` })), h("span", { class: "small dim" }, j.total ? `${j.detail}. ${j.done} of ${plural(j.total, "shot")} ready.` : j.detail));
@@ -121,14 +122,16 @@ async function newAd() {
   document.title = "Create an ad";
   const assets = await get("/assets");
   const v = { brand: "popmiles", channel: "instagram_reels", footage: assets.some(a => a.rights !== "synthetic") ? "mine" : "sample", asset: "" };
-  const name = h("input", { type: "text", maxlength: 120, required: true, value: "Popmiles launch ad" }), aud = h("input", { type: "text", maxlength: 160 }), pain = h("textarea", { maxlength: 400 }), promise = h("textarea", { maxlength: 400 }), cta = h("input", { type: "text", maxlength: 40 }),
+  const name = h("input", { type: "text", maxlength: 120, required: true, value: "" }), aud = h("input", { type: "text", maxlength: 160 }), pain = h("textarea", { maxlength: 400 }), promise = h("textarea", { maxlength: 400 }), cta = h("input", { type: "text", maxlength: 40 }),
     dur = h("input", { type: "number", min: 6, max: 120, value: 25 }), budget = h("input", { type: "number", min: 0, step: "0.01", value: 0 }), bname = h("input", { type: "text", maxlength: 60 }), accent = h("input", { type: "color", value: "#2456a6" });
+  let suggested = ""; bname.addEventListener("change", () => { if (name.value === suggested) name.value = suggested = `${bname.value.trim() || "My"} launch ad`; });
   const note = h("div"), custom = h("div", { class: "two" }, field("Brand name", bname), field("Main colour", accent)), mine = h("div", { class: "stack" });
   const fill = () => {
     const k = options.brands.find(b => b.id === v.brand);
     custom.hidden = v.brand !== "custom"; custom.style.display = custom.hidden ? "none" : "";
+    if (!name.value.trim() || name.value === suggested) name.value = suggested = `${k?.name || bname.value.trim() || "My"} launch ad`;
     aud.value = k?.audience || ""; pain.value = k?.pain || ""; promise.value = k?.promise || ""; cta.value = k?.offer || "";
-    note.replaceChildren(h("p", { class: "hint" }, k ? (k.facts.length ? `${k.facts.length} checked product facts will be used. ${k.voice_note}` : `No checked facts are saved for ${k.name} yet, so say what it does below. The studio will not invent claims.`) : "Say what it does below. The studio will not invent claims."));
+    note.replaceChildren(h("p", { class: "hint" }, k ? (k.facts.length ? `${plural(k.facts.length, "checked product fact")} will be used. ${k.voice_note || ""}` : `No checked facts are saved for ${k.name} yet, so say what it does below. The studio will not invent claims.`) : "Say what it does below. The studio will not invent claims."));
   };
   const drawMine = list => mine.replaceChildren(list.length ? field("Video", select(v.asset ||= list[0].id, Object.fromEntries(list.map(a => [a.id, `${a.name} (${a.probe.duration.toFixed(1)} s)`])), x => v.asset = x)) : null, h("details", { open: !list.length }, h("summary", {}, "Upload a video"), uploader(async a => { v.asset = a.id; drawMine([a, ...list]); })));
   drawMine(assets.filter(a => a.rights !== "synthetic"));
@@ -260,8 +263,8 @@ async function workspace(id) {
     },
     Shot() {
       const s = shot(), i = doc.shots.indexOf(s), sc = s.scene, L = s.locked, lib = Object.fromEntries(assets.map(a => [a.id, a.name]));
-      const kinds = { kinetic: "Words on screen", character: "Animated person", ...(assets.length ? { screen: "Screen recording in a phone", footage: "Full-frame video" } : {}), reveal: "Logo and name", endcard: "End card" };
-      const swap = type => change("Replaced a shot", () => { const keep = { type }; if (sc.label && !["kinetic", "reveal", "endcard"].includes(type)) keep.label = sc.label; if (["screen", "footage"].includes(type)) keep.asset = sc.asset || assets[0].id; if (type === "character") keep.action = "squat"; if (type === "reveal") keep.text = doc.brand.descriptor || ""; if (type === "endcard") Object.assign(keep, { headline: doc.brand.tagline || doc.brand.name, cta: doc.brand.offer || "" }); s.scene = keep; });
+      const kinds = { kinetic: "Words on screen", character: "Animated person", ...(assets.length ? { screen: "Screen recording in a phone", footage: "Full-frame video" } : {}), reveal: "Logo and name", chart: "Chart with its source", endcard: "End card" };
+      const swap = type => change("Replaced a shot", () => { const keep = { type }; if (sc.label && !["kinetic", "reveal", "endcard"].includes(type)) keep.label = sc.label; if (["screen", "footage"].includes(type)) keep.asset = sc.asset || assets[0].id; if (type === "character") keep.action = "squat"; if (type === "chart") Object.assign(keep, { label: sc.label || s.line.slice(0, 160), bars: [{ label: "Example, replace this", value: 50 }], unit: "%", text: "Say where this figure comes from" }); if (type === "reveal") keep.text = doc.brand.descriptor || ""; if (type === "endcard") Object.assign(keep, { headline: doc.brand.tagline || doc.brand.name, cta: doc.brand.offer || "" }); s.scene = keep; });
       const move = by => change("Moved a shot", d => { const [x] = d.shots.splice(i, 1); d.shots.splice(i + by, 0, x); });
       const sceneEdit = (note, key, f) => edit(note, key, (x, v) => { x.scene[f] = v; });
       return [h("div", { class: "row between" }, h("h2", {}, `Shot ${i + 1}: ${s.purpose}`), h("label", { class: "check" }, h("input", { type: "checkbox", checked: L, onchange: e => change(e.target.checked ? "Locked a shot" : "Unlocked a shot", () => s.locked = e.target.checked) }), "Locked")),
@@ -274,9 +277,15 @@ async function workspace(id) {
           ["screen", "footage"].includes(sc.type) && [field("Video", select(sc.asset, lib, v => change("Replaced footage", () => { s.scene.asset = v; delete s.scene.trim_in; }))), h("div", { class: "two" }, field("Start at (s)", num(sc.trim_in || 0, sceneEdit("Trimmed a shot", "trim", "trim_in"), { min: 0, max: assets.find(a => a.id === sc.asset)?.probe.duration || 3600, step: .1 })), field("Speed", num(sc.speed || 1, sceneEdit("Changed speed", "speed", "speed"), { min: .25, max: 4, step: .05 })))],
           ["screen", "footage"].includes(sc.type) && assets.find(a => a.id === sc.asset)?.probe.audio && field("Sound from this video", h("input", { type: "range", min: 0, max: 1, step: .05, value: sc.volume || 0, oninput: e => sceneEdit("Changed footage sound", "vol", "volume")(+e.target.value) }), "It dips under the narration."),
           sc.type === "footage" && [field("Crop left to right", h("input", { type: "range", min: 0, max: 1, step: .01, value: sc.focus?.[0] ?? .5, oninput: e => edit("Moved the crop", "fx", x => x.scene.focus = [+e.target.value, x.scene.focus?.[1] ?? .5])() })), field("Crop top to bottom", h("input", { type: "range", min: 0, max: 1, step: .01, value: sc.focus?.[1] ?? .5, oninput: e => edit("Moved the crop", "fy", x => x.scene.focus = [x.scene.focus?.[0] ?? .5, +e.target.value])() }))],
-          sc.type === "character" && field("Movement", select(sc.action, { squat: "Squatting with a bag of rice", walk: "Walking outside", stir: "Cooking" }, v => change("Changed the movement", () => s.scene.action = v))),
+          sc.type === "character" && field("Movement", select(sc.action, { squat: "Squatting with a bag of rice", walk: "Walking outside", carry: "Carrying a bag of rice home", stir: "Cooking" }, v => change("Changed the movement", () => s.scene.action = v))),
           sc.type === "kinetic" && field("Background", select(sc.tone || "dark", { dark: "Dark", light: "Light" }, v => change("Changed the background", () => s.scene.tone = v))),
           ["screen", "footage", "character"].includes(sc.type) && field("Headline", text(sc.label, sceneEdit("Changed a headline", "label", "label"), { maxlength: 160 })),
+          sc.type === "chart" && h("fieldset", {}, h("legend", {}, "Figures"), sc.bars.map((b, n) => h("div", { class: "two" },
+            field("What it is", h("input", { type: "text", value: b.label, maxlength: 60, onchange: e => e.target.value.trim() && change("Changed a figure", () => sc.bars[n].label = e.target.value) })),
+            field("Figure", h("input", { type: "number", value: b.value, min: 0, step: "any", onchange: e => e.target.value !== "" && change("Changed a figure", () => sc.bars[n].value = +e.target.value) })))),
+            h("div", { class: "row" }, sc.bars.length < 5 && btn("Add a bar", () => change("Added a bar", () => sc.bars.push({ label: "New bar", value: 0 }))), sc.bars.length > 1 && btn("Remove the last bar", () => change("Removed a bar", () => sc.bars.pop()), "plain"))),
+          sc.type === "chart" && field("Unit", text(sc.unit || "", sceneEdit("Changed the unit", "unit", "unit"), { maxlength: 8 })),
+          sc.type === "chart" && field("Where the figures come from", h("input", { type: "text", value: sc.text, maxlength: 160, onchange: e => e.target.value.trim() ? change("Changed the source", () => sc.text = e.target.value) : toast("A chart needs a source.") })),
           sc.type === "reveal" && field("Small text", text(sc.text, sceneEdit("Changed text", "text", "text"), { maxlength: 160 })),
           sc.type === "endcard" && [field("Headline", text(sc.headline, sceneEdit("Changed a headline", "hl", "headline"), { maxlength: 160 })), field("Button text", text(sc.cta, sceneEdit("Changed the button", "cta", "cta"), { maxlength: 40 })), field("Small print", text(sc.disclaimer, sceneEdit("Changed the small print", "dis", "disclaimer"), { maxlength: 160 }))],
           h("div", { class: "two" }, field("Shortest length (s)", num(s.hold, edit("Changed the length", "hold", (x, v) => x.hold = v), { min: .5, max: 60, step: .1 })), field("Ends with", select(s.leave, { cut: "Cut", wipe: "Wipe", fade: "Fade through dark" }, v => change("Changed a transition", d => { s.leave = v; if (d.shots[i + 1]) d.shots[i + 1].enter = v; }), { disabled: L || i === doc.shots.length - 1 }))),

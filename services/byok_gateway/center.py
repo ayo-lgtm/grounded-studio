@@ -107,6 +107,9 @@ class ProviderCenter:
         if cls and cls.credential != "api_key":
             row["key_masked"] = "AWS role" if cls.credential == "aws_identity" else "No key"
         row["label"] = cls.label if cls else row["provider"]
+        if row["provider"] == "mapped":  # described by the person, so the details belong to the connection
+            mine = cls("", row["config"], None)
+            row["label"], row["models"] = mine.label, [m.to_dict() for m in mine.models]
         row["synthetic"] = bool(cls and cls.synthetic)
         return row
 
@@ -179,7 +182,7 @@ class ProviderCenter:
     def contract_test(self, tenant: str, conn_id: str) -> dict[str, Any]:
         row = self.connection(tenant, conn_id)
         adapter_class(row["provider"])
-        ok, detail = run_contract_test(row["provider"])
+        ok, detail = run_contract_test(row["provider"], row["config"])
         self.vault.set_check(conn_id, "contract_tested", ok, detail)
         return self.connection(tenant, conn_id)
 

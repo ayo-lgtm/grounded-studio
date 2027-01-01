@@ -1,8 +1,8 @@
 Potential effects of the latest change
 REQ-1 · Your first major deliverable must be a working application that can produce a complete advertisement with actual motion, narration, synchronized captions and downloadable video without requiring a paid generation API.
 Try this: Run python studio.py, choose Create an ad, export, then change one line and export again
-Other files that may be affected: apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/tests/test_providers_api.py, apps/engine/grounded/production/pipeline.py, studio.py
-Check first: apps/creative_studio/tests/test_campaigns_api.py, apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/tests/test_providers_api.py, apps/creative_studio/tests/test_studio_api.py, apps/engine/tests/test_campaigns.py, quality/tests/probe_studio.py
+Other files that may be affected: apps/engine/grounded/campaigns/kits.py, apps/engine/grounded/campaigns/meta.py, apps/engine/grounded/campaigns/results.py, apps/engine/grounded/campaigns/service.py, apps/engine/grounded/campaigns/simulator.py, apps/engine/grounded/production/demos.py, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/production/samples.py, apps/engine/grounded/production/segment.py
+Check first: quality/tests/probe_studio.py
 This estimate uses imports and declared links. It never waives a test.
 REQ-1 relies on no declared features · may be affected
 .railway/railway.ts imports railway/iac
@@ -104,7 +104,18 @@ apps/api/tests/test_upload_validation.py imports from app.validation
 apps/api/tests/test_upload_validation.py imports from pathlib
 apps/api/tests/test_upload_validation.py imports sys
 apps/api/tests/test_upload_validation.py imports unittest
+apps/creative_studio/brands_api.py imports from __future__
+apps/creative_studio/brands_api.py imports from fastapi
+apps/creative_studio/brands_api.py imports from grounded.production
+apps/creative_studio/brands_api.py imports from grounded.production
+apps/creative_studio/brands_api.py imports from grounded.production.store
+apps/creative_studio/brands_api.py imports from pydantic
+apps/creative_studio/brands_api.py imports from typing
+apps/creative_studio/brands_api.py imports json
+apps/creative_studio/brands_api.py imports time
+apps/creative_studio/brands_api.py imports uuid
 apps/creative_studio/campaigns_api.py imports from __future__
+apps/creative_studio/campaigns_api.py imports from brands_api
 apps/creative_studio/campaigns_api.py imports from fastapi
 apps/creative_studio/campaigns_api.py imports from fastapi.responses
 apps/creative_studio/campaigns_api.py imports from grounded.campaigns
@@ -150,6 +161,7 @@ apps/creative_studio/server.py imports time
 apps/creative_studio/server.py imports uuid
 apps/creative_studio/studio_api.py imports copy
 apps/creative_studio/studio_api.py imports from __future__
+apps/creative_studio/studio_api.py imports from brands_api
 apps/creative_studio/studio_api.py imports from campaigns_api
 apps/creative_studio/studio_api.py imports from fastapi
 apps/creative_studio/studio_api.py imports from fastapi.responses
@@ -223,6 +235,9 @@ apps/creative_studio/tests/test_studio_api.py imports unittest
 apps/creative_studio/tests/test_studio_api.py imports zipfile
 apps/creative_studio/web/studio/app.campaigns.js imports ), h(
 apps/creative_studio/web/studio/app.campaigns.js imports , evidence), h(
+apps/creative_studio/web/studio/app.js imports  }); if (type === 
+apps/creative_studio/web/studio/app.js imports , h(
+apps/creative_studio/web/studio/app.providers.js imports , f.hosts, 
 apps/engine/grounded/assist.py imports copy
 apps/engine/grounded/assist.py imports from __future__
 apps/engine/grounded/assist.py imports from contracts
@@ -242,6 +257,25 @@ apps/engine/grounded/assist.py imports re
 apps/engine/grounded/brand.py imports from None
 apps/engine/grounded/brand.py imports from __future__
 apps/engine/grounded/brand.py imports from typing
+apps/engine/grounded/briefing_demo.py imports argparse
+apps/engine/grounded/briefing_demo.py imports copy
+apps/engine/grounded/briefing_demo.py imports from __future__
+apps/engine/grounded/briefing_demo.py imports from compile_deck
+apps/engine/grounded/briefing_demo.py imports from dispatch
+apps/engine/grounded/briefing_demo.py imports from grounding
+apps/engine/grounded/briefing_demo.py imports from ingest_workbook
+apps/engine/grounded/briefing_demo.py imports from openpyxl
+apps/engine/grounded/briefing_demo.py imports from pathlib
+apps/engine/grounded/briefing_demo.py imports from production
+apps/engine/grounded/briefing_demo.py imports from qa
+apps/engine/grounded/briefing_demo.py imports from render_deck
+apps/engine/grounded/briefing_demo.py imports from render_video
+apps/engine/grounded/briefing_demo.py imports from sources
+apps/engine/grounded/briefing_demo.py imports from typing
+apps/engine/grounded/briefing_demo.py imports io
+apps/engine/grounded/briefing_demo.py imports json
+apps/engine/grounded/briefing_demo.py imports shutil
+apps/engine/grounded/briefing_demo.py imports sys
 apps/engine/grounded/campaigns/builder.py imports from None
 apps/engine/grounded/campaigns/builder.py imports from __future__
 apps/engine/grounded/campaigns/builder.py imports from grounded.production
@@ -670,6 +704,15 @@ apps/engine/grounded/policy.py imports from urllib.parse
 apps/engine/grounded/policy.py imports ipaddress
 apps/engine/grounded/policy.py imports os
 apps/engine/grounded/policy.py imports re
+apps/engine/grounded/production/backup.py imports from __future__
+apps/engine/grounded/production/backup.py imports from contextlib
+apps/engine/grounded/production/backup.py imports from pathlib
+apps/engine/grounded/production/backup.py imports from store
+apps/engine/grounded/production/backup.py imports json
+apps/engine/grounded/production/backup.py imports shutil
+apps/engine/grounded/production/backup.py imports sqlite3
+apps/engine/grounded/production/backup.py imports time
+apps/engine/grounded/production/backup.py imports zipfile
 apps/engine/grounded/production/brands.py imports copy
 apps/engine/grounded/production/brands.py imports from __future__
 apps/engine/grounded/production/brands.py imports from typing
@@ -679,6 +722,15 @@ apps/engine/grounded/production/character.py imports from __future__
 apps/engine/grounded/production/character.py imports from dataclasses
 apps/engine/grounded/production/character.py imports math
 apps/engine/grounded/production/character.py imports skia
+apps/engine/grounded/production/demos.py imports argparse
+apps/engine/grounded/production/demos.py imports copy
+apps/engine/grounded/production/demos.py imports from None
+apps/engine/grounded/production/demos.py imports from __future__
+apps/engine/grounded/production/demos.py imports from pathlib
+apps/engine/grounded/production/demos.py imports from store
+apps/engine/grounded/production/demos.py imports from typing
+apps/engine/grounded/production/demos.py imports skia
+apps/engine/grounded/production/demos.py imports tempfile
 apps/engine/grounded/production/document.py imports from __future__
 apps/engine/grounded/production/document.py imports from pydantic
 apps/engine/grounded/production/document.py imports from typing
@@ -734,6 +786,7 @@ apps/engine/grounded/production/scenes.py imports from __future__
 apps/engine/grounded/production/scenes.py imports from typing
 apps/engine/grounded/production/scenes.py imports functools
 apps/engine/grounded/production/scenes.py imports math
+apps/engine/grounded/production/scenes.py imports re
 apps/engine/grounded/production/scenes.py imports skia
 apps/engine/grounded/production/segment.py imports from None
 apps/engine/grounded/production/segment.py imports from None
@@ -768,6 +821,12 @@ apps/engine/grounded/production/store.py imports subprocess
 apps/engine/grounded/production/store.py imports threading
 apps/engine/grounded/production/store.py imports time
 apps/engine/grounded/production/store.py imports uuid
+apps/engine/grounded/production/totals.py imports from __future__
+apps/engine/grounded/production/totals.py imports from pathlib
+apps/engine/grounded/production/totals.py imports from typing
+apps/engine/grounded/production/totals.py imports json
+apps/engine/grounded/production/totals.py imports sqlite3
+apps/engine/grounded/production/totals.py imports time
 apps/engine/grounded/production/verify.py imports from __future__
 apps/engine/grounded/production/verify.py imports from pathlib
 apps/engine/grounded/production/verify.py imports from sound
@@ -944,6 +1003,27 @@ apps/engine/tests/test_ask_me.py imports shutil
 apps/engine/tests/test_ask_me.py imports subprocess
 apps/engine/tests/test_ask_me.py imports tempfile
 apps/engine/tests/test_ask_me.py imports unittest
+apps/engine/tests/test_backup.py imports from __future__
+apps/engine/tests/test_backup.py imports from grounded.production
+apps/engine/tests/test_backup.py imports from grounded.production
+apps/engine/tests/test_backup.py imports from grounded.production.store
+apps/engine/tests/test_backup.py imports from pathlib
+apps/engine/tests/test_backup.py imports io
+apps/engine/tests/test_backup.py imports json
+apps/engine/tests/test_backup.py imports shutil
+apps/engine/tests/test_backup.py imports subprocess
+apps/engine/tests/test_backup.py imports tempfile
+apps/engine/tests/test_backup.py imports unittest
+apps/engine/tests/test_backup.py imports zipfile
+apps/engine/tests/test_briefing_demo.py imports from grounded
+apps/engine/tests/test_briefing_demo.py imports from pathlib
+apps/engine/tests/test_briefing_demo.py imports from unittest
+apps/engine/tests/test_briefing_demo.py imports importlib.util
+apps/engine/tests/test_briefing_demo.py imports json
+apps/engine/tests/test_briefing_demo.py imports shutil
+apps/engine/tests/test_briefing_demo.py imports socket
+apps/engine/tests/test_briefing_demo.py imports tempfile
+apps/engine/tests/test_briefing_demo.py imports unittest
 apps/engine/tests/test_campaigns.py imports csv
 apps/engine/tests/test_campaigns.py imports from datetime
 apps/engine/tests/test_campaigns.py imports from grounded.campaigns
@@ -1030,6 +1110,13 @@ apps/engine/tests/test_creative_video.py imports json
 apps/engine/tests/test_creative_video.py imports os
 apps/engine/tests/test_creative_video.py imports tempfile
 apps/engine/tests/test_creative_video.py imports unittest
+apps/engine/tests/test_demos.py imports from grounded.production
+apps/engine/tests/test_demos.py imports from grounded.production.store
+apps/engine/tests/test_demos.py imports from pathlib
+apps/engine/tests/test_demos.py imports importlib.util
+apps/engine/tests/test_demos.py imports shutil
+apps/engine/tests/test_demos.py imports tempfile
+apps/engine/tests/test_demos.py imports unittest
 apps/engine/tests/test_director.py imports copy
 apps/engine/tests/test_director.py imports from grounded.compile_deck
 apps/engine/tests/test_director.py imports from grounded.compile_recording
@@ -1383,6 +1470,7 @@ services/byok_gateway/adapters/__init__.py imports from __future__
 services/byok_gateway/adapters/__init__.py imports from bedrock
 services/byok_gateway/adapters/__init__.py imports from contract
 services/byok_gateway/adapters/__init__.py imports from fal
+services/byok_gateway/adapters/__init__.py imports from mapped
 services/byok_gateway/adapters/__init__.py imports from runway
 services/byok_gateway/adapters/__init__.py imports from simulated
 services/byok_gateway/adapters/__init__.py imports from text
@@ -1409,6 +1497,17 @@ services/byok_gateway/adapters/fal.py imports from urllib.parse
 services/byok_gateway/adapters/fal.py imports hashlib
 services/byok_gateway/adapters/fal.py imports json
 services/byok_gateway/adapters/fal.py imports re
+services/byok_gateway/adapters/mapped.py imports copy
+services/byok_gateway/adapters/mapped.py imports from __future__
+services/byok_gateway/adapters/mapped.py imports from contract
+services/byok_gateway/adapters/mapped.py imports from datetime
+services/byok_gateway/adapters/mapped.py imports from runway
+services/byok_gateway/adapters/mapped.py imports from spending
+services/byok_gateway/adapters/mapped.py imports from transport
+services/byok_gateway/adapters/mapped.py imports from typing
+services/byok_gateway/adapters/mapped.py imports from urllib.parse
+services/byok_gateway/adapters/mapped.py imports json
+services/byok_gateway/adapters/mapped.py imports re
 services/byok_gateway/adapters/runway.py imports base64
 services/byok_gateway/adapters/runway.py imports from __future__
 services/byok_gateway/adapters/runway.py imports from contract
@@ -1509,6 +1608,7 @@ services/byok_gateway/simulator.py imports from transport
 services/byok_gateway/simulator.py imports from typing
 services/byok_gateway/simulator.py imports from urllib.parse
 services/byok_gateway/simulator.py imports json
+services/byok_gateway/simulator.py imports time
 services/byok_gateway/simulator.py imports uuid
 services/byok_gateway/spending.py imports from __future__
 services/byok_gateway/spending.py imports from contract
@@ -1527,6 +1627,13 @@ services/byok_gateway/tests/test_byok_gateway.py imports json
 services/byok_gateway/tests/test_byok_gateway.py imports tempfile
 services/byok_gateway/tests/test_byok_gateway.py imports threading
 services/byok_gateway/tests/test_byok_gateway.py imports unittest
+services/byok_gateway/tests/test_mapped.py imports economics.spend.guard
+services/byok_gateway/tests/test_mapped.py imports from byok_gateway.contract
+services/byok_gateway/tests/test_mapped.py imports from byok_gateway.simulator
+services/byok_gateway/tests/test_mapped.py imports from byok_gateway.spending
+services/byok_gateway/tests/test_mapped.py imports from byok_gateway.tests.test_provider_center
+services/byok_gateway/tests/test_mapped.py imports json
+services/byok_gateway/tests/test_mapped.py imports unittest
 services/byok_gateway/tests/test_provider_center.py imports base64
 services/byok_gateway/tests/test_provider_center.py imports from byok_gateway
 services/byok_gateway/tests/test_provider_center.py imports from byok_gateway.adapters
@@ -1755,6 +1862,10 @@ skills/creative/web.py imports from typing
 studio.py imports argparse
 studio.py imports from __future__
 studio.py imports from apps.creative_studio.server
+studio.py imports from byok_gateway.spending
+studio.py imports from economics.spend.guard
+studio.py imports from grounded.production
+studio.py imports from grounded.production
 studio.py imports from grounded.production
 studio.py imports from pathlib
 studio.py imports importlib.util

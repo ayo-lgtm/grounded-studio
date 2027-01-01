@@ -83,10 +83,15 @@ class CueEdit(Strict):
         return self
 
 
+class Bar(Strict):
+    label: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+    value: float = Field(ge=0, le=1e12, allow_inf_nan=False)
+
+
 class Scene(Strict):
-    type: Literal["kinetic", "character", "screen", "footage", "reveal", "endcard"]
+    type: Literal["kinetic", "character", "screen", "footage", "reveal", "endcard", "chart"]
     asset: Id | None = None
-    action: Literal["squat", "walk", "stir"] | None = None
+    action: Literal["squat", "walk", "stir", "carry"] | None = None
     label: Short = ""
     text: Short = ""
     headline: Short = ""
@@ -99,9 +104,13 @@ class Scene(Strict):
     focus: tuple[Unit, Unit] = (0.5, 0.5)
     zooms: list[Zoom] = Field(default_factory=list, max_length=12)
     volume: Unit = 0
+    bars: list[Bar] = Field(default_factory=list, max_length=5)
+    unit: Annotated[str, StringConstraints(max_length=8)] = ""
 
     @model_validator(mode="after")
     def needs_asset(self) -> "Scene":
+        if self.type == "chart" and not (self.bars and self.text.strip()):
+            raise ValueError("a chart needs its figures and where they come from")
         if self.type in {"screen", "footage"} and not self.asset:
             raise ValueError("choose a video for this shot")
         return self

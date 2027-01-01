@@ -277,7 +277,7 @@ def render(store: Store, pid: str, revision: int, quality: str, aspect: str, rep
         cmd = ["ffmpeg", "-y", "-nostdin", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt")]
         if has_audio:
             cmd += ["-i", str(work / "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k"]
-        cmd += ["-c:v", "copy", "-t", f"{tl['duration']:.4f}", "-movflags", "+faststart", "-metadata", f"title={doc['name']}", str(work / "video.mp4")]
+        cmd += ["-c:v", "copy", "-t", f"{tl['duration']:.4f}", "-movflags", "+faststart", "-map_metadata", "-1", "-map_chapters", "-1", "-metadata", f"title={doc['name']}", str(work / "video.mp4")]
         subprocess.run(cmd, check=True, timeout=180)
         (work / "list.txt").unlink()
         (work / "mix.wav").unlink(missing_ok=True)

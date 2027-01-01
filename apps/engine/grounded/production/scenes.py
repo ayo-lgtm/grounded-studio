@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import functools
 import math
+import re
 from typing import Any, Callable
 
 import skia
@@ -11,7 +12,7 @@ from . import character as ch
 from . import gfx as g
 
 # Changing how anything draws must change this, or stale segments would be reused.
-RENDERER_VERSION = "1.6.1"
+RENDERER_VERSION = "1.8.1"
 
 
 class Frame:
@@ -207,6 +208,10 @@ def _rice_bag(c: skia.Canvas, p: ch.Pose) -> None:
     c.restore()
 
 
+#: Height of a standing figure with hair, before scaling.
+STANDING = 615
+
+
 def character(f: Frame, p: dict[str, Any]) -> None:
     """A rigged original character performing an action under a moving camera."""
     c, t = f.c, f.t
@@ -215,14 +220,17 @@ def character(f: Frame, p: dict[str, Any]) -> None:
     push = g.in_out(g.prog(t, 0, f.dur))
     # leave headroom for the headline at the top of the movement
     size = (1.62 if f.tall else 1.12) * (0.8 if p.get("label") else 1.0) * p.get("scale", 1.0)
-    if action == "walk":
-        pose, travel = ch.walk(t)
-        pose = ch.with_follow_through(lambda u: ch.walk(u)[0], t)
+    if p.get("label") and not f.tall and action != "squat":  # a standing figure must fit under the heading
+        size = min(size, (f.floor + 60 - f.h * 0.08 - 130) / (STANDING * 1.16))
+    if action in {"walk", "carry"}:
+        step = ch.walk if action == "walk" else ch.carry
+        travel = step(t)[1]
+        pose = ch.with_follow_through(lambda u: step(u)[0], t)
         _street(f, travel * size)
         c.save()
         c.translate(f.w * 0.46, f.floor + 40)
         c.scale(size * g.lerp(1.0, 1.06, push), size * g.lerp(1.0, 1.06, push))
-        ch.draw(c, pose, look)
+        ch.draw(c, pose, look, _rice_bag if action == "carry" else None)
         c.restore()
     else:
         cam = g.lerp(1.0, 1.16, push)
@@ -347,18 +355,18 @@ def screen(f: Frame, p: dict[str, Any]) -> None:
     aspect = f.media.aspect(p["asset"])
     label = p.get("label")
     concept = f.media.is_concept(p["asset"])
-    drop = 66 if concept and f.tall else 0  # the disclosure sits above the headline, clear of the app's own buttons
+    drop = (66 if f.tall else 34) if concept else 0  # the disclosure sits above the headline, clear of the app's own buttons
     avail_top = f.h * (0.15 if f.tall else 0.08) + drop
     if label:
-        avail_top += 190 if f.tall else 0
+        avail_top += 190 if f.tall else 0 if f.wide and aspect < 1 else 124
     if aspect < 1:
         sh = (f.h * (0.90 if f.tall else 0.94)) - avail_top
         sh = min(sh, 1420)
         sw = sh * aspect
         cx = f.w * (0.5 if not f.wide else 0.74)
     else:
-        sw = f.w * 0.88 if not f.wide else f.w * 0.72
-        sh = sw / aspect
+        sh = min(f.w * (0.88 if not f.wide else 0.72) / aspect, f.h * 0.94 - avail_top)
+        sw = sh * aspect
         cx = f.w / 2
     img = f.media.frame(p["asset"], t * p.get("speed", 1.0) + p.get("trim_in", 0.0), sw, sh)
     bez = 18 if aspect < 1 else 10
@@ -367,8 +375,6 @@ def screen(f: Frame, p: dict[str, Any]) -> None:
     still = t >= 0.55 and not zooming
     edge = (round(cx - sw / 2 - bez), round(avail_top - bez), round(sw + 2 * bez), round(sh + 2 * bez), rad + bez)
     _vgrad(f, f.pal["paper"], g.mix(f.pal["paper"], f.pal["ink"], 0.14), edge if still else None)
-    if label:
-        _headline(f, str(label), drop)
     enter = g.out_cubic(g.prog(t, 0, 0.55))
     c.save()
     c.translate(cx, avail_top + sh / 2 + (1 - enter) * 320)
@@ -391,8 +397,10 @@ def screen(f: Frame, p: dict[str, Any]) -> None:
     c.drawImageRect(img, skia.Rect.MakeXYWH(-sw / 2, -sh / 2, sw, sh), skia.SamplingOptions(skia.FilterMode.kLinear))
     c.restore()
     c.restore()
+    if label:  # last, so a zoom can never cover it
+        _headline(f, str(label), drop)
     if concept:
-        _tag(f, "Concept screen, made for this ad", f.w / 2 if not f.wide else f.w * 0.74, f.h * 0.143 if f.tall else f.h * 0.93 - 20)
+        _tag(f, "Concept screen, made for this ad", f.w / 2 if not f.wide else f.w * 0.74, f.h * 0.143 if f.tall else f.h * 0.03)
 
 
 def footage(f: Frame, p: dict[str, Any]) -> None:
@@ -406,6 +414,43 @@ def footage(f: Frame, p: dict[str, Any]) -> None:
         _headline(f, str(p["label"]))
 
 
+def chart(f: Frame, p: dict[str, Any]) -> None:
+    """Bars from zero, each labelled with its own figure, and the source on screen the whole time."""
+    c, t, pal = f.c, f.t, f.pal
+    c.clear(g.color(pal["paper"]))
+    left, width = f.w * 0.075, f.w * 0.85
+    title, lines = g.fit(str(p.get("label") or ""), f.fam, width, 3 if f.tall else 2, 84 if f.tall else 68, weight=800, width=96)
+    y = f.h * (0.15 if f.tall else 0.08)
+    for line in lines if p.get("label") else []:
+        g.text(c, line, left, y + title.getSize() * 0.88, title, g.fill(pal["ink"]))
+        y += title.getSize() * 1.08
+    bars, unit = p["bars"], p.get("unit", "")
+    bottom = f.h * (0.54 if f.tall else 0.70)
+    top = y + 36
+    row = min((bottom - top) / len(bars), 300)
+    thick = min(row * 0.46, 138)
+    top += (bottom - top - row * len(bars)) * 0.4
+    peak = 100 if unit == "%" and max(b["value"] for b in bars) <= 100 else max(b["value"] for b in bars) or 1
+    number = g.font(f.fam, min(thick * 0.9, 96), 800)
+    figure = lambda v: f"{v:,.0f}{unit}" if float(v).is_integer() else f"{v:,.1f}{unit}"  # noqa: E731
+    room = max(number.measureText(figure(b["value"])) for b in bars) + 28
+    for i, b in enumerate(bars):
+        k = g.out_cubic(g.prog(t, 0.25 + i * 0.3, 0.9))
+        ry = top + i * row
+        name, _ = g.fit(b["label"], "atkinson", width, 1, 46, weight=600, floor=26)
+        g.text(c, b["label"], left, ry + 40, name, g.fill(pal["ink"]))
+        track = width - room
+        c.drawRRect(g.rrect(left, ry + 58, track, thick, 10), g.fill(g.mix(pal["paper"], pal["ink"], 0.10)))
+        long = track * b["value"] / peak * k
+        if long >= 1:
+            c.drawRRect(g.rrect(left, ry + 58, long, thick, min(10, long / 2)), g.fill(pal["accent"] if i == 0 else pal["ink"]))
+        if k > 0:  # the true figure from the start: a counting number would show values nobody reported
+            g.text(c, figure(b["value"]), left + width, ry + 58 + thick / 2 + number.getSize() * 0.35, number, g.fill(pal["ink"], min(1.0, k * 3)), "right")
+    small, rows = g.fit(f"Source: {p['text']}", "atkinson", width, 2, 32, weight=500, floor=26)
+    for i, line in enumerate(rows):
+        g.text(c, line, left, f.h * (0.84 if f.tall else 0.79) + (i - len(rows) + 1) * 40, small, g.fill(pal["muted"]))
+
+
 def reveal(f: Frame, p: dict[str, Any]) -> None:
     """The mark draws itself, then the name and what the product is."""
     c, t = f.c, f.t
@@ -415,12 +460,14 @@ def reveal(f: Frame, p: dict[str, Any]) -> None:
     cx = f.w / 2 if not f.wide else f.w * 0.26
     cy = f.h * ((0.25 if f.tall else 0.32) if not f.wide else 0.46)
     breathe = 1 + 0.02 * math.sin(t * 2.2)
-    draw_logo(f, cx, cy, size * breathe, g.prog(t, 0.0, 1.0))
-    nx = f.w / 2 if not f.wide else f.w * 0.45
+    marked = bool(f.brand.get("logo"))
+    if marked:
+        draw_logo(f, cx, cy, size * breathe, g.prog(t, 0.0, 1.0))
+    nx = f.w / 2 if not f.wide else f.w * (0.45 if marked else 0.10)
     align = "center" if not f.wide else "left"
-    name, _ = g.fit(f.brand["name"], f.fam, f.w * (0.84 if not f.wide else 0.5), 1, 168, weight=800, width=112)
+    name, _ = g.fit(f.brand["name"], f.fam, f.w * (0.84 if not f.wide else 0.5 if marked else 0.8), 1, 168, weight=800, width=112)
     k = g.out_cubic(g.prog(t, 0.45, 0.5))
-    ny = cy + size * 0.5 + 190 if not f.wide else f.h * 0.44
+    ny = f.h * 0.44 if f.wide or not marked else cy + size * 0.5 + 190
     c.save()
     c.translate(0, (1 - k) * 60)
     g.text(c, f.brand["name"], nx, ny, name, g.fill(f.pal["ink"], k), align)
@@ -447,13 +494,18 @@ def endcard(f: Frame, p: dict[str, Any]) -> None:
     ly = f.h * (0.24 if f.tall else 0.25)
     pop = g.out_back(g.prog(t, 0.0, 0.5))
     plate = size * 1.18 * pop
-    c.drawRRect(g.rrect(cx - plate / 2, ly - plate / 2, plate, plate, plate * 0.23), g.fill(f.pal["paper"]))
-    if pop > 0.3:
+    marked = bool(f.brand.get("logo"))
+    if marked:
+        c.drawRRect(g.rrect(cx - plate / 2, ly - plate / 2, plate, plate, plate * 0.23), g.fill(f.pal["paper"]))
+    if marked and pop > 0.3:
         draw_logo(f, cx, ly, size * 0.9 * pop, g.prog(t, 0.15, 0.7))
     head = str(p.get("headline") or f.brand.get("tagline") or f.brand["name"])
     hf, lines = g.fit(head, f.fam, f.w * 0.84, 3 if f.tall else 2, 124 if f.tall else 96, weight=800, width=100)
+    parts = [s.strip() for s in re.findall(r"[^.!?]+[.!?]*", head) if s.strip()]
+    if len(lines) == len(parts) == 2 and all(hf.measureText(s) <= f.w * 0.84 for s in parts):
+        lines = parts  # two short sentences read as two lines, never as one and a half
     lh = hf.getSize() * 1.06
-    y = ly + size * 0.62 + hf.getSize() * 1.15
+    y = ly + (size * 0.62 if marked else size * 0.25) + hf.getSize() * 1.15
     for i, line in enumerate(lines):
         k = g.out_cubic(g.prog(t, 0.35 + i * 0.14, 0.45))
         g.text(c, line, cx, y + i * lh + (1 - k) * 50, hf, g.fill("#ffffff", k), "center")
@@ -481,7 +533,7 @@ def endcard(f: Frame, p: dict[str, Any]) -> None:
 
 
 SCENES: dict[str, Callable[[Frame, dict[str, Any]], None]] = {
-    "kinetic": kinetic, "character": character, "screen": screen, "footage": footage, "reveal": reveal, "endcard": endcard,
+    "kinetic": kinetic, "character": character, "screen": screen, "footage": footage, "reveal": reveal, "endcard": endcard, "chart": chart,
 }
 #: In these the spoken words are already set large on screen, so burned captions would repeat them.
 SELF_CAPTIONED = {"kinetic"}
@@ -534,7 +586,7 @@ def draw_captions(f: Frame, style: dict[str, Any]) -> dict[str, float] | None:
     max_w = f.w * (0.82 if not f.wide else 0.6)
     fnt, lines = g.fit(s, f.fam, max_w, 2, style.get("size", 78 if f.tall else 60), weight=800, width=98)
     lh = fnt.getSize() * 1.14
-    cy = f.h * (style.get("y") or (0.6 if f.tall else 0.875))
+    cy = f.h * (style.get("y") or (0.585 if f.tall else 0.875))
     bw = max(fnt.measureText(x) for x in lines) + 60
     bh = lh * len(lines) + 34
     top = cy - bh / 2

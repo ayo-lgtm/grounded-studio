@@ -112,7 +112,7 @@ class PlanTest(Base):
 
     def test_nothing_is_invented(self):
         with self.assertRaises(ValueError):
-            self.svc.create(campaign(brand=brands.get("lexura")))
+            self.svc.create(campaign(brand=brands.custom("Nobody Said Yet")))
         with self.assertRaises(ValueError):
             self.svc.create(campaign(format="promotion"))
 
