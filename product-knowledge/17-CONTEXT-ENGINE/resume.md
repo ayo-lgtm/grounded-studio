@@ -1,6 +1,6 @@
-Last recorded change: 2027-01-01T21:12:56+00:00
-All listed local checks passed. Independent review is a separate step.
-Current builder report
+Last recorded change: 2027-01-01T21:15:08+00:00
+The builder needs to explain the current changes.
+Earlier report • reconfirm before relying on it
 Actor: Claude
 Change: Added moving layers, blur, fades, footage sound, word-by-word caption timing and a safe area guide; moved captions and headlines into the clear area
 Decision: Layers belong to a shot, so a change redraws only that shot
@@ -10,7 +10,7 @@ Next: Review and integrate the AWS, provider, campaign and skills branches
 Open: Free-form masks and ripple trim; hand test of moves, blur, sound and word timing
 Resume: Branch feat/local-ad-studio; run python studio.py
 Why: The master brief asks for an advanced editor on top of the guided flow
-Latest file changes: founder/AUDIT_TRAIL.md, quality/ACCEPTANCE_MATRIX.md
+Latest file changes: apps/creative_studio/requirements.txt
 REQ-1 · Local check passed
 You asked for: Your first major deliverable must be a working application that can produce a complete advertisement with actual motion, narration, synchronized captions and downloadable video without requiring a paid generation API.
 Pass condition: Three different openings are offered, the finished file passes inspection, changing one line redraws one shot, an older window cannot overwrite newer work, and private footage is refused
