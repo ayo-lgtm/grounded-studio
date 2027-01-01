@@ -1,0 +1,20 @@
+{
+  "id": "script-tighten",
+  "version": "1.0.0",
+  "title": "Tighten the script",
+  "collection": "Writing and direction",
+  "job": "Removes padding words and shows how long each line takes to say, before and after.",
+  "fails_when": "Leaves a line alone when nothing can be cut safely.",
+  "limits": "Cuts known padding only. It never rewrites a claim or a number.",
+  "permissions": [
+    "project:read",
+    "project:suggest"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "align-script",
+  "version": "1.0.0",
+  "title": "Match script to recording",
+  "collection": "Speech and audio",
+  "job": "Lines up your written script with what was heard in a recording, so captions use your spelling and the real times.",
+  "fails_when": "Lists words that were said but not written, and written but not said.",
+  "limits": "Needs word times from a local transcriber such as the studio's Whisper step.",
+  "permissions": [],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

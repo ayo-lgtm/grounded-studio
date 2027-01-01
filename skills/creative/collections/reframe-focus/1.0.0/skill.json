@@ -1,0 +1,22 @@
+{
+  "id": "reframe-focus",
+  "version": "1.0.0",
+  "title": "Keep the subject in frame",
+  "collection": "Editing and postproduction",
+  "job": "Finds where the movement is in a clip and centres the crop there for tall, square or wide versions.",
+  "fails_when": "Keeps the crop where it is when the movement is spread across the picture.",
+  "limits": "Follows movement, not faces. Check people are not cropped.",
+  "permissions": [
+    "project:read",
+    "project:suggest",
+    "media:read",
+    "process:ffmpeg"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

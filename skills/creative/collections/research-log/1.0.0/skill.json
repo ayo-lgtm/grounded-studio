@@ -1,0 +1,17 @@
+{
+  "id": "research-log",
+  "version": "1.0.0",
+  "title": "Research log",
+  "collection": "Strategy and research",
+  "job": "Keeps dated trends, competitor notes and numbers with their links, and marks which are old or only a guess.",
+  "fails_when": "Refuses a trend, competitor note or number that has no link or no date.",
+  "limits": "You or an approved tool supply the notes. It does not open the links or browse.",
+  "permissions": [],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

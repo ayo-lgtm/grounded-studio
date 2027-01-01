@@ -1,0 +1,54 @@
+{
+  "input": {
+    "doc": "@sample-ad"
+  },
+  "output": {
+    "product": "Popmiles",
+    "audience": "People who train around work and family",
+    "pain": "Your week changed. Your workout plan should change too.",
+    "promise": "Popmiles plans workouts around your equipment and your time",
+    "offer": "Free to start",
+    "proof": [
+      {
+        "say": "Tick what you have. A full rack, a chair, or a bag of rice.",
+        "source": "Popmiles public FAQ: Do I need a gym?"
+      },
+      {
+        "say": "Hit every rep, and the weight goes up next time.",
+        "source": "Popmiles public FAQ: How does Popmiles pick my weights?"
+      },
+      {
+        "say": "Then get meal ideas from the kitchens you choose.",
+        "source": "Popmiles public FAQ: Are the meals medical or diet advice?"
+      }
+    ],
+    "angles": [
+      {
+        "angle": "Name the problem",
+        "idea": "Your week changed. Your workout plan should change too.",
+        "tests": "Whether the problem alone stops the scroll",
+        "rests_on": "Brief"
+      },
+      {
+        "angle": "Show it first",
+        "idea": "Tick what you have. A full rack, a chair, or a bag of rice.",
+        "tests": "Whether seeing it work beats explaining it",
+        "rests_on": "Popmiles public FAQ: Do I need a gym?"
+      },
+      {
+        "angle": "Speak to the person",
+        "idea": "For people who train around work and family.",
+        "tests": "Whether being recognised beats a problem",
+        "rests_on": "Brief"
+      },
+      {
+        "angle": "Lead with the offer",
+        "idea": "Free to start",
+        "tests": "Whether price or access is the real barrier",
+        "rests_on": "Brief"
+      }
+    ],
+    "gaps": []
+  },
+  "changes": []
+}

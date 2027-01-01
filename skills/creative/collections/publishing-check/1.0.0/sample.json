@@ -1,0 +1,96 @@
+{
+  "input": {
+    "evidence": {
+      "quality": "final",
+      "aspect": "9:16",
+      "duration": 22.4,
+      "qa": {
+        "ok": true,
+        "size_bytes": 9100000,
+        "checks": [
+          {
+            "name": "Size",
+            "ok": true,
+            "detail": "1080x1920"
+          }
+        ]
+      }
+    },
+    "rights": {
+      "items": [
+        {
+          "item": "Sample screen recording (concept)",
+          "rights": "synthetic",
+          "concept": true
+        },
+        {
+          "item": "Microsoft Zira",
+          "rights": "Windows built-in voice. Confirm Microsoft's terms before using it in a paid ad"
+        }
+      ]
+    },
+    "channel": "instagram_reels",
+    "text": "Start free.",
+    "fps": 30,
+    "today": "2027-01-01"
+  },
+  "output": {
+    "fits": true,
+    "checks": [
+      {
+        "name": "File passed inspection",
+        "state": "pass",
+        "detail": "all checks passed"
+      },
+      {
+        "name": "Full quality",
+        "state": "pass",
+        "detail": "final"
+      },
+      {
+        "name": "Shape",
+        "state": "pass",
+        "detail": "9:16, this channel uses 9:16"
+      },
+      {
+        "name": "Length",
+        "state": "pass",
+        "detail": "22.4 seconds, allowed 3 to 900"
+      },
+      {
+        "name": "File size",
+        "state": "pass",
+        "detail": "9.1 MB, allowed 300"
+      },
+      {
+        "name": "Frame rate",
+        "state": "pass",
+        "detail": "30 a second"
+      },
+      {
+        "name": "Post text",
+        "state": "pass",
+        "detail": "11 characters of 2200"
+      },
+      {
+        "name": "Rights recorded",
+        "state": "pass",
+        "detail": "2 items recorded"
+      },
+      {
+        "name": "Platform rules are recent",
+        "state": "pass",
+        "detail": "checked 0 days ago"
+      }
+    ],
+    "by_hand": [
+      "Watch it once at normal speed with sound.",
+      "Check the cover and text inside Instagram Reels before posting.",
+      "Sample screen recording (concept) is a concept. Do not present it as the real product.",
+      "Confirm the terms: Microsoft Zira. Windows built-in voice. Confirm Microsoft's terms before using it in a paid ad.",
+      "Approve the exact file, text, account and time. Nothing has been published."
+    ],
+    "source": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media"
+  },
+  "changes": []
+}

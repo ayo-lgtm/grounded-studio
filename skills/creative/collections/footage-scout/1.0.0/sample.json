@@ -1,0 +1,27 @@
+{
+  "input": {
+    "doc": "@sample-ad",
+    "shot": "shot_3"
+  },
+  "output": {
+    "clip_seconds": 7.0,
+    "needs_seconds": 5.7,
+    "cuts": [],
+    "black": [],
+    "frozen": [],
+    "windows": [
+      {
+        "start": 0.0,
+        "end": 5.7,
+        "movement": 5.3
+      },
+      {
+        "start": 1.0,
+        "end": 6.7,
+        "movement": 4.9
+      }
+    ],
+    "note": ""
+  },
+  "changes": []
+}

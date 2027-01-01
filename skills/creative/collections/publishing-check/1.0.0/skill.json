@@ -1,0 +1,17 @@
+{
+  "id": "publishing-check",
+  "version": "1.0.0",
+  "title": "Ready-to-publish check",
+  "collection": "Instagram and distribution",
+  "job": "Compares a finished export with a channel's published rules and lists what you still have to do by hand.",
+  "fails_when": "Blocks when a rule fails, when proof is missing, or when the export is a draft.",
+  "limits": "Passing means the file fits. It is not permission to publish.",
+  "permissions": [],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

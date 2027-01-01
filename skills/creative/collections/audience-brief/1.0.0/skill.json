@@ -1,0 +1,19 @@
+{
+  "id": "audience-brief",
+  "version": "1.0.0",
+  "title": "Audience brief",
+  "collection": "Strategy and research",
+  "job": "Turns a project into a one-page brief: who it is for, what hurts, what is proven, and four angles to try.",
+  "fails_when": "Lists what is missing instead of filling it in.",
+  "limits": "Works from your brief and checked facts. It does no outside research.",
+  "permissions": [
+    "project:read"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

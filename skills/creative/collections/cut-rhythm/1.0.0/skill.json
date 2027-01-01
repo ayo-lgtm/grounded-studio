@@ -1,0 +1,20 @@
+{
+  "id": "cut-rhythm",
+  "version": "1.0.0",
+  "title": "Cut rhythm",
+  "collection": "Editing and postproduction",
+  "job": "Sets cuts and wipes so the big turns get a wipe and everything else cuts clean.",
+  "fails_when": "Leaves locked scenes alone.",
+  "limits": "Chooses between the two transitions this studio draws.",
+  "permissions": [
+    "project:read",
+    "project:suggest"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

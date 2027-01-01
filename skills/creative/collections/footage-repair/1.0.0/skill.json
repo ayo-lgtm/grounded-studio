@@ -1,0 +1,21 @@
+{
+  "id": "footage-repair",
+  "version": "1.0.0",
+  "title": "Steady and clean a clip",
+  "collection": "Editing and postproduction",
+  "job": "Makes a new copy of a clip with the shake reduced, the brightness evened out and the background hiss lowered.",
+  "fails_when": "Keeps the original untouched, and says when this computer's FFmpeg cannot steady footage.",
+  "limits": "Strong shake costs some of the edges. Upload the result to use it in a scene.",
+  "permissions": [
+    "media:read",
+    "process:ffmpeg",
+    "files:write"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

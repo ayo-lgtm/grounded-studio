@@ -1,0 +1,23 @@
+{
+  "id": "platform-copy",
+  "version": "1.0.0",
+  "title": "Captions for each platform",
+  "collection": "Instagram and distribution",
+  "job": "Writes the post text, tags, alt text and tracked link for each platform, inside its published limits.",
+  "fails_when": "Marks text that is too long, and warns when the limits were last checked too long ago.",
+  "limits": "Draft copy only. It never posts.",
+  "permissions": [
+    "project:read"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [
+      "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media",
+      "https://developers.tiktok.com/doc/content-posting-api-reference-direct-post",
+      "https://developers.google.com/youtube/v3/docs/videos"
+    ],
+    "released": "2027-01-01"
+  }
+}

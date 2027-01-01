@@ -1,0 +1,25 @@
+{
+  "verified_on": "2027-01-01",
+  "stale_after_days": 90,
+  "note": "Publishing API limits read from each platform's own documentation. null means the page did not state a limit. safe_zone values are this studio's own cautious margins, not platform rules.",
+  "platforms": {
+    "instagram_reels": {"label": "Instagram Reels", "aspect": "9:16", "caption_max": 2200, "hashtags_max": 30, "mentions_max": 20, "alt_text_max": null,
+      "seconds": [3, 900], "bytes_max": 300000000, "fps": [23, 60], "width_max": 1920, "safe_zone": {"top": 0.12, "bottom": 0.18},
+      "source": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media"},
+    "instagram_feed": {"label": "Instagram feed", "aspect": "4:5", "caption_max": 2200, "hashtags_max": 30, "mentions_max": 20, "alt_text_max": 1000, "carousel_max": 10,
+      "seconds": [3, 900], "bytes_max": 300000000, "fps": [23, 60], "width_max": 1920, "safe_zone": {"top": 0.05, "bottom": 0.05},
+      "source": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media"},
+    "tiktok": {"label": "TikTok", "aspect": "9:16", "caption_max": 2200, "caption_unit": "utf16", "hashtags_max": null, "mentions_max": null, "alt_text_max": null,
+      "seconds": [0, 600], "bytes_max": 4000000000, "fps": [23, 60], "width_max": 4096, "safe_zone": {"top": 0.12, "bottom": 0.2},
+      "source": "https://developers.tiktok.com/doc/content-posting-api-media-requirements"},
+    "youtube_shorts": {"label": "YouTube Shorts", "aspect": "9:16", "title_max": 100, "caption_max": 5000, "hashtags_max": null, "mentions_max": null, "alt_text_max": null,
+      "seconds": null, "bytes_max": null, "fps": null, "width_max": null, "safe_zone": {"top": 0.12, "bottom": 0.18},
+      "source": "https://developers.google.com/youtube/v3/docs/videos"},
+    "youtube": {"label": "YouTube", "aspect": "16:9", "title_max": 100, "caption_max": 5000, "hashtags_max": null, "mentions_max": null, "alt_text_max": null,
+      "seconds": null, "bytes_max": null, "fps": null, "width_max": null, "safe_zone": {"top": 0.05, "bottom": 0.08},
+      "source": "https://developers.google.com/youtube/v3/docs/videos"},
+    "linkedin": {"label": "LinkedIn", "aspect": "1:1", "caption_max": null, "hashtags_max": null, "mentions_max": null, "alt_text_max": null,
+      "seconds": null, "bytes_max": null, "fps": null, "width_max": null, "safe_zone": {"top": 0.05, "bottom": 0.05},
+      "source": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api"}
+  }
+}

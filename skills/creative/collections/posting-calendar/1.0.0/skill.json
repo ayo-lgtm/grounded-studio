@@ -1,0 +1,17 @@
+{
+  "id": "posting-calendar",
+  "version": "1.0.0",
+  "title": "Posting calendar",
+  "collection": "Instagram and distribution",
+  "job": "Spreads approved pieces over the days and times you choose, in your own time zone.",
+  "fails_when": "Refuses times that do not exist when clocks change, and never marks anything as scheduled.",
+  "limits": "A draft plan to follow by hand. It does not post or pick the best time for you.",
+  "permissions": [],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

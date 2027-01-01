@@ -1,0 +1,62 @@
+{
+  "input": {
+    "doc": "@sample-ad"
+  },
+  "output": {
+    "slides": [
+      {
+        "role": "cover",
+        "text": "Your week changed. Your workout plan should change too.",
+        "small": "Popmiles",
+        "alt_text": "Popmiles. Your week changed. Your workout plan should change too.",
+        "source": "",
+        "file": "slide-1-0fed9b2f74f1.png"
+      },
+      {
+        "role": "point",
+        "text": "Popmiles plans workouts around your equipment and your time.",
+        "small": "",
+        "alt_text": "Popmiles plans workouts around your equipment and your time.",
+        "source": "",
+        "file": "slide-2-8bcf3159ee57.png"
+      },
+      {
+        "role": "point",
+        "text": "Tick what you have. A full rack, a chair, or a bag of rice.",
+        "small": "Use what you have",
+        "alt_text": "Use what you have. Tick what you have. A full rack, a chair, or a bag of rice.",
+        "source": "Popmiles public FAQ: Do I need a gym?",
+        "file": "slide-3-53f6740d484e.png"
+      },
+      {
+        "role": "point",
+        "text": "Hit every rep, and the weight goes up next time.",
+        "small": "A rule you can read",
+        "alt_text": "A rule you can read. Hit every rep, and the weight goes up next time.",
+        "source": "Popmiles public FAQ: How does Popmiles pick my weights?",
+        "file": "slide-4-d9a1e697f2b6.png"
+      },
+      {
+        "role": "point",
+        "text": "Then get meal ideas from the kitchens you choose.",
+        "small": "Meals you choose",
+        "alt_text": "Meals you choose. Then get meal ideas from the kitchens you choose.",
+        "source": "Popmiles public FAQ: Are the meals medical or diet advice?",
+        "file": "slide-5-d47bc2e75578.png"
+      },
+      {
+        "role": "close",
+        "text": "Your pace. Your promise.",
+        "small": "Start free",
+        "alt_text": "Start free. Your pace. Your promise. Meal ideas only. Not medical or diet advice.",
+        "source": "",
+        "file": "slide-6-eb9ad8b455d2.png"
+      }
+    ],
+    "width": 1080,
+    "height": 1350,
+    "smallest_type": 36.0,
+    "contrast": 16.5
+  },
+  "changes": []
+}

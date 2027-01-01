@@ -1,0 +1,17 @@
+{
+  "id": "performance-review",
+  "version": "1.0.0",
+  "title": "Read the results",
+  "collection": "Quality and growth",
+  "job": "Reads exported results, keeps missing numbers apart from zeros, and suggests the next test.",
+  "fails_when": "Will not name a winner when there are too few views or the gap could be luck.",
+  "limits": "Reads the numbers you export. It does not connect to any account.",
+  "permissions": [],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

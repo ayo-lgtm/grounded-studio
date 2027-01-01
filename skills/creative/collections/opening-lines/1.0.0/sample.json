@@ -1,0 +1,135 @@
+{
+  "input": {
+    "doc": "@sample-ad"
+  },
+  "output": {
+    "openings": [
+      {
+        "id": "h_xproof",
+        "angle": "Start with proof",
+        "line": "Tick what you have.",
+        "seconds": 1.5,
+        "rests_on": "Popmiles public FAQ: Do I need a gym?"
+      },
+      {
+        "id": "h_xbefore",
+        "angle": "Before you scroll",
+        "line": "Before you scroll. Hit every rep, and the weight goes up next time.",
+        "seconds": 4.7,
+        "rests_on": "Popmiles public FAQ: How does Popmiles pick my weights?"
+      },
+      {
+        "id": "h_xone",
+        "angle": "One thing to know",
+        "line": "One thing about Popmiles. Get meal ideas from the kitchens you choose.",
+        "seconds": 4.2,
+        "rests_on": "Popmiles public FAQ: Are the meals medical or diet advice?"
+      },
+      {
+        "id": "h_xoffer",
+        "angle": "Lead with the offer",
+        "line": "Popmiles. Free to start.",
+        "seconds": 1.7,
+        "rests_on": "Offer in the brief"
+      }
+    ],
+    "left_out": []
+  },
+  "changes": [
+    {
+      "shot": null,
+      "path": "hooks",
+      "value": [
+        {
+          "id": "h_tension",
+          "angle": "Name the problem",
+          "line": "Your week changed. Your workout plan should change too.",
+          "pace": "Fast, type on screen",
+          "why": "Opens on something the viewer already feels.",
+          "scene": {
+            "type": "kinetic",
+            "emphasis": [
+              "changed"
+            ]
+          }
+        },
+        {
+          "id": "h_demo",
+          "angle": "Show it first",
+          "line": "Fifteen minutes and a bag of rice. That is today's workout.",
+          "pace": "Medium, action from the first frame",
+          "why": "Starts with the product doing something, before any explanation.",
+          "scene": {
+            "type": "screen",
+            "asset": "ast_samplescreen"
+          }
+        },
+        {
+          "id": "h_human",
+          "angle": "Speak to the person",
+          "line": "Some weeks you do a lot. Some weeks you do one thing. Both count.",
+          "pace": "Calm, one person in motion",
+          "why": "Leads with recognition instead of a problem.",
+          "scene": {
+            "type": "character",
+            "action": "walk"
+          }
+        },
+        {
+          "id": "h_xproof",
+          "angle": "Start with proof",
+          "line": "Tick what you have.",
+          "pace": "",
+          "why": "Rests on: Popmiles public FAQ: Do I need a gym?",
+          "scene": {
+            "type": "kinetic",
+            "tone": "dark",
+            "emphasis": [
+              "Tick"
+            ]
+          }
+        },
+        {
+          "id": "h_xbefore",
+          "angle": "Before you scroll",
+          "line": "Before you scroll. Hit every rep, and the weight goes up next time.",
+          "pace": "",
+          "why": "Rests on: Popmiles public FAQ: How does Popmiles pick my weights?",
+          "scene": {
+            "type": "kinetic",
+            "tone": "light",
+            "emphasis": [
+              "weight"
+            ]
+          }
+        },
+        {
+          "id": "h_xone",
+          "angle": "One thing to know",
+          "line": "One thing about Popmiles. Get meal ideas from the kitchens you choose.",
+          "pace": "",
+          "why": "Rests on: Popmiles public FAQ: Are the meals medical or diet advice?",
+          "scene": {
+            "type": "kinetic",
+            "tone": "dark",
+            "emphasis": [
+              "kitchens"
+            ]
+          }
+        },
+        {
+          "id": "h_xoffer",
+          "angle": "Lead with the offer",
+          "line": "Popmiles. Free to start.",
+          "pace": "",
+          "why": "Rests on: Offer in the brief",
+          "scene": {
+            "type": "reveal",
+            "text": "Free to start"
+          }
+        }
+      ],
+      "why": "Adds 4 openings to choose from"
+    }
+  ]
+}

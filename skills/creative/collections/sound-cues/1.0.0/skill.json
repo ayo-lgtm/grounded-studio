@@ -1,0 +1,20 @@
+{
+  "id": "sound-cues",
+  "version": "1.0.0",
+  "title": "Sound cue sheet",
+  "collection": "Speech and audio",
+  "job": "Lists every sound and when it lands, and suggests a music mood and level that leave room for the voice.",
+  "fails_when": "Warns when music would cover the narration.",
+  "limits": "Suggests only the music and effects this studio makes itself.",
+  "permissions": [
+    "project:read",
+    "project:suggest"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

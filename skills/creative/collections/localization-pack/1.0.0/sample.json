@@ -1,0 +1,98 @@
+{
+  "input": {
+    "doc": "@sample-ad",
+    "language": "Spanish",
+    "translations": {
+      "shot_1": "Tu semana cambió. Tu plan también debería cambiar.",
+      "shot_2": "Organiza tus entrenamientos según tu equipo y tu tiempo."
+    }
+  },
+  "output": {
+    "language": "Spanish",
+    "rows": [
+      {
+        "shot": "shot_1",
+        "purpose": "Hook",
+        "line": "Your week changed. Your workout plan should change too.",
+        "seconds": 3.8,
+        "words_at_most": 14,
+        "keep_exactly": []
+      },
+      {
+        "shot": "shot_2",
+        "purpose": "Introduce",
+        "line": "Popmiles plans workouts around your equipment and your time.",
+        "seconds": 3.6,
+        "words_at_most": 13,
+        "keep_exactly": [
+          "Popmiles"
+        ]
+      },
+      {
+        "shot": "shot_3",
+        "purpose": "Show",
+        "line": "Tick what you have. A full rack, a chair, or a bag of rice.",
+        "seconds": 5.7,
+        "words_at_most": 21,
+        "keep_exactly": []
+      },
+      {
+        "shot": "shot_4",
+        "purpose": "Show",
+        "line": "Hit every rep, and the weight goes up next time.",
+        "seconds": 4.1,
+        "words_at_most": 15,
+        "keep_exactly": []
+      },
+      {
+        "shot": "shot_5",
+        "purpose": "Show",
+        "line": "Then get meal ideas from the kitchens you choose.",
+        "seconds": 3.6,
+        "words_at_most": 13,
+        "keep_exactly": []
+      },
+      {
+        "shot": "shot_6",
+        "purpose": "Call to action",
+        "line": "Popmiles. Your pace. Your promise. Start free.",
+        "seconds": 3.5,
+        "words_at_most": 13,
+        "keep_exactly": [
+          "Popmiles"
+        ]
+      }
+    ],
+    "accepted": 1,
+    "problems": [
+      {
+        "shot": "shot_2",
+        "why": "it must keep Popmiles"
+      },
+      {
+        "shot": "shot_3",
+        "why": "not translated yet"
+      },
+      {
+        "shot": "shot_4",
+        "why": "not translated yet"
+      },
+      {
+        "shot": "shot_5",
+        "why": "not translated yet"
+      },
+      {
+        "shot": "shot_6",
+        "why": "not translated yet"
+      }
+    ]
+  },
+  "changes": [
+    {
+      "shot": "shot_1",
+      "path": "line",
+      "value": "Tu semana cambió. Tu plan también debería cambiar.",
+      "why": "Spanish line"
+    }
+  ]
+}

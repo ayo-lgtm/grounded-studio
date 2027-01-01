@@ -1,0 +1,35 @@
+{
+  "input": {
+    "doc": "@sample-ad",
+    "request": "Make the opening faster, retain the voice and replace scene three"
+  },
+  "output": {
+    "understood": [
+      "make the opening faster"
+    ],
+    "keep": [
+      "voice"
+    ],
+    "choices": [
+      {
+        "shot": "shot_3",
+        "ask": "What should scene 3 show instead? It is a screen scene that says: Tick what you have. A full rack, a chair, or a bag of rice."
+      }
+    ],
+    "not_understood": []
+  },
+  "changes": [
+    {
+      "shot": "shot_1",
+      "path": "line",
+      "value": "Your week changed.",
+      "why": "Keeps the first sentence, so the opening lands sooner"
+    },
+    {
+      "shot": "shot_1",
+      "path": "hold",
+      "value": 1.6,
+      "why": "Cuts as soon as the line in the opening is said"
+    }
+  ]
+}

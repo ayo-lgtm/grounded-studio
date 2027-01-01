@@ -1,0 +1,20 @@
+{
+  "id": "edit-request",
+  "version": "1.0.0",
+  "title": "Plain-language edits",
+  "collection": "Writing and direction",
+  "job": "Turns a request like “make the opening faster, keep the voice and replace scene three” into exact edits you can accept.",
+  "fails_when": "Says which part it did not understand, and asks when a request needs a choice.",
+  "limits": "Knows a fixed set of requests. Anything else comes back as not understood.",
+  "permissions": [
+    "project:read",
+    "project:suggest"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

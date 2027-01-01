@@ -1,5 +1,7 @@
 # Skills
 
+For the callable skills that Creative Studio uses, see [creative](creative/README.md). Everything below is for Private Briefings.
+
 Playbooks the compiler follows. v1 contracts are the eight skills in `docs/04-skills.md`. The expansion library adds offline, source-faithful skills for video, decks, capture, slideshows, and weekly business reviews.
 
 `offline: true` on every skill. No public HTTP API, no cloud ASR, TTS, LLM, embeddings, or render. Local FFmpeg, `house.py`, faster-whisper, Piper or Kokoro, local OCR, and company MinIO, Postgres, and Redis only.

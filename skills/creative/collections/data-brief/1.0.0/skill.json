@@ -1,0 +1,17 @@
+{
+  "id": "data-brief",
+  "version": "1.0.0",
+  "title": "Figures with citations",
+  "collection": "Product and business content",
+  "job": "Turns a spreadsheet saved as CSV into cited figures, slides and narration, and checks sentences against the data.",
+  "fails_when": "Refuses a sentence whose number is not in the data.",
+  "limits": "Reads CSV text with one label column and number columns. A person still checks the story.",
+  "permissions": [],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

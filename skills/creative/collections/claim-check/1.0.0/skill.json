@@ -1,0 +1,19 @@
+{
+  "id": "claim-check",
+  "version": "1.0.0",
+  "title": "Claim check",
+  "collection": "Quality and growth",
+  "job": "Reads every line and flags promises, numbers and endorsements that need proof before you run the ad.",
+  "fails_when": "Blocks the words the brand must not use, and any testimonial without permission on file.",
+  "limits": "Finds wording that needs review. It is not legal advice and cannot confirm a claim is true.",
+  "permissions": [
+    "project:read"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

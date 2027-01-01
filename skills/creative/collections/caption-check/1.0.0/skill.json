@@ -1,0 +1,22 @@
+{
+  "id": "caption-check",
+  "version": "1.0.0",
+  "title": "Caption check",
+  "collection": "Speech and audio",
+  "job": "Checks captions for speed, length, overlap and platform buttons, and writes subtitle files with readable line breaks.",
+  "fails_when": "Names the second where a caption is too fast or runs past its scene.",
+  "limits": "Reading speed uses a broadcast guideline, which is cautious for short ads.",
+  "permissions": [
+    "project:read",
+    "project:suggest"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [
+      "https://clevercast.com/bbc-subtitling-guidelines"
+    ],
+    "released": "2027-01-01"
+  }
+}
