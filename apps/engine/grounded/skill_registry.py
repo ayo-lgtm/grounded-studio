@@ -128,7 +128,7 @@ def parse_contract(path: str | Path) -> SkillContract:
         if stripped.startswith("-") and list_name:
             item = stripped[1:].strip()
             lists.setdefault(list_name, []).append(item)
-            if list_name == "crafts_required":
+            if list_name in ("crafts_required", "crafts"):
                 craft_id = re.split(r"\s+when\s+", item, maxsplit=1, flags=re.I)[0].strip()
                 if craft_id:
                     crafts.append(craft_id)

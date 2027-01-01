@@ -38,6 +38,8 @@ Send `X-Tenant-Id` (it defaults to `founder`). Errors look like
 3. `POST /v1/connections/{id}/check` asks the provider, for free, if the key works.
    `POST /v1/connections/{id}/contract-test` tests our side offline.
 4. `PUT /v1/connections/{id}/budget` with `{monthly_usd, daily_usd}`. This is the owner's approval. It starts at zero.
+   `PUT /v1/limits` with `{per_job, per_project, daily, monthly, concurrent, attempts}` sets the app-wide limits, which
+   also start at zero. Both must allow a job. `GET /v1/limits` shows what is used and left.
 5. `PUT /v1/defaults/{slot}` with `{workspace, connection_id, model}`. A null connection clears it.
 6. `POST /v1/estimates` with `{connection_id, workspace: "creative", shot}`. The answer shows the price and exactly
    what would leave. If `can_be_approved` is false, do not offer a send button.
@@ -56,7 +58,7 @@ Other calls:
 - `PUT /v1/jobs/{id}/cost`, to enter what the bill says.
 - `DELETE /v1/jobs/{id}/provider-copy`.
 - `PUT /v1/connections/{id}/key` and `/enabled`, and `DELETE /v1/connections/{id}`.
-- `POST /v1/stop` with `{stopped}`, the emergency stop.
+- `POST /v1/stop` with `{stopped}`, the emergency stop. It stops this service and the app-wide record together.
 - `POST /v1/text` for planning and scripts. It needs `nonconfidential: true`.
 
 Statuses are separate on purpose: configured, authenticated, permissions verified, contract-tested and live generation

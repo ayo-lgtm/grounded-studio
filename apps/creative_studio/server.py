@@ -126,16 +126,19 @@ def create_app(work_dir: Path | None = None, studio_dir: Path | None = None) -> 
 
     from contextlib import asynccontextmanager
 
-    studio = store = runner = None
+    studio = store = runner = gate = None
     if studio_dir is not None:
+        from .providers_api import Gateway
         from .studio_api import build
 
-        studio, store, runner = build(studio_dir)
+        gate = Gateway()
+        studio, store, runner = build(studio_dir, gate)
 
     @asynccontextmanager
     async def lifespan(_app):
         yield
         if runner and store:
+            gate.stop()
             runner.close()
             store.close()
         orchestrator.conn.close()
@@ -164,7 +167,7 @@ def create_app(work_dir: Path | None = None, studio_dir: Path | None = None) -> 
 
         @app.get("/studio/{name}")
         def studio_file(name: str):
-            kinds = {"app.js": "text/javascript", "app.css": "text/css", "Archivo.ttf": "font/ttf", "AtkinsonNext.ttf": "font/ttf"}
+            kinds = {"app.js": "text/javascript", "app.providers.js": "text/javascript", "app.skills.js": "text/javascript", "app.css": "text/css", "Archivo.ttf": "font/ttf", "AtkinsonNext.ttf": "font/ttf"}
             if name not in kinds:
                 raise HTTPException(404, "not found")
             folder = WEB_DIR / "studio" if name.startswith("app.") else Path(__file__).resolve().parents[1] / "engine/grounded/production/fonts"

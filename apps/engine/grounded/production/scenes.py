@@ -11,7 +11,7 @@ from . import character as ch
 from . import gfx as g
 
 # Changing how anything draws must change this, or stale segments would be reused.
-RENDERER_VERSION = "1.6.0"
+RENDERER_VERSION = "1.6.1"
 
 
 class Frame:
@@ -413,7 +413,7 @@ def reveal(f: Frame, p: dict[str, Any]) -> None:
     c.clear(g.color(bg))
     size = 430 if f.tall else 330
     cx = f.w / 2 if not f.wide else f.w * 0.26
-    cy = f.h * ((0.27 if f.tall else 0.32) if not f.wide else 0.46)
+    cy = f.h * ((0.25 if f.tall else 0.32) if not f.wide else 0.46)
     breathe = 1 + 0.02 * math.sin(t * 2.2)
     draw_logo(f, cx, cy, size * breathe, g.prog(t, 0.0, 1.0))
     nx = f.w / 2 if not f.wide else f.w * 0.45
@@ -534,7 +534,7 @@ def draw_captions(f: Frame, style: dict[str, Any]) -> dict[str, float] | None:
     max_w = f.w * (0.82 if not f.wide else 0.6)
     fnt, lines = g.fit(s, f.fam, max_w, 2, style.get("size", 78 if f.tall else 60), weight=800, width=98)
     lh = fnt.getSize() * 1.14
-    cy = f.h * (style.get("y") or (0.63 if f.tall else 0.875))
+    cy = f.h * (style.get("y") or (0.6 if f.tall else 0.875))
     bw = max(fnt.measureText(x) for x in lines) + 60
     bh = lh * len(lines) + 34
     top = cy - bh / 2

@@ -28,6 +28,7 @@ class StudioApiTest(unittest.TestCase):
         for p in (mock.patch.object(voice, "speak", fake_speak), mock.patch.object(voice, "resolve", lambda v: label), mock.patch.object(voice, "available", lambda: [label])):
             p.start()
             self.addCleanup(p.stop)
+        self.folder = Path(tmp.name) / "studio"
         self.app = create_app(Path(tmp.name) / "old", studio_dir=Path(tmp.name) / "studio")
         ctx = TestClient(self.app, base_url=BASE)
         self.c = ctx.__enter__()
@@ -50,9 +51,33 @@ class StudioApiTest(unittest.TestCase):
     def test_pages(self):
         self.assertIn("Grounded Studio", self.c.get("/").text)
         self.assertEqual(self.c.get("/directors-room").status_code, 200)
-        for f in ("app.js", "app.css", "Archivo.ttf"):
+        for f in ("app.js", "app.providers.js", "app.skills.js", "app.css", "Archivo.ttf"):
             self.assertEqual(self.c.get(f"/studio/{f}").status_code, 200)
         self.assertEqual(self.c.get("/studio/index.html").status_code, 404)
+
+    def test_helper_suggestions_are_recorded_and_a_repaired_clip_keeps_its_rights(self):
+        p = self.make()
+        pid, doc = p["id"], p["doc"]
+        made = self.c.post("/api/studio/skills/edit-request/run", json={"input": {"doc": doc, "request": "turn the captions off"}}).json()
+        self.assertTrue(made["changes"], made)
+        new = self.c.post("/api/studio/skills/apply", json={"doc": doc, "changes": made["changes"]}).json()["doc"]
+        used = {k: made["provenance"][k] for k in ("skill", "version", "sha256", "input_sha256")} | {"changes": len(made["changes"])}
+        saved = self.c.put(f"/api/studio/projects/{pid}", json={"doc": new | {"helpers": [used]}, "base": p["revision"], "note": "Helper"})
+        self.assertEqual(saved.status_code, 200, saved.text)
+        doc = self.c.get(f"/api/studio/projects/{pid}").json()["doc"]
+        self.assertEqual((doc["helpers"], doc["captions"]["on"]), ([used], False))
+
+        src = next(s["scene"]["asset"] for s in doc["shots"] if s["scene"].get("asset"))
+        root = self.folder
+        (root / "skill-files").mkdir(exist_ok=True)
+        clip = next((root / "assets").glob("*.media"))
+        shutil.copyfile(clip, root / "skill-files" / "repaired-test.mp4")
+        got = self.c.post("/api/studio/assets/from-helper", json={"file": "repaired-test.mp4", "source": src})
+        self.assertEqual(got.status_code, 201, got.text)
+        old = next(a for a in self.c.get("/api/studio/assets").json() if a["id"] == src)
+        self.assertEqual([got.json()[k] for k in ("rights", "concept")], [old["rights"], old["concept"]])
+        for bad in ("../studio.db", "missing.mp4"):
+            self.assertEqual(self.c.post("/api/studio/assets/from-helper", json={"file": bad, "source": src}).status_code, 404)
 
     def test_other_sites_and_hosts_are_refused(self):
         self.assertEqual(self.c.get("/api/studio/home", headers={"Host": "evil.example"}).status_code, 403)

@@ -1,6 +1,7 @@
 """Optional isolated FastAPI BYOK Gateway service (separate from confidential briefing API)."""
 from __future__ import annotations
 
+import asyncio
 import hmac
 import os
 from contextlib import asynccontextmanager
@@ -122,7 +123,18 @@ def create_app(vault: ByokVault | None = None, *, auto_bootstrap_env: bool = Tru
     async def lifespan(_: FastAPI):
         from starlette.concurrency import run_in_threadpool
         await run_in_threadpool(center.resume)
+
+        async def keep_looking() -> None:
+            """Finish jobs nobody is watching, and release money held for jobs that were never sent."""
+            while True:
+                await asyncio.sleep(180)
+                try:
+                    await run_in_threadpool(center.resume)
+                except Exception:  # noqa: BLE001 - try again next time
+                    pass
+        task = asyncio.create_task(keep_looking())
         yield
+        task.cancel()
 
     app = FastAPI(title="Grounded Studio Isolated BYOK Gateway", version="1.1.0", lifespan=lifespan)
 

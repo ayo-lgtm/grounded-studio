@@ -21,6 +21,10 @@ from pydantic import BaseModel, Field, ValidationError
 from grounded.production import brands, document, pipeline, planner, samples, segment, voice
 from grounded.production import gfx as g
 from grounded.production.store import RIGHTS, BadMedia, Conflict, Store
+from skills.creative import Library
+from skills.creative.web import skills_router
+
+from .providers_api import Gateway, providers_router
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 EXPORT_FILES = {
@@ -84,6 +88,11 @@ class FrameIn(BaseModel):
     aspect: document.Aspect | None = None
 
 
+class HelperFileIn(BaseModel):
+    file: str = Field(max_length=120)
+    source: str = Field(max_length=80)
+
+
 class UploadIn(BaseModel):
     name: str = Field(min_length=1, max_length=255)
     size: int
@@ -92,7 +101,7 @@ class UploadIn(BaseModel):
     concept: bool = False
 
 
-def build(root: Path) -> tuple[APIRouter, Store, pipeline.Runner]:
+def build(root: Path, gate: Gateway | None = None) -> tuple[APIRouter, Store, pipeline.Runner]:
     store = Store(root)
     runner = pipeline.Runner(store)
     api = APIRouter(prefix="/api/studio", dependencies=[Depends(local_only)])
@@ -288,6 +297,19 @@ def build(root: Path) -> tuple[APIRouter, Store, pipeline.Runner]:
         with sample_lock:
             return samples.install(store)
 
+    @api.post("/assets/from-helper", status_code=201)
+    def from_helper(body: HelperFileIn) -> dict[str, Any]:
+        """Add a clip a helper made from the person's footage. It keeps the rights of the clip it came from."""
+        def go() -> dict[str, Any]:
+            src, folder = store.asset(body.source), store.root / "skill-files"
+            store.check_boundary({"asset": body.source})
+            path = next((p for p in folder.glob("*.mp4") if p.name == body.file), None)
+            if path is None:
+                raise KeyError("That file is not here any more. Run the helper again.")
+            a = store.add_asset(path, f"{src['name'][:100]} (repaired)", src["rights"], src["rights_note"], bool(src["concept"]))
+            return {k: v for k, v in a.items() if k != "file"}
+        return guard(go)
+
     @api.get("/assets/{aid}/file")
     def asset_file(aid: str) -> FileResponse:
         return FileResponse(guard(store.asset, aid)["file"], media_type="video/mp4")
@@ -353,6 +375,8 @@ def build(root: Path) -> tuple[APIRouter, Store, pipeline.Runner]:
             raise HTTPException(404, "file not found")
         return FileResponse(folder / name, media_type=EXPORT_FILES[name], filename=f"{file_stem(row)}-{name}" if download else None)
 
+    api.include_router(providers_router(store, gate or Gateway()))
+    api.include_router(skills_router(Library(store.root / "skills.json"), store, checked))
     return api, store, runner
 
 

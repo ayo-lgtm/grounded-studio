@@ -1,6 +1,7 @@
 """Plan, price and render a project. A shot is rendered again only when something it shows has changed."""
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import json
 import math
@@ -26,8 +27,35 @@ LEAD, TAIL = 0.16, 0.34
 WORKERS = max(1, min(4, (os.cpu_count() or 2) // 3))
 
 
+SHOT_MB = 700  # one renderer and its encoder at full size, with room to spare
+LOST_ENCODER = re.compile(r"OSError: \[Errno (22|32)\]|BrokenPipeError|MemoryError|Cannot allocate memory")
+
+
 class Canceled(RuntimeError):
     pass
+
+
+class EncoderLost(RuntimeError):
+    """The encoder vanished part way, which is what running out of memory looks like."""
+
+
+def free_mb() -> int | None:
+    """Memory that can be used right now, or None when the system does not say."""
+    try:
+        if sys.platform == "win32":
+            class Status(ctypes.Structure):
+                _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [(n, ctypes.c_ulonglong) for n in "abcdefg"]
+            s = Status(length=ctypes.sizeof(Status))
+            return int(s.b >> 20) if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s)) else None
+        return os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") >> 20
+    except (AttributeError, OSError, ValueError):
+        return None
+
+
+def workers() -> int:
+    """How many shots to draw at once: limited by the processor and by the memory free now."""
+    free = free_mb()
+    return WORKERS if free is None else max(1, min(WORKERS, free // SHOT_MB))
 
 
 def timeline(store: Store, doc: dict[str, Any]) -> dict[str, Any]:
@@ -86,7 +114,7 @@ def preflight(store: Store, doc: dict[str, Any], quality: str, aspect: str | Non
                       "timing": "yours" if it["timed"] else it["take"]["timing"] if it["take"] else "estimated"})
     todo = [s for s in shots if not s["reuse"]]
     per_frame = 0.28 if quality == "final" else 0.08  # measured on an 8-core laptop
-    secs = sum(s["duration"] for s in todo) * tl["fps"] * per_frame / WORKERS + 6
+    secs = sum(s["duration"] for s in todo) * tl["fps"] * per_frame / workers() + 6
     return {"duration": round(tl["duration"], 2), "shots": shots, "render": len(todo), "reuse": len(shots) - len(todo), "mix": mix_key(doc, tl),
             "est_seconds": round(secs), "est_cost_usd": 0.0,
             "cost_note": "Runs on this computer. No paid service is called. Electricity is not counted.",
@@ -166,7 +194,20 @@ def render(store: Store, pid: str, revision: int, quality: str, aspect: str, rep
     lock = threading.Lock()
     timings: dict[str, float] = {}
 
+    alone = threading.Lock()
+
     def one(job: dict[str, Any]) -> None:
+        try:
+            draw(job)
+        except EncoderLost:
+            with alone:  # once more, without another retry beside it
+                try:
+                    draw(job)
+                except EncoderLost:
+                    raise RuntimeError("This computer ran out of memory while drawing a shot. Close other apps and try again. "
+                                       "Finished shots are kept.") from None
+
+    def draw(job: dict[str, Any]) -> None:
         nonlocal done
         if stop.is_set():
             raise Canceled()
@@ -191,6 +232,8 @@ def render(store: Store, pid: str, revision: int, quality: str, aspect: str, rep
                 text = log_path.read_text(encoding="utf-8", errors="replace").strip()
                 shutil.copyfile(log_path, store.root / "last-render-error.log")
                 reason = next((x for x in reversed(text.splitlines()) if re.match(r"[\w.]+(Error|Missing|Exception)\b|Windows fatal|Fatal Python", x)), f"The renderer stopped with code {proc.returncode}.")
+                if LOST_ENCODER.search(reason):
+                    raise EncoderLost(reason)
                 raise RuntimeError(f"A shot could not be drawn. {reason}")
         finally:
             for leftover in (log_path, spec, *Path(job["out"]).parent.glob(f"{job['key']}.*.part.mp4")):
@@ -203,7 +246,7 @@ def render(store: Store, pid: str, revision: int, quality: str, aspect: str, rep
             done += 1
             report(done, len(jobs), "Drawing shots")
 
-    with ThreadPoolExecutor(WORKERS) as pool:
+    with ThreadPoolExecutor(workers()) as pool:
         futures = [pool.submit(one, j) for j in todo.values()]
         try:
             for fut in futures:

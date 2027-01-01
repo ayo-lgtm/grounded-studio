@@ -72,6 +72,25 @@ class AppGuard:
     def sweep(self) -> None:
         self.guard.sweep()
 
+    def status(self) -> dict[str, Any]:
+        """The app-wide limits and what is used, in dollars."""
+        s = self.guard.status(WORKSPACE)
+        money = ("per_job", "per_project", "daily", "monthly")
+        return {"paid_work": s["paid_work"], "stop_reason": s["stop_reason"],
+                "limits": {k: v / 1e6 if k in money else v for k, v in s["limits"].items()},
+                **{k: s[k] / 1e6 for k in ("used_today", "used_this_month", "held_now", "left")},
+                "waiting_on_provider": s["waiting_on_provider"]}
+
+    def set_limits(self, by: str, limits: dict[str, float]) -> dict[str, Any]:
+        """Only for an explicit choice by the owner."""
+        count = ("concurrent", "attempts")
+        self.guard.set_limits(WORKSPACE, set_by=by, **{
+            k: int(v) if k in count else self._estimate.micros(v) for k, v in limits.items()})
+        return self.status()
+
+    def stop(self, stopped: bool, by: str) -> None:
+        self.guard.emergency_stop(f"Stopped by {by}") if stopped else self.guard.resume(by)
+
 
 def check_entered_prices(config: dict[str, Any], names: tuple[str, ...]) -> None:
     """Prices a person typed in must be real numbers above zero, with the date they were read."""

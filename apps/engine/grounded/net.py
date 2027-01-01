@@ -72,6 +72,28 @@ def get_json(url: str, *, timeout: float = 15.0, label: str = "endpoint") -> dic
         raise NetError(f"{label} request failed ({type(exc).__name__})") from None
 
 
+def local_call(method: str, port: int, path: str, *, headers: dict[str, str], payload: Any = None,
+               timeout: float = 30.0, limit: int = 8 * 1024 * 1024) -> tuple[int, bytes]:
+    """Call a service on this same computer and return its status and body. No other host can be named."""
+    if not path.startswith("/") or any(c in path for c in "\r\n #"):
+        raise NetError("that path is not valid")
+    request = urllib.request.Request(f"http://127.0.0.1:{int(port)}{path}", method=method,
+                                     data=None if payload is None else json.dumps(payload).encode("utf-8"),
+                                     headers={"Content-Type": "application/json", **headers})
+    try:
+        try:
+            response = _opener().open(request, timeout=timeout)
+        except urllib.error.HTTPError as exc:
+            response = exc
+        with response:
+            body, status = response.read(limit + 1), response.status
+    except (urllib.error.URLError, ValueError, OSError) as exc:
+        raise NetError(f"the local service did not answer ({type(exc).__name__})") from None
+    if len(body) > limit:
+        raise NetError("the local service sent too much")
+    return status, body
+
+
 def request_bytes(
     url: str,
     payload: dict[str, Any] | None = None,

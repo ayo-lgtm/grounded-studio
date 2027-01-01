@@ -58,7 +58,7 @@ async function route() {
   main.replaceChildren(h("div", { class: "page" }, h("p", { class: "dim" }, "Loading")));
   try {
     options ||= await get("/options");
-    const view = a === "new" ? await newAd() : a === "p" && sub === "opening" ? await chooseOpening(id) : a === "p" ? await workspace(id) : await home();
+    const view = a === "new" ? await newAd() : a === "p" && sub === "opening" ? await chooseOpening(id) : a === "p" ? await workspace(id) : a === "providers" ? await providersPage() : a === "clip" ? await clipPage() : await home();
     if (mine !== token) return;
     main.replaceChildren(view); view.dispatchEvent(new Event("ready")); main.focus({ preventScroll: true }); scrollTo(0, 0);
   } catch (e) {
@@ -66,11 +66,13 @@ async function route() {
   }
 }
 addEventListener("hashchange", route);
+addEventListener("DOMContentLoaded", route);
 
 // ---------- home
 async function home() {
   document.title = "Grounded Studio";
   const [d, st] = await Promise.all([get("/home"), get("/status")]);
+  const outside = h("p", {}); get("/providers").then(p => outside.replaceChildren(`${p.connections.length ? `${plural(p.connections.length, "provider")} connected` : "No outside provider is connected"}. ${p.limits?.paid_work === "on" ? `Paid work is on, with ${usd(p.limits.left)} left right now.` : "Paid work is off."} `, h("a", { href: "#/providers" }, "Open Providers")), e => outside.textContent = e.message);
   const box = h("div", { class: "stack" });
   const jobs = async () => {
     const now = await get("/home");
@@ -87,7 +89,7 @@ async function home() {
     d.projects.length > 0 && h("section", { class: "stack" }, h("h2", {}, "Projects"), h("div", { class: "grid" }, d.projects.map(p =>
       h("a", { class: "card", href: `#/p/${p.id}` }, h("div", { class: "pic" }, p.last_export ? h("img", { src: `/api/studio/exports/${p.last_export.id}/thumbnail.jpg`, alt: "", loading: "lazy" }) : "No preview yet"), h("strong", {}, p.name), h("span", { class: "dim small" }, `${p.brand}, ${p.aspect}, ${ago(p.updated)}`))))),
     d.recent_exports.length > 0 && h("section", { class: "stack" }, h("h2", {}, "Finished videos"), d.recent_exports.map(e => h("div", { class: "ver" }, h("div", {}, h("strong", {}, e.name), h("div", { class: "dim small" }, `${e.aspect}, ${ago(e.created)}`)), h("a", { class: "btn", href: `/api/studio/exports/${e.id}/video.mp4?download=true`, "aria-label": `Download ${e.name}` }, "Download")))),
-    h("section", { class: "stack" }, h("h2", {}, "This studio"), h("p", {}, `${st.provider.name} is ${st.provider.state}. ${st.provider.cost}. Spent so far: $${st.spent_usd.toFixed(2)}.`), h("p", { class: "dim small" }, `${st.free_gb} GB free. Projects are kept in ${st.data_dir}.`)),
+    h("section", { class: "stack" }, h("h2", {}, "This studio"), h("p", {}, `${st.provider.name} is ${st.provider.state}. Videos made here are free.`), outside, h("p", { class: "dim small" }, `${st.free_gb} GB free. Projects are kept in ${st.data_dir}.`)),
     d.archived.length > 0 && h("details", {}, h("summary", {}, `Archived projects (${d.archived.length})`), d.archived.map(p => h("div", { class: "ver" }, h("span", {}, p.name), h("div", { class: "row" }, btn("Bring back", async () => { await send("POST", `/projects/${p.id}/unarchive`); route(); }), btn("Delete forever", async () => { if (await ask("Delete this project forever?", `${p.name}, its versions and its exported videos will be removed. This cannot be undone. Uploaded footage stays.`, "Delete forever", true)) { await send("DELETE", `/projects/${p.id}`); route(); } }, "bad"))))));
 }
 const progress = j => h("div", { class: "stack", style: "gap:6px" }, h("div", { class: "bar", role: "progressbar", "aria-label": "Render progress", "aria-valuenow": j.done, "aria-valuemax": j.total || 1 }, h("i", { style: `width:${j.total ? Math.max(4, 100 * j.done / j.total) : 4}%` })), h("span", { class: "small dim" }, j.total ? `${j.detail}. ${j.done} of ${plural(j.total, "shot")} ready.` : j.detail));
@@ -243,14 +245,19 @@ async function workspace(id) {
     strip.replaceChildren(...doc.shots.map((s, i) => { const d = pf?.shots.find(x => x.id === s.id)?.duration; return h("button", { type: "button", class: "shot" + (dirty.has(s.id) ? " dirty" : ""), style: `--d:${(d || 3) * 34}`, "aria-pressed": String(s.id === sel), onclick: () => choose(s.id), "aria-label": `Shot ${i + 1}, ${s.purpose}${dirty.has(s.id) ? ", changed since the preview" : ""}. ${s.line}` }, h("b", {}, `${i + 1}. ${s.purpose}${d ? ` · ${d.toFixed(1)} s` : ""}`), h("span", {}, s.line || "No narration")); }));
     strip.scrollLeft = left;
   }
-  const names = ["Shot", "Layers", "Script", "Sound", "Look", "Versions", "Export"];
+  const names = ["Shot", "Layers", "Script", "Sound", "Look", "Helpers", "Versions", "Export"];
   function drawTabs() { tabs.replaceChildren(...names.map(n => h("button", { type: "button", role: "tab", "aria-selected": String(n === tab), tabindex: n === tab ? 0 : -1, onclick: () => { tab = n; drawTabs(); drawPanel(); drawGuide(); if (n === "Layers") { video.pause(); guard(showStill)(); } if (n === "Export") loadExport(); if (n === "Versions") guard(async () => { await W.flush(); p.versions = (await get(`/projects/${id}`)).versions; if (tab === "Versions") drawPanel(); })(); }, onkeydown: e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { const t = names[(names.indexOf(n) + k + names.length) % names.length]; [...tabs.children][names.indexOf(t)].click(); tabs.querySelector("[aria-selected=true]").focus(); } } }, n))); panel.setAttribute("aria-label", tab); }
   const loadExport = guard(async () => { exportPf = null; const a = aspect; await W.flush(); const r = await send("POST", `/projects/${id}/preflight`, { doc, quality: "final", aspect: a }); if (alive && a === aspect) { exportPf = r; if (tab === "Export") drawPanel(); } });
   const text = (v, set, props = {}) => h(props.rows ? "textarea" : "input", { type: props.rows ? undefined : "text", value: v || "", oninput: e => set(e.target.value), ...props });
   const num = (v, set, props) => h("input", { type: "number", value: v, onchange: e => { const n = Math.min(+props.max, Math.max(+props.min, +e.target.value || 0)); e.target.value = n; set(n); }, ...props });
   const edit = (note, key, fn) => val => change(note, d => fn(d.shots.find(s => s.id === sel), val, d), key + sel, false);
 
+  let helpers;
   const panels = {
+    Helpers() {
+      return [helpers ||= helpersPanel({ doc: () => doc, pf: () => pf, sel: () => sel, exports: () => p.exports, addAsset: a => assets.unshift(a),
+        accept: (made, note, entry) => change(note, d => { Object.keys(d).forEach(k => delete d[k]); Object.assign(d, made, { helpers: [...(made.helpers || []), entry].slice(-200) }); if (!d.shots.some(s => s.id === sel)) sel = d.shots[0].id; }) })];
+    },
     Shot() {
       const s = shot(), i = doc.shots.indexOf(s), sc = s.scene, L = s.locked, lib = Object.fromEntries(assets.map(a => [a.id, a.name]));
       const kinds = { kinetic: "Words on screen", character: "Animated person", ...(assets.length ? { screen: "Screen recording in a phone", footage: "Full-frame video" } : {}), reveal: "Logo and name", endcard: "End card" };
@@ -328,7 +335,7 @@ async function workspace(id) {
       const b = doc.brand, c = doc.captions, col = (k, label) => field(label, h("input", { type: "color", value: b.palette[k], onchange: e => change("Changed a colour", d => d.brand.palette[k] = e.target.value) }));
       return [field("Shape", select(doc.format.aspect, { "9:16": "Vertical 9:16", "4:5": "Portrait 4:5", "1:1": "Square 1:1", "16:9": "Wide 16:9" }, v => { change("Changed the shape", d => d.format.aspect = v); aspect = v; src(); })),
         h("h2", {}, "Captions"), h("label", { class: "check" }, h("input", { type: "checkbox", checked: c.on, onchange: e => change("Changed captions", d => d.captions.on = e.target.checked) }), "Show captions in the video"), h("p", { class: "hint" }, "Caption files are always included in the export."),
-        c.on && [field("Size", h("input", { type: "range", min: 36, max: 120, value: c.size || 78, onchange: e => change("Changed caption size", d => d.captions.size = +e.target.value, "csize", false) })), field("Height", h("input", { type: "range", min: .15, max: .9, step: .005, value: 1.05 - (c.y || (doc.format.aspect === "9:16" ? .63 : .875)), onchange: e => change("Moved captions", d => d.captions.y = +Math.min(.9, Math.max(.15, 1.05 - e.target.value)).toFixed(3), "cy", false) }))],
+        c.on && [field("Size", h("input", { type: "range", min: 36, max: 120, value: c.size || 78, onchange: e => change("Changed caption size", d => d.captions.size = +e.target.value, "csize", false) })), field("Height", h("input", { type: "range", min: .15, max: .9, step: .005, value: 1.05 - (c.y || (doc.format.aspect === "9:16" ? .6 : .875)), onchange: e => change("Moved captions", d => d.captions.y = +Math.min(.9, Math.max(.15, 1.05 - e.target.value)).toFixed(3), "cy", false) }))],
         h("h2", {}, "Brand"), h("div", { class: "two" }, col("ink", "Dark"), col("paper", "Light"), col("accent", "Accent"), col("muted", "Quiet text")), field("Lettering", select(b.font, { archivo: "Archivo", atkinson: "Atkinson Hyperlegible" }, v => change("Changed lettering", d => d.brand.font = v)))];
     },
     Versions() {
@@ -367,4 +374,3 @@ async function workspace(id) {
   still.style.display = tag.style.display = "none"; view.append(video, still, tag, guide); addEventListener("resize", drawGuide); onLeave(() => removeEventListener("resize", drawGuide)); drawAll(); guard(plan)(); if (job) watch();
   return h("div", { class: "ws" }, h("section", { class: "stage", "aria-label": "Preview" }, view, h("div", { class: "transport" }, play, scrub, time)), h("aside", { class: "side", "aria-label": "Editor" }, tabs, panel), h("section", { class: "strip stack", "aria-label": "Timeline" }, bar, strip));
 }
-route();

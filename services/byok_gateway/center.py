@@ -144,7 +144,20 @@ class ProviderCenter:
     def stop_all(self, tenant: str, stopped: bool) -> dict[str, Any]:
         """Emergency stop: no new paid work. Jobs already with a provider are not canceled."""
         self.vault.set_setting(tenant, "paused", "1" if stopped else "0")
+        if self.guard:
+            self.guard.stop(stopped, tenant)
         return {"stopped": stopped}
+
+    def limits(self) -> dict[str, Any]:
+        """The app-wide spending limits, on top of each connection's own budget."""
+        if not self.guard:
+            raise Fault(FaultCode.BUDGET, "The studio's spending record is not connected, so paid work stays off.")
+        return self.guard.status()
+
+    def set_limits(self, tenant: str, limits: dict[str, float]) -> dict[str, Any]:
+        self.limits()
+        self.vault._audit(tenant, "limits.set", json.dumps(limits))
+        return self.guard.set_limits(tenant, limits)
 
     def check(self, tenant: str, conn_id: str) -> dict[str, Any]:
         """Free test of the credential. Records two separate answers."""

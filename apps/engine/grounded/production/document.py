@@ -214,6 +214,15 @@ class Brief(Strict):
     facts: list[dict[str, str]] = Field(default_factory=list, max_length=20)
 
 
+class HelperUse(Strict):
+    """Which helper suggested changes the person accepted, so an export can say how it was made."""
+    skill: Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9-]{2,40}$")]
+    version: Annotated[str, StringConstraints(pattern=r"^\d+\.\d+\.\d+$")]
+    sha256: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+    input_sha256: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+    changes: int = Field(ge=1, le=10_000)
+
+
 class Document(Strict):
     schema_: Literal[1] = Field(default=1, alias="schema")
     kind: Literal["ad"] = "ad"
@@ -229,6 +238,7 @@ class Document(Strict):
     captions: Captions
     format: Format
     motion_kind: Short
+    helpers: list[HelperUse] = Field(default_factory=list, max_length=200)
 
     @model_validator(mode="after")
     def consistent(self) -> "Document":
@@ -258,6 +268,8 @@ def clean(raw: dict[str, Any]) -> dict[str, Any]:
             d["layers"] = [x.model_dump(exclude_none=True, exclude_defaults=True) | {"id": x.id, "kind": x.kind} for x in s.layers]
         if s.cues:
             d["cues"] = s.cues.model_dump()
+    if not doc.helpers:
+        out.pop("helpers")
     if doc.brand.logo is None:
         out["brand"]["logo"] = None
     return out

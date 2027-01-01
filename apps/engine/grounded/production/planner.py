@@ -116,7 +116,9 @@ def set_hook(doc: dict[str, Any], hook_id: str) -> None:
 
 def copy_pack(doc: dict[str, Any]) -> dict[str, Any]:
     kit, brief = doc["brand"], doc["brief"]
-    hook = next(h for h in doc["hooks"] if h["id"] == doc["hook_id"])
+    # The words people will hear first, which may have been edited since the opening was chosen.
+    first = doc["shots"][0]
+    hook = first if first["purpose"] == "Hook" and first["line"] else next(h for h in doc["hooks"] if h["id"] == doc["hook_id"])
     facts = [s["line"] for s in doc["shots"] if s["purpose"] == "Show"]
     cta = brief.get("cta") or kit.get("offer") or ""
     body = "\n".join(facts)

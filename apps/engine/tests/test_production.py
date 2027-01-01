@@ -211,6 +211,29 @@ class ProductionTest(unittest.TestCase):
             pipeline.render(self.store, p["id"], 1, "draft", "9:16", lambda *a: None, threading.Event())
         self.assertEqual(list((self.root / "exports").iterdir()), [])
 
+    def test_little_memory_draws_one_shot_at_a_time(self):
+        for free, most in ((90, 1), (1500, 2), (64000, pipeline.WORKERS), (None, pipeline.WORKERS)):
+            with mock.patch.object(pipeline, "free_mb", lambda f=free: f):
+                self.assertEqual(pipeline.workers(), min(most, pipeline.WORKERS))
+        self.assertGreater(pipeline.free_mb() or 1, 0)
+
+    def test_a_lost_encoder_is_tried_once_more_then_explained(self):
+        doc = self.ad()
+        doc["shots"] = doc["shots"][-1:]
+        p = self.store.create(document.clean(doc))
+        calls = []
+        real = pipeline.subprocess.Popen
+
+        def dying(cmd, *a, **kw):
+            if "grounded.production.segment" in cmd:
+                calls.append(1)
+                cmd = [cmd[0], "-c", "raise OSError(22, 'Invalid argument')"]
+            return real(cmd, *a, **kw)
+        with mock.patch.object(pipeline.subprocess, "Popen", dying), self.assertRaisesRegex(RuntimeError, "ran out of memory"):
+            pipeline.render(self.store, p["id"], 1, "draft", "9:16", lambda *a: None, threading.Event())
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(list((self.root / "exports").iterdir()), [])
+
     def test_inspection_catches_a_bad_file(self):
         bad = self.root / "bad.mp4"
         import subprocess

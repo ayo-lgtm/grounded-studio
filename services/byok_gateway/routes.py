@@ -38,6 +38,15 @@ class BudgetIn(BaseModel):
     daily_usd: float = Field(ge=0, le=10_000, allow_inf_nan=False)
 
 
+class LimitsIn(BaseModel):
+    per_job: float = Field(ge=0, le=10_000, allow_inf_nan=False)
+    per_project: float = Field(ge=0, le=10_000, allow_inf_nan=False)
+    daily: float = Field(ge=0, le=10_000, allow_inf_nan=False)
+    monthly: float = Field(ge=0, le=10_000, allow_inf_nan=False)
+    concurrent: int = Field(default=1, ge=1, le=3)
+    attempts: int = Field(default=2, ge=1, le=3)
+
+
 class DefaultIn(BaseModel):
     workspace: str = "creative"
     connection_id: str | None = None
@@ -155,6 +164,14 @@ def add_v1(app: FastAPI, center: ProviderCenter) -> None:
     @app.put("/v1/defaults/{slot}")
     def set_default(slot: str, body: DefaultIn, t: str = who) -> dict[str, Any]:
         return {"defaults": center.set_default(t, body.workspace, slot, body.connection_id, body.model)}
+
+    @app.get("/v1/limits")
+    def limits() -> dict[str, Any]:
+        return center.limits()
+
+    @app.put("/v1/limits")
+    def set_limits(body: LimitsIn, t: str = who) -> dict[str, Any]:
+        return center.set_limits(t, body.model_dump())
 
     @app.post("/v1/stop")
     def stop(body: StopIn, t: str = who) -> dict[str, Any]:
