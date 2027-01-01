@@ -183,7 +183,7 @@ def create_app(work_dir: Path | None = None, studio_dir: Path | None = None) -> 
         return {
             "platform": "Grounded Studio",
             "region_target": "us-east-2",
-            "gpu_quota_case": "179820197800523 (pending 4 G/VT vCPUs)",
+            "gpu_quota_case": "4 on-demand G/VT vCPUs granted; GPU worker not built, GPU budget not approved",
             "tts_engine": active_tts_engine(),
             "model_summary": registry.summary(),
             "budget_summary": ledger.summary(),

@@ -133,7 +133,7 @@ class ModelRouter:
                 )
             cost = estimate_cost(custom, duration_sec=req.duration_sec, mode=req.mode)
             if custom["provider_type"] == "self-hosted-comfyui" and not gpu_live:
-                disclosures.append(f"{custom['id']} requires live GPU worker (AWS Case 179820197800523 pending).")
+                disclosures.append(f"{custom['id']} requires a live GPU worker, which is not built or budgeted yet.")
             return RoutingDecision(
                 selected_model_id=custom["id"],
                 selected_model_name=custom["name"],
@@ -203,7 +203,7 @@ class ModelRouter:
         m, cost, note, is_runnable = best
         if not is_runnable and m["provider_type"] == "self-hosted-comfyui":
             disclosures.append(
-                f"{m['id']} is workflow-ready but awaiting AWS GPU quota approval (Case 179820197800523); "
+                f"{m['id']} is workflow-ready but awaiting a GPU worker and an approved GPU budget; "
                 f"use procedural-2d-animator for immediate local execution."
             )
         if m.get("commercial_use") == "conditional":

@@ -22,7 +22,7 @@ Every creative task moves through **4 creator stages** in a single floating tran
 
 ## 3. Infrastructure Moves Out of the Creator's Way
 - A single clickable **Budget & Guardrails Pill** in the top bar shows live spend and opens a native `<dialog>` drawer containing:
-  - Active TTS engine (`kokoro` / `piper` / `espeak-ng`) & GPU Quota status (`Case 179820197800523`).
+  - Active TTS engine (`kokoro` / `piper` / `espeak-ng`) & GPU Quota status (from the server).
   - Full Model Registry table with commercial license status.
   - Cost Ledger & Emergency Suspend Kill Switch.
   - Isolated BYOK Gateway status (`services/byok_gateway/`).

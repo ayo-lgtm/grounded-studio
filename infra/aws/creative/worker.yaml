@@ -12,6 +12,12 @@ Parameters:
     Type: String
   Endpoint:
     Type: String
+  MaxParallel:
+    Description: Most renders at once. One render running nonstop all month costs about 127 dollars.
+    Type: Number
+    Default: 1
+    MinValue: 0
+    MaxValue: 5
 Resources:
   Firewall:
     Type: AWS::EC2::SecurityGroup
@@ -75,6 +81,7 @@ Resources:
         ImageUri: !Ref Image
       MemorySize: 3008
       Timeout: 600
+      ReservedConcurrentExecutions: !Ref MaxParallel
       EphemeralStorage: {Size: 3072}
       Role: !GetAtt Role.Arn
       VpcConfig:

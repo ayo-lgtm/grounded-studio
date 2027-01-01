@@ -1,0 +1,145 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Grounded Studio spending alerts and automatic stop. Separate from every other product in the account.
+# The hard cap is economics/spend/guard.py, which refuses work before it is sent.
+# This stack is the second line. AWS updates budget figures up to three times a
+# day, so the budget alone can be passed by several hours of spending. The usage
+# alarms react within minutes but only send email.
+Parameters:
+  MonthlyUsd:
+    Description: Owner-approved monthly AWS limit for Grounded Studio, in whole dollars
+    Type: Number
+    MinValue: 1
+    MaxValue: 1000
+  AlertEmail:
+    Type: String
+    AllowedPattern: '[^@\s]+@[^@\s]+\.[^@\s]+'
+  DirectorRole:
+    Description: RoleName output of the director stack
+    Type: String
+  ProjectTag:
+    Description: Value of the Project tag on every Grounded Studio stack
+    Type: String
+    Default: GroundedStudio
+  RenderMinutesPerHour:
+    Type: Number
+    Default: 20
+    MinValue: 1
+  VoiceCharactersPerHour:
+    Type: Number
+    Default: 50000
+    MinValue: 1
+Resources:
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription:
+        - {Protocol: email, Endpoint: !Ref AlertEmail}
+  StopNewWork:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Attached automatically when the monthly limit is reached. Detach to resume.
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Action: [lambda:InvokeFunction, polly:SynthesizeSpeech]
+            Resource: '*'
+  BudgetRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: budgets.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: attach-stop-policy-only
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [iam:AttachRolePolicy, iam:DetachRolePolicy]
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${DirectorRole}'
+                Condition:
+                  ArnEquals:
+                    iam:PolicyARN: !Ref StopNewWork
+  MonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: grounded-studio-monthly
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: {Amount: !Ref MonthlyUsd, Unit: USD}
+        CostFilters:
+          TagKeyValue:
+            - !Join ['', ['user:Project$', !Ref ProjectTag]]
+        CostTypes: {IncludeCredit: false, IncludeRefund: false}
+      NotificationsWithSubscribers:
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50, ThresholdType: PERCENTAGE}
+          Subscribers:
+            - {SubscriptionType: EMAIL, Address: !Ref AlertEmail}
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80, ThresholdType: PERCENTAGE}
+          Subscribers:
+            - {SubscriptionType: EMAIL, Address: !Ref AlertEmail}
+        - Notification: {NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE}
+          Subscribers:
+            - {SubscriptionType: EMAIL, Address: !Ref AlertEmail}
+  StopAtLimit:
+    Type: AWS::Budgets::BudgetsAction
+    Properties:
+      BudgetName: !Ref MonthlyBudget
+      ActionType: APPLY_IAM_POLICY
+      ApprovalModel: AUTOMATIC
+      NotificationType: ACTUAL
+      ActionThreshold: {Type: PERCENTAGE, Value: 90}
+      ExecutionRoleArn: !GetAtt BudgetRole.Arn
+      Definition:
+        IamActionDefinition:
+          PolicyArn: !Ref StopNewWork
+          Roles: [!Ref DirectorRole]
+      Subscribers:
+        - {Type: EMAIL, Address: !Ref AlertEmail}
+  RenderAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: More cloud rendering in one hour than expected
+      Metrics:
+        - Id: minutes
+          Expression: ms / 60000
+          Label: Render minutes
+        - Id: ms
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/Lambda
+              MetricName: Duration
+              Dimensions: [{Name: FunctionName, Value: grounded-studio-creative-staging}]
+            Period: 3600
+            Stat: Sum
+      EvaluationPeriods: 1
+      Threshold: !Ref RenderMinutesPerHour
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  VoiceAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: More narration in one hour than expected. Counts every product using Polly in this region, because Polly cannot be tagged.
+      Namespace: AWS/Polly
+      MetricName: RequestCharacters
+      Dimensions: [{Name: Operation, Value: SynthesizeSpeech}]
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: !Ref VoiceCharactersPerHour
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+Outputs:
+  StopPolicy:
+    Value: !Ref StopNewWork

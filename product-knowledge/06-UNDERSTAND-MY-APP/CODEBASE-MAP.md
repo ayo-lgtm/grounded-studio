@@ -212,8 +212,16 @@ docs/21-creative-video.md
 docs/22-colab-optional-compute.md
 docs/ai-motion-studio/LICENSE
 docs/ai-motion-studio/README.md
+economics/README.md
+economics/__init__.py
 economics/benchmarks/BENCHMARK_MATRIX.md
 economics/cost-models/UNIT_ECONOMICS.md
+economics/spend/__init__.py
+economics/spend/estimate.py
+economics/spend/guard.py
+economics/spend/prices.json
+economics/tests/__init__.py
+economics/tests/test_spend.py
 founder/AUDIT_TRAIL.md
 founder/CURRENT_STATUS.md
 founder/HOW_IT_WORKS.md
@@ -233,6 +241,7 @@ infra/aws/creative/foundation.yaml
 infra/aws/creative/gpu-worker.yaml
 infra/aws/creative/gpu_worker/Dockerfile
 infra/aws/creative/gpu_worker/worker_daemon.py
+infra/aws/creative/guardrails.yaml
 infra/aws/creative/handler.py
 infra/aws/creative/index.html
 infra/aws/creative/open_studio.py
@@ -240,6 +249,7 @@ infra/aws/creative/orchestration.yaml
 infra/aws/creative/package_director.py
 infra/aws/creative/submit.py
 infra/aws/creative/tests/browser_test.py
+infra/aws/creative/tests/test_templates.py
 infra/aws/creative/worker.yaml
 infra/aws/creative/workflows/dwpose_motion_transfer.json
 infra/aws/creative/workflows/flux_schnell_reference.json

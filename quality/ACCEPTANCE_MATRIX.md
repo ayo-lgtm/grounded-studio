@@ -25,5 +25,6 @@ Nothing here means a person approved the video. Watching at normal speed with so
 | B3 | Campaigns, platform presets, calendar, tracked links, upload kits, results import | | | | missing |
 | B4 | Callable skills library and resource register | | `skills/`, `architecture/integrations` | | partial |
 | B5 | Six demo projects | | | Popmiles only | partial |
-| B6 | AWS Ohio deployment and GPU use | | `infra/aws` | Quota case 179820197800523 | blocked |
-| B7 | Live paid video generation | | | No key, no approved budget | blocked |
+| B6 | AWS Ohio deployment and GPU use | The GPU template cannot launch one until enabled | `infra/aws/creative` | Quota read from AWS 2027-01-01: 4 on-demand G/VT vCPUs, Spot 0, no GPU instances; `infra/aws/creative/tests` | blocked: GPU worker not built, no approved GPU budget |
+| B8 | Nothing paid runs without an approved price and room under every limit | Refuses unknown or changed prices; holds money when a provider goes quiet; stops if overcharged | `economics/spend` | 19 tests; 24 requests at once under a $5 cap let one $5 job through, 5 rounds | partial: not connected to the app yet; `creative/budget.py` still used by the older Director's Room |
+| B7 | Live paid video generation | | | No key, no approved budget. AWS workstream reports Nova Reel is not offered to this account in three US regions and Luma Ray 2 only in us-west-2 | blocked |

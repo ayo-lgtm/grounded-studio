@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-12-25",
   "region_target": "us-east-2",
-  "note": "No model is marked live-gpu-verified until executed on real GPU hardware. Local CPU engines and procedural renderers are verified in this environment; GPU weights await AWS Support Case 179820197800523 (4 G/VT vCPUs).",
+  "note": "No model is marked live-gpu-verified until executed on real GPU hardware. Local CPU engines and procedural renderers are verified in this environment; GPU models await a finished worker image and an approved GPU budget (quota: 4 on-demand G/VT vCPUs).",
   "models": [
     {
       "id": "wan2.2-ti2v-5b",

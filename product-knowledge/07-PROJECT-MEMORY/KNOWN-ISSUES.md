@@ -1,2 +1,2 @@
-The builder needs to explain the current changes.
-Free-form masks and ripple trim; hand test of moves, blur, sound and word timing
+All listed local checks passed. Independent review is a separate step.
+GPU worker and GPU budget; older Director's Room still uses creative/budget.py

@@ -1,7 +1,7 @@
 # 22 — Optional Google Colab Compute (Non-Production Only)
 
 - **Primary Production Infrastructure:** AWS (`us-east-2`, `infra/aws/creative/`).
-- **Colab Role:** Strictly optional, founder-initiated **research, model compatibility testing, and synthetic GPU benchmarking** while awaiting AWS GPU quota approval (Case `179820197800523`).
+- **Colab Role:** Strictly optional, founder-initiated **research, model compatibility testing, and synthetic GPU benchmarking** while the AWS GPU worker is unfinished and unbudgeted.
 - **Entitlement & Terms Boundaries:**
   - Do NOT assume a consumer Google AI / Colab subscription grants unattended backend hosting, guaranteed GPU availability, REST API access, or commercial SLA rights.
   - Never upload confidential briefings, customer data, or BYOK secrets to Colab.

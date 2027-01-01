@@ -64,6 +64,10 @@ jobs:
         run: |
           python -m unittest apps.engine.tests.test_production -v
           python -m unittest apps.creative_studio.tests.test_studio_api apps.creative_studio.tests.test_creative_studio_app -v
+      - name: Spending limits and AWS templates
+        run: |
+          python -m unittest discover -s economics/tests -t .
+          python infra/aws/creative/tests/test_templates.py
       - name: Provider gateway tests
         env:
           PYTHONPATH: apps/engine:services:.
