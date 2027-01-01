@@ -1,10 +1,9 @@
 Potential effects of the latest change
-REQ-1 · Your first major deliverable must be a working application that can produce a complete advertisement with actual motion, narration, synchronized captions and downloadable video without requiring a paid generation API.
-Try this: Run python studio.py, choose Create an ad, export, then change one line and export again
-Other files that may be affected: apps/engine/grounded/campaigns/kits.py, apps/engine/grounded/campaigns/meta.py, apps/engine/grounded/campaigns/results.py, apps/engine/grounded/campaigns/service.py, apps/engine/grounded/campaigns/simulator.py, apps/engine/grounded/production/demos.py, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/production/samples.py, apps/engine/grounded/production/segment.py
-Check first: quality/tests/probe_studio.py
+No linked feature found. Check unmapped behavior manually.
+Other files that may be affected: none identified
+Check first: run the full suite
 This estimate uses imports and declared links. It never waives a test.
-REQ-1 relies on no declared features · may be affected
+REQ-1 relies on no declared features
 .railway/railway.ts imports railway/iac
 apps/api/app/auth.py imports from __future__
 apps/api/app/auth.py imports from dataclasses

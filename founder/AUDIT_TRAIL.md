@@ -48,3 +48,10 @@
 - Brought in the spending guard, price estimates and safer AWS templates from pull request 11 after reading and testing them. Nothing was deployed.
 - Read the AWS quota directly: 4 on-demand GPU vCPUs are granted in Ohio, Spot is 0, and no GPU is running. Earlier entries calling this "pending" are out of date. What is missing is a GPU worker and a GPU budget.
 - The older `creative/budget.py` could let several jobs through one cap when requests arrive together. It controls no real spending today. The new guard must be used before any paid provider is switched on.
+
+## 2027-01-01 (Pass 7: demos, recovery and handoff)
+- Added brands, guided setup for an unlisted video service, backup and restore, a private briefing demo, a totals file and three guides.
+- Made eight demo videos at $0, and a draft campaign with an offline upload kit. Nothing was submitted.
+- Found and fixed: headings over a face in square and wide ads, captions under the Reels buttons, and keyboard focus lost after each redraw.
+- Installed the pushed branch from scratch, and restored a backup of the real studio with matching counts.
+- GitHub's four check groups passed on commit 474ae0b.

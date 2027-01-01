@@ -19,7 +19,7 @@ python studio.py --setup    # first time
 python studio.py            # opens http://127.0.0.1:8710
 ```
 
-Guides: [Make my first ad](docs/guides/make-my-first-ad.md), [Connect a provider](docs/guides/connect-a-provider.md) and [Make a private briefing](docs/guides/private-briefing.md).
+Current state and open items: [Handoff](founder/HANDOFF.md). Guides: [Make my first ad](docs/guides/make-my-first-ad.md), [Connect a provider](docs/guides/connect-a-provider.md) and [Make a private briefing](docs/guides/private-briefing.md).
 
 `python studio.py --check` says what is missing. What works today is in [quality/ACCEPTANCE_MATRIX.md](quality/ACCEPTANCE_MATRIX.md).
 

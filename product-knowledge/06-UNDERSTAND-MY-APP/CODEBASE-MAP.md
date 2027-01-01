@@ -261,6 +261,7 @@ economics/tests/__init__.py
 economics/tests/test_spend.py
 founder/AUDIT_TRAIL.md
 founder/CURRENT_STATUS.md
+founder/HANDOFF.md
 founder/HOW_IT_WORKS.md
 founder/MONTHLY_COSTS.md
 founder/NEXT_STEPS.md

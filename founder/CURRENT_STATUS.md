@@ -5,7 +5,7 @@
 **UI Design Model:** **The Director's Room** ([`product/design/DESIGN_MENTAL_MODEL.md`](../product/design/DESIGN_MENTAL_MODEL.md)) — warm obsidian/jade/amber glass theater matching `apps/api/app/room.html`
 
 ## Newest: the local ad studio
-Run `python studio.py`. It makes a finished vertical ad with motion, narration and captions at no cost. What is verified, partial, blocked and missing is listed in [the acceptance matrix](../quality/ACCEPTANCE_MATRIX.md), which overrides older claims below.
+**Start with [the handoff](HANDOFF.md).** Run `python studio.py`. It makes a finished vertical ad with motion, narration and captions at no cost. What is verified, partial, blocked and missing is listed in [the acceptance matrix](../quality/ACCEPTANCE_MATRIX.md), which overrides older claims below.
 
 ## Earlier work, as recorded at the time
 - **PR #10 CI & Runtime Fixes:** `creative_video.py` routed through `grounded.net.request_bytes()` (privacy scan 7/7 PASS); `motion_studio.py` unbounded `apad` deadlock fixed for FFmpeg 6.1.1; `pyflakes` CI check clean; `.gitignore` anchored to `/models/` so `ai/models/registry.json` is tracked in git and included in CI & Docker builds.

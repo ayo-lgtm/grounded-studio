@@ -1,3 +1,25 @@
+2027-01-01T23:33:27+00:00 · test
+exit: 0
+id: REQ-1
+mismatch: false
+observed: {"different openings offered":3,"finished file passes inspection":true,"older window can overwrite newer work":false,"private footage accepted":false,"shots redrawn after one line changes":1}
+protocol: 4
+results: [{"exit":0,"path":"quality/tests/probe_studio.py","stderr":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"e2fc2073af3e7428af84d3bc34ae806865a93a4c09af0ab83c39006194d1c199"}]
+
+2027-01-01T23:32:41+00:00 · handoff
+actor: Claude
+change: Keyboard focus stays in place after each redraw; founder handoff; acceptance matrix brought up to date
+decision: One handoff page holds open items, older files point to it
+goal: Prepare the release and hand over
+limits: Not tried with a screen reader, Safari, a real phone or a real provider. Demos not watched at normal speed with sound
+next: Owner decisions, then connect a first real provider
+open: See founder/HANDOFF.md, sections Not finished and Owner decisions
+resume: Read founder/HANDOFF.md
+why: Real key presses showed focus jumping to the top of the page, and older founder files disagreed with the current state
+
+2027-01-01T23:32:41+00:00 · scan
+README.md, apps/creative_studio/web/studio/app.js, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, founder/HANDOFF.md, founder/NEXT_STEPS.md, founder/REMAINING_BLOCKERS.md, quality/ACCEPTANCE_MATRIX.md
+
 2027-01-01T23:19:38+00:00 · test
 exit: 0
 id: REQ-1

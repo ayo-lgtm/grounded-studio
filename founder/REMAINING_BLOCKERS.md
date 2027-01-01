@@ -1,5 +1,7 @@
 # Remaining Blockers
 
+**2027-01-01:** the current list is in [the handoff](HANDOFF.md). The tables below are kept as a dated record.
+
 **Last Updated:** 2026-12-25 (post blocker-fix & Director's Room redesign)
 
 ## Resolved in This Pass

@@ -29,6 +29,20 @@ function h(tag, props = {}, ...kids) {
   return el;
 }
 const btn = (text, onclick, cls = "", props = {}) => h("button", { type: "button", class: "btn " + cls, onclick: guard(onclick), ...props }, text);
+// Redrawing removes the control someone is using. Put keyboard focus back on the same control, or on its nearest neighbour.
+let lastFocus = null;
+addEventListener("focusin", e => { lastFocus = e.target; });
+addEventListener("pointerdown", () => { lastFocus = null; }, true);
+const controls = box => [...box.querySelectorAll("a[href],button,input,select,textarea,summary")];
+const called = e => e.tagName + (e.getAttribute("aria-label") || e.labels?.[0]?.textContent || e.textContent);
+function swap(box, kids) {
+  const now = document.activeElement, was = box.contains(now) ? now : now === document.body && lastFocus && box.contains(lastFocus) ? lastFocus : null;
+  const at = was ? controls(box).indexOf(was) : -1, name = was && called(was);
+  box.replaceChildren(...kids);
+  if (at < 0) return;
+  const open = controls(box).map((e, i) => ({ e, far: Math.abs(i - at) - (called(e) === name ? 1e3 : 0) })).filter(x => !x.e.disabled).sort((a, b) => a.far - b.far);
+  open[0]?.e.focus({ preventScroll: true });
+}
 const field = (label, control, hint) => h("label", { class: "f" }, label, hint && h("span", { class: "hint" }, hint), control);
 const select = (value, options, onchange, props = {}) => h("select", { onchange: e => onchange(e.target.value), ...props }, Object.entries(options).map(([k, v]) => h("option", { value: k, selected: k === String(value) }, v)));
 const clone = x => structuredClone(x);
@@ -238,14 +252,14 @@ async function workspace(id) {
 
   function drawBar() {
     const busy = job && ["queued", "running"].includes(job.state), n = changed().size, ex = shown();
-    bar.replaceChildren(...[h("div", { class: "row between" },
+    swap(bar, [h("div", { class: "row between" },
       h("div", { class: "row" }, btn("Undo", () => travel(undo, redo, "Undid a change"), "", { disabled: !undo.length }), btn("Redo", () => travel(redo, undo, "Redid a change"), "", { disabled: !redo.length }), btn("Add a shot", () => { const s = { id: "shot_" + Math.random().toString(36).slice(2, 10), purpose: "Show", line: "Say one clear thing here.", scene: { type: "kinetic", tone: "light" }, hold: 2, locked: false, enter: "cut", leave: "cut", source: "" }; change("Added a shot", d => d.shots.splice(d.shots.findIndex(x => x.id === sel) + 1, 0, s)); choose(s.id); })),
       busy ? btn("Cancel render", async () => { job = await send("DELETE", `/jobs/${job.id}`); }) : h("div", { class: "row" }, h("span", { class: "small dim" }, !pf || checking ? "Checking what changed" : n ? `${n} of ${plural(doc.shots.length, "shot")} changed. About ${pf.est_seconds} s, $${pf.est_cost_usd.toFixed(2)}.` : stale() && ex ? "Order or sound changed. A few seconds to update." : ex ? "Preview is up to date." : ""), btn(ex ? "Update preview" : "Make preview", () => render("draft"), checking || stale() || !ex ? "key" : "", { disabled: !pf || checking || (!!ex && !stale()) }))),
       busy && progress(job), job?.state === "failed" && h("div", { class: "note err row between" }, h("span", {}, job.error), btn("Try again", () => render(job.quality, job.aspect)))].filter(Boolean));
   }
   function drawStrip() {
     const dirty = pf ? changed() : new Set(), left = strip.scrollLeft;
-    strip.replaceChildren(...doc.shots.map((s, i) => { const d = pf?.shots.find(x => x.id === s.id)?.duration; return h("button", { type: "button", class: "shot" + (dirty.has(s.id) ? " dirty" : ""), style: `--d:${(d || 3) * 34}`, "aria-pressed": String(s.id === sel), onclick: () => choose(s.id), "aria-label": `Shot ${i + 1}, ${s.purpose}${dirty.has(s.id) ? ", changed since the preview" : ""}. ${s.line}` }, h("b", {}, `${i + 1}. ${s.purpose}${d ? ` · ${d.toFixed(1)} s` : ""}`), h("span", {}, s.line || "No narration")); }));
+    swap(strip, doc.shots.map((s, i) => { const d = pf?.shots.find(x => x.id === s.id)?.duration; return h("button", { type: "button", class: "shot" + (dirty.has(s.id) ? " dirty" : ""), style: `--d:${(d || 3) * 34}`, "aria-pressed": String(s.id === sel), onclick: () => choose(s.id), "aria-label": `Shot ${i + 1}, ${s.purpose}${dirty.has(s.id) ? ", changed since the preview" : ""}. ${s.line}` }, h("b", {}, `${i + 1}. ${s.purpose}${d ? ` · ${d.toFixed(1)} s` : ""}`), h("span", {}, s.line || "No narration")); }));
     strip.scrollLeft = left;
   }
   const names = ["Shot", "Layers", "Script", "Sound", "Look", "Helpers", "Versions", "Export"];
@@ -376,7 +390,7 @@ async function workspace(id) {
       onpointerdown: e => { e.preventDefault(); grip.focus(); grip.setPointerCapture(e.pointerId); const r = guide.getBoundingClientRect(), dx = at.x - (e.clientX - r.left) / r.width, dy = at.y - (e.clientY - r.top) / r.height; grip.onpointermove = m => { at.x = Math.min(1, Math.max(0, (m.clientX - r.left) / r.width + dx)); at.y = Math.min(1, Math.max(0, (m.clientY - r.top) / r.height + dy)); place(); }; grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; put(); drawPanel(); }; } });
     place(); guide.append(grip);
   }
-  function drawPanel() { const top = panel.scrollTop; panel.replaceChildren(...panels[tab]().flat(9).filter(Boolean)); panel.scrollTop = top; }
+  function drawPanel() { const top = panel.scrollTop; swap(panel, panels[tab]().flat(9).filter(Boolean)); panel.scrollTop = top; }
   function drawAll() { if (!doc.shots.some(s => s.id === sel)) sel = doc.shots[0].id; drawTabs(); drawStrip(); drawBar(); drawPanel(); drawGuide(); src(); }
   const keys = e => { const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== "range"; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); e.shiftKey ? travel(redo, undo, "Redid a change") : travel(undo, redo, "Undid a change"); } else if (e.key === " " && !typing && !/^(BUTTON|A|SUMMARY|VIDEO)$/.test(e.target.tagName) && shown()) { e.preventDefault(); guard(toggle)(); } };
   addEventListener("keydown", keys); onLeave(() => { alive = false; removeEventListener("keydown", keys); cancelAnimationFrame(raf); video.pause(); W.save = null; W.dirty = false; if (still.src) URL.revokeObjectURL(still.src); });
