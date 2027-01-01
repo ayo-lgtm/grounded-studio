@@ -44,6 +44,31 @@ jobs:
           GROUNDED_SKILLS_ROOT: skills
         run: python -m unittest discover -s apps/api/tests -p "test_*.py" -v
 
+  creative-studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg and drawing libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg libegl1 libgl1 libfontconfig1
+      - name: Install dependencies
+        run: pip install -r apps/creative_studio/requirements.txt -r requirements-test.txt
+      - name: The drawing library must load, so the tests below cannot skip themselves
+        run: python -c "import skia, numpy; print(skia.__version__)"
+      - name: Plan, edit, render, reuse, recover and inspect
+        env:
+          PYTHONPATH: apps/engine:.
+        run: |
+          python -m unittest apps.engine.tests.test_production -v
+          python -m unittest apps.creative_studio.tests.test_studio_api apps.creative_studio.tests.test_creative_studio_app -v
+      - name: Provider gateway tests
+        env:
+          PYTHONPATH: apps/engine:services:.
+        run: python -m unittest discover -s services/byok_gateway/tests -p "test_*.py" -v
+
   end-to-end:
     runs-on: ubuntu-latest
     timeout-minutes: 25

@@ -1,0 +1,29 @@
+# Acceptance matrix
+
+The one living list of what the Creative Studio must do and how we know. Last updated 2027-01-01.
+
+Status words: **verified** (ran and checked, evidence named), **partial** (some of it works), **blocked** (waiting on something outside the code), **missing** (not built).
+Nothing here means a person approved the video. Watching at normal speed with sound is still Ayo's call.
+
+| ID | What you see | When it fails | Code | Test or evidence | Status |
+|---|---|---|---|---|---|
+| A1 | `python studio.py` opens the studio; `--check` names anything missing | Prints what to install and how | `studio.py` | `--check` run on Windows 11, 2027-01-01 | verified on Windows; Mac and Linux not tried |
+| A2 | Create an ad from a brief, brand, audience, channel, length and budget | Says which answer is missing | `web/studio/app.js`, `studio_api.py` | Browser run 2027-01-01; `test_studio_api` | verified |
+| A3 | Three openings that make different arguments | A brand without facts asks for one, never invents | `production/planner.py`, `brands.py` | `test_three_openings_differ_in_argument_and_picture` | verified |
+| A4 | Narration recorded on this computer, captions follow each word | Warns and uses estimated times | `production/voice.py` | Word times checked against pauses, within about 0.1 s | verified on Windows voices only |
+| A5 | Play, scrub, pick a shot, edit, undo, redo, autosave | An older window is refused, nothing is lost | `app.js`, `production/store.py` | Browser run; `test_conflicting_save_is_refused_and_restore_works` | partial: redo and the conflict dialog not yet tried by hand |
+| A6 | Changing one line or shot redraws only that shot | Status line says how many changed | `production/pipeline.py` | `test_edit_rerenders_only_the_changed_shot`, REQ-1 | verified |
+| A7 | Full-quality vertical MP4 with sound, plus captions, cover, copy, manifest, rights | Failed checks block the export and say why | `pipeline.py`, `verify.py` | In-app export 2027-01-01, all file checks pass | verified |
+| A8 | Square, portrait and wide versions | As above | `pipeline.py`, `scenes.py` | `test_every_shape_passes_inspection` (end card only) | partial: other scenes not reviewed in these shapes |
+| A9 | Interrupted render resumes; cancel leaves nothing behind | Stops after repeated failures | `pipeline.py` | `test_interrupted_job_resumes...`, `test_cancel_leaves_no_partial_files` | verified |
+| A10 | Upload footage in pieces, resume, state your rights | Refuses files that are not video | `store.py`, `studio_api.py` | `test_upload_resumes_and_refuses_fake_video` | verified by test; not tried in the browser |
+| A11 | Private briefing footage never enters this studio, even as an unused reference | Refused on save, preview and render | `store.check_boundary` | `test_private_asset_cannot_be_used`, REQ-1 | verified |
+| A12 | Other websites cannot drive the studio | 403 | `studio_api.local_only` | `test_other_sites_and_hosts_are_refused` | verified |
+| A13 | Works on a phone-sized screen | | `app.css` | 390 px emulated, no sideways scroll | partial: 320 and 768 px and real phones not tried |
+| B1 | Advanced editor: layers, keyframes, caption word timing, masks | | | | missing |
+| B2 | Settings, Providers: connect, test and price paid services | | `services/byok_gateway` exists | 3 gateway tests, mocked | partial: gateway only, no screen |
+| B3 | Campaigns, platform presets, calendar, tracked links, upload kits, results import | | | | missing |
+| B4 | Callable skills library and resource register | | `skills/`, `architecture/integrations` | | partial |
+| B5 | Six demo projects | | | Popmiles only | partial |
+| B6 | AWS Ohio deployment and GPU use | | `infra/aws` | Quota case 179820197800523 | blocked |
+| B7 | Live paid video generation | | | No key, no approved budget | blocked |

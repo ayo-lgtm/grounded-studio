@@ -107,7 +107,8 @@ class SuspendIn(BaseModel):
     suspended: bool
 
 
-def create_app(work_dir: Path | None = None) -> FastAPI:
+def create_app(work_dir: Path | None = None, studio_dir: Path | None = None) -> FastAPI:
+    """With ``studio_dir`` the working studio is served at / and the earlier Director's Room moves to /directors-room."""
     out_root = work_dir or WORK_DIR
     out_root.mkdir(parents=True, exist_ok=True)
     registry = ModelRegistry()
@@ -123,7 +124,24 @@ def create_app(work_dir: Path | None = None) -> FastAPI:
     timeline.add_clip(TimelineClip("au_01", "audio", "voice.wav", 0.0, 9.0, label="Narration Track"))
     timeline.add_clip(TimelineClip("sb_01", "subtitle", "captions.ass", 0.0, 9.0, label="Word-Synced Captions"))
 
-    app = FastAPI(title="Grounded Studio Creative Workspace", version="1.0.0", docs_url=None, redoc_url=None)
+    from contextlib import asynccontextmanager
+
+    studio = store = runner = None
+    if studio_dir is not None:
+        from .studio_api import build
+
+        studio, store, runner = build(studio_dir)
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        yield
+        if runner and store:
+            runner.close()
+            store.close()
+        orchestrator.conn.close()
+        ledger.conn.close()
+
+    app = FastAPI(title="Grounded Studio Creative Workspace", version="1.0.0", docs_url=None, redoc_url=None, lifespan=lifespan)
 
     @app.middleware("http")
     async def security_headers(request, call_next):
@@ -137,7 +155,22 @@ def create_app(work_dir: Path | None = None) -> FastAPI:
         )
         return resp
 
-    @app.get("/")
+    if studio is not None:
+        app.include_router(studio)
+
+        @app.get("/")
+        def home_ui():
+            return FileResponse(WEB_DIR / "studio" / "index.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+        @app.get("/studio/{name}")
+        def studio_file(name: str):
+            kinds = {"app.js": "text/javascript", "app.css": "text/css", "Archivo.ttf": "font/ttf", "AtkinsonNext.ttf": "font/ttf"}
+            if name not in kinds:
+                raise HTTPException(404, "not found")
+            folder = WEB_DIR / "studio" if name.startswith("app.") else Path(__file__).resolve().parents[1] / "engine/grounded/production/fonts"
+            return FileResponse(folder / name, media_type=kinds[name], headers={"Cache-Control": "no-cache"})
+
+    @app.get("/" if studio is None else "/directors-room")
     def studio_ui():
         return HTMLResponse((WEB_DIR / "index.html").read_text(encoding="utf-8"))
 

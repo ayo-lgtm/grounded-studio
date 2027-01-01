@@ -1,13 +1,13 @@
-Last recorded change: 2026-12-26T05:03:28+00:00
-No product behavior has been linked to a test yet.
+Last recorded change: 2027-01-01T20:59:12+00:00
+All listed local checks passed. Independent review is a separate step.
 Current builder report
-Actor: Builder A
-Change: Added meta-muse (muse-video-2.0 and muse-image-2.0) to services/byok_gateway, registered both in ai/models/registry.json (30 models, sdxl-1.0 fallback), wired optional loopback-only BYOK mode in apps/creative_studio/server.py via grounded.net.post_json, updated index.html and founder docs
-Decision: Keep Meta Muse 2 strictly inside services/byok_gateway and never mix with confidential briefings
-Goal: Add Meta Muse 2 BYOK provider support
-Limits: Loopback mock verified only; no live MODEL_API_KEY in devbox yet; Meta API retains data for 30 days (not ZDR) so isolated from confidential briefings
-Next: Save MODEL_API_KEY via credential card and run one 4-5s live smoke test (~$0.32-$0.40)
-Open: AWS GPU Quota Case 179820197800523 pending; awaiting user MODEL_API_KEY via credential card for live smoke test
-Resume: Check services/byok_gateway/providers.py, ai/models/registry.json, and apps/creative_studio/server.py
-Why: Allow founder to generate live AI videos using their own Meta Model API key inside budget caps without weakening offline/privacy boundaries
-Latest file changes: ai/models/registry.json, apps/creative_studio/server.py, apps/creative_studio/web/index.html, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, founder/WHAT_CHANGED.md, services/byok_gateway/providers.py, services/byok_gateway/server.py, services/byok_gateway/tests/test_byok_gateway.py
+Actor: Claude
+Change: Added studio.py, the local ad renderer, the studio API and screens, tests, a CI job and the acceptance matrix
+Decision: May I download a better local voice?
+Goal: Make a finished ad on this computer without a paid service
+Limits: Checked on Windows 11 with Windows voices. Nobody has watched the ad at normal speed with sound yet. CI has not run.
+Next: Advanced editing and the provider screen
+Open: Windows voice terms for paid ads, a better local voice, advanced editor, provider screen, campaign tools, five more demos
+Resume: Read quality/ACCEPTANCE_MATRIX.md, run python studio.py --check, then the tests in test_production.py
+Why: The earlier studio reported success without making a usable ad
+Latest file changes: .github/workflows/engine-tests.yml, README.md, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/production/store.py, apps/engine/grounded/production/verify.py, apps/engine/tests/test_production.py, architecture/integrations/CREATIVE_STUDIO_RESOURCES.md, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, product-knowledge/07-PROJECT-MEMORY/DECISIONS.md, product-knowledge/12-ORIGINAL-INTENT/requirements.json, quality/ACCEPTANCE_MATRIX.md, quality/tests/probe_studio.py

@@ -15,42 +15,42 @@ class CreativeStudioAppTests(unittest.TestCase):
     def test_api_endpoints_split_reorder_license_and_webm(self):
         with tempfile.TemporaryDirectory() as tmp:
             app = create_app(Path(tmp))
-            client = TestClient(app)
-            self.assertEqual(client.get("/").status_code, 200)
-            self.assertEqual(client.get("/landing").status_code, 200)
-            ov = client.get("/api/creative/overview").json()
-            self.assertEqual(ov["stage_count"], 35)
-            self.assertIn(ov["tts_engine"], {"kokoro", "piper", "espeak-ng", "fallback-tone"})
+            with TestClient(app) as client:
+                self.assertEqual(client.get("/").status_code, 200)
+                self.assertEqual(client.get("/landing").status_code, 200)
+                ov = client.get("/api/creative/overview").json()
+                self.assertEqual(ov["stage_count"], 35)
+                self.assertIn(ov["tts_engine"], {"kokoro", "piper", "espeak-ng", "fallback-tone"})
 
-            # Strict commercial licensing blocks conditional model until acknowledged
-            blocked = client.post(
-                "/api/creative/route",
-                json={"prompt": "ad", "mode": "custom", "preferred_model_id": "ltx-video-2b", "commercial": True, "acknowledge_conditional_licenses": False},
-            )
-            self.assertEqual(blocked.status_code, 400)
-            allowed = client.post(
-                "/api/creative/route",
-                json={"prompt": "ad", "mode": "custom", "preferred_model_id": "ltx-video-2b", "commercial": True, "acknowledge_conditional_licenses": True},
-            )
-            self.assertEqual(allowed.status_code, 200)
+                # Strict commercial licensing blocks conditional model until acknowledged
+                blocked = client.post(
+                    "/api/creative/route",
+                    json={"prompt": "ad", "mode": "custom", "preferred_model_id": "ltx-video-2b", "commercial": True, "acknowledge_conditional_licenses": False},
+                )
+                self.assertEqual(blocked.status_code, 400)
+                allowed = client.post(
+                    "/api/creative/route",
+                    json={"prompt": "ad", "mode": "custom", "preferred_model_id": "ltx-video-2b", "commercial": True, "acknowledge_conditional_licenses": True},
+                )
+                self.assertEqual(allowed.status_code, 200)
 
-            # Split & reorder timeline endpoints
-            spl = client.post("/api/creative/timeline/split", json={"clip_id": "sc_01", "at_offset_sec": 1.5})
-            self.assertEqual(spl.status_code, 200)
-            ids = [c["clip_id"] for c in spl.json()["timeline"]["tracks"]["video"]]
-            self.assertEqual(len(ids), 4)
-            reo = client.post("/api/creative/timeline/reorder", json={"ordered_ids": list(reversed(ids))})
-            self.assertEqual(reo.status_code, 200)
-            self.assertTrue(client.post("/api/creative/timeline/undo").json()["undone"])
+                # Split & reorder timeline endpoints
+                spl = client.post("/api/creative/timeline/split", json={"clip_id": "sc_01", "at_offset_sec": 1.5})
+                self.assertEqual(spl.status_code, 200)
+                ids = [c["clip_id"] for c in spl.json()["timeline"]["tracks"]["video"]]
+                self.assertEqual(len(ids), 4)
+                reo = client.post("/api/creative/timeline/reorder", json={"ordered_ids": list(reversed(ids))})
+                self.assertEqual(reo.status_code, 200)
+                self.assertTrue(client.post("/api/creative/timeline/undo").json()["undone"])
 
-            # Workflow, ads, kill switch
-            wf = client.post("/api/creative/workflow/run").json()
-            self.assertEqual(len(wf["execution"]["completed_nodes"]), 10)
-            ad = client.post("/api/creative/ads/plan", json={"brand_key": "lexura", "duration_sec": 15}).json()
-            self.assertEqual(ad["brand"], "Lexura")
-            sus = client.post("/api/creative/finops/suspend", json={"suspended": True}).json()
-            self.assertTrue(sus["emergency_suspend"])
-            client.post("/api/creative/finops/suspend", json={"suspended": False})
+                # Workflow, ads, kill switch
+                wf = client.post("/api/creative/workflow/run").json()
+                self.assertEqual(len(wf["execution"]["completed_nodes"]), 10)
+                ad = client.post("/api/creative/ads/plan", json={"brand_key": "lexura", "duration_sec": 15}).json()
+                self.assertEqual(ad["brand"], "Lexura")
+                sus = client.post("/api/creative/finops/suspend", json={"suspended": True}).json()
+                self.assertTrue(sus["emergency_suspend"])
+                client.post("/api/creative/finops/suspend", json={"suspended": False})
 
     def test_playwright_directors_room_and_inline_webm_playback(self):
         try:

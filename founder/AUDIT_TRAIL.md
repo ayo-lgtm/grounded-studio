@@ -29,3 +29,11 @@
 - Added `meta-muse` (`muse-video-2.0` & `muse-image-2.0`) to `services/byok_gateway/{providers,server}.py` and `ai/models/registry.json` (`30` total models, `sdxl-1.0` fallback).
 - Added optional loopback-only BYOK execution path in `apps/creative_studio/server.py` strictly via `grounded.net.post_json()`, plus `BYOK (Muse 2 / External)` option and 30-day retention note in `apps/creative_studio/web/index.html`.
 - Verified `services/byok_gateway/tests` (3/3 including loopback mock of `GET /v1/videos?limit=1`, `POST /v1/images/generations`, async `POST /v1/videos` -> poll -> download, and spend cap enforcement). Live Meta API inference awaits user `MODEL_API_KEY`.
+
+## 2027-01-01 (Pass 6 — A working local ad studio)
+- Checked every branch. `main` already contains PR 10. Three other branches each hold one commit that appears, from its title, to be an earlier copy of merged work; they were not compared line by line. Nothing was merged, closed or deleted.
+- Added `python studio.py`: brief, three openings, editing, preview, export. Made a 27 second Popmiles ad at $0.
+- Tests found and fixed: a sound mix crash on some lengths, a blank first frame, and private footage still being referenced by unused parts of a project.
+- Older Director's Room test failed on Windows because its databases were left open. Fixed.
+- An uncommitted FounderLoop entry (number 13) was discarded by mistake during clean-up, which stopped the audit check. It was rebuilt and matches the recorded fingerprint exactly. The anchor was not reset.
+- Line endings are now fixed to LF, so the audit gives the same result on Windows and Linux.

@@ -9,6 +9,18 @@ Get back a **reusable briefing object**: narrated walkthrough, slides, chapters,
 
 This repository holds the product spec, the skill contracts, and the implementation in `apps/`.
 
+## Make an ad on your computer
+
+The Creative Studio is separate from private briefings. It makes ads and never touches briefing material.
+It needs Python 3.12 and FFmpeg, and calls no paid service.
+
+```
+python studio.py --setup    # first time
+python studio.py            # opens http://127.0.0.1:8710
+```
+
+`python studio.py --check` says what is missing. What works today is in [quality/ACCEPTANCE_MATRIX.md](quality/ACCEPTANCE_MATRIX.md).
+
 ## Why this exists
 
 People at work repeat the same communication every week:

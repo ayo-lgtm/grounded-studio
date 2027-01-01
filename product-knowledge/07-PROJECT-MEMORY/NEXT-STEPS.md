@@ -1,2 +1,2 @@
-No product behavior has been linked to a test yet.
-Save MODEL_API_KEY via credential card and run one 4-5s live smoke test (~$0.32-$0.40)
+All listed local checks passed. Independent review is a separate step.
+Advanced editing and the provider screen

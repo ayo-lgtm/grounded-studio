@@ -1,10 +1,13 @@
 # Grounded Studio — Current Status
 
-**Last Updated:** 2026-12-26 (Pass 5 — Meta Muse 2 BYOK adapter & loopback Studio wiring on `main`)  
+**Last Updated:** 2027-01-01 (Pass 6 — working local ad studio, on `feat/local-ad-studio`)  
 **Governance:** FounderLoop 1.0 (`MY-PRODUCT.html`) + `scripts/verify_platform_governance.py`  
 **UI Design Model:** **The Director's Room** ([`product/design/DESIGN_MENTAL_MODEL.md`](../product/design/DESIGN_MENTAL_MODEL.md)) — warm obsidian/jade/amber glass theater matching `apps/api/app/room.html`
 
-## Completed Capabilities
+## Newest: the local ad studio
+Run `python studio.py`. It makes a finished vertical ad with motion, narration and captions at no cost. What is verified, partial, blocked and missing is listed in [the acceptance matrix](../quality/ACCEPTANCE_MATRIX.md), which overrides older claims below.
+
+## Earlier work, as recorded at the time
 - **PR #10 CI & Runtime Fixes:** `creative_video.py` routed through `grounded.net.request_bytes()` (privacy scan 7/7 PASS); `motion_studio.py` unbounded `apad` deadlock fixed for FFmpeg 6.1.1; `pyflakes` CI check clean; `.gitignore` anchored to `/models/` so `ai/models/registry.json` is tracked in git and included in CI & Docker builds.
 - **Core Creative Engine (`apps/engine/grounded/creative/`):** 35 checkpointed stages, 15 states, 30-model registry (incl. Meta Muse Video 2.0 & Muse Image 2.0 BYOK entries) with **strict commercial license enforcement by default**, 8-mode router + NL budget solver, FinOps `BudgetLedger` + kill switch, `CharacterBible` + continuity checker, 21 camera moves + 12-principle choreography, articulated 2D animator + motion retargeter, neural-first TTS (`Kokoro`/`Piper` → `espeak-ng`) + procedural Foley + `-14 LUFS` + SRT/VTT/ASS captions + **VP8/Opus WebM preview transcoding**, multi-track timeline (`split`, `reorder`, localized NL edits, undo/redo), false-animation QA detector, advertising & shorts studios, and 18-node DAG workflows.
 - **Real Blender 3D Verified:** Blender 4.0.2 headless render (`--factory-startup --disable-autoexec`) produced `quality/generated-samples/test11_blender_3d.mp4` (`24,248 bytes`).

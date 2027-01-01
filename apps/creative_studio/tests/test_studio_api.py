@@ -1,0 +1,101 @@
+"""HTTP tests for the local studio: the guided path, and the ways it must refuse."""
+import copy
+import importlib.util
+import io
+import shutil
+import tempfile
+import time
+import unittest
+import zipfile
+from pathlib import Path
+from unittest import mock
+
+from fastapi.testclient import TestClient
+
+READY = bool(shutil.which("ffmpeg") and importlib.util.find_spec("skia"))
+BASE = "http://127.0.0.1:8710"
+
+
+@unittest.skipUnless(READY, "needs ffmpeg and skia-python")
+class StudioApiTest(unittest.TestCase):
+    def setUp(self):
+        from apps.creative_studio.server import create_app
+        from apps.engine.tests.test_production import fake_speak
+        from grounded.production import voice
+        tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(tmp.cleanup)
+        label = {"id": "test", "label": "Test voice", "rights": "test only", "engine": "test"}
+        for p in (mock.patch.object(voice, "speak", fake_speak), mock.patch.object(voice, "resolve", lambda v: label), mock.patch.object(voice, "available", lambda: [label])):
+            p.start()
+            self.addCleanup(p.stop)
+        self.app = create_app(Path(tmp.name) / "old", studio_dir=Path(tmp.name) / "studio")
+        ctx = TestClient(self.app, base_url=BASE)
+        self.c = ctx.__enter__()
+        self.addCleanup(ctx.__exit__, None, None, None)
+
+    def make(self, **kw):
+        a = self.c.post("/api/studio/assets/samples").json()
+        r = self.c.post("/api/studio/projects", json={"name": "API ad", "brand_id": "popmiles", "brief": {"duration": 8, "asset_id": a["screen"], "cta": "Start free"}, **kw})
+        self.assertEqual(r.status_code, 201, r.text)
+        return r.json()
+
+    def finish(self, job):
+        end = time.time() + 90
+        while job["state"] in ("queued", "running") and time.time() < end:
+            time.sleep(0.1)
+            job = self.c.get(f"/api/studio/jobs/{job['id']}").json()
+        self.assertEqual(job["state"], "completed", job["error"])
+        return job
+
+    def test_pages(self):
+        self.assertIn("Grounded Studio", self.c.get("/").text)
+        self.assertEqual(self.c.get("/directors-room").status_code, 200)
+        for f in ("app.js", "app.css", "Archivo.ttf"):
+            self.assertEqual(self.c.get(f"/studio/{f}").status_code, 200)
+        self.assertEqual(self.c.get("/studio/index.html").status_code, 404)
+
+    def test_other_sites_and_hosts_are_refused(self):
+        self.assertEqual(self.c.get("/api/studio/home", headers={"Host": "evil.example"}).status_code, 403)
+        body = {"name": "x", "size": 5, "rights": "own"}
+        self.assertEqual(self.c.post("/api/studio/uploads", json=body, headers={"Origin": "https://evil.example"}).status_code, 403)
+        self.assertEqual(self.c.post("/api/studio/uploads", json=body, headers={"Sec-Fetch-Site": "cross-site"}).status_code, 403)
+        self.assertEqual(self.c.post("/api/studio/uploads", json=body, headers={"Origin": BASE}).status_code, 201)
+
+    def test_brand_without_facts_needs_a_promise(self):
+        r = self.c.post("/api/studio/projects", json={"name": "L", "brand_id": "lexura", "brief": {}})
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("will not invent", r.json()["detail"])
+
+    def test_make_edit_export_and_download(self):
+        p = self.make()
+        url = f"/api/studio/projects/{p['id']}"
+        doc = copy.deepcopy(p["doc"])
+        doc["shots"] = [doc["shots"][0], doc["shots"][-1]]
+        saved = self.c.put(url, json={"doc": doc, "base": 1, "note": "Shorter"})
+        self.assertEqual(saved.json()["revision"], 2)
+        self.assertEqual(self.c.put(url, json={"doc": doc, "base": 1}).status_code, 409)
+        still = self.c.post("/api/studio/frame", json={"doc": doc, "shot_id": doc["shots"][0]["id"], "t": 1})
+        self.assertEqual((still.status_code, still.content[:2]), (200, b"\xff\xd8"))
+        job = self.finish(self.c.post(f"{url}/render", json={"quality": "draft"}).json())
+        ex = f"/api/studio/exports/{job['export_id']}"
+        part = self.c.get(f"{ex}/video.mp4", headers={"Range": "bytes=0-99"})
+        self.assertEqual((part.status_code, len(part.content)), (206, 100))
+        self.assertEqual(self.c.get(f"{ex}/../../studio.db").status_code, 404)
+        names = zipfile.ZipFile(io.BytesIO(self.c.get(f"{ex}/kit.zip").content)).namelist()
+        self.assertEqual(len(names), 7)
+        doc["shots"][0]["line"] = "Something new to say."
+        plan = self.c.post(f"{url}/preflight", json={"doc": doc, "quality": "draft"}).json()
+        self.assertEqual((plan["render"], plan["reuse"], plan["est_cost_usd"]), (1, 1, 0))
+        back = self.c.post(f"{url}/restore", json={"revision": 1, "base": 2}).json()
+        self.assertEqual((back["revision"], len(back["doc"]["shots"])), (3, len(p["doc"]["shots"])))
+        twin = self.c.post(f"{url}/duplicate").json()
+        self.assertNotEqual(twin["id"], p["id"])
+        self.c.post(f"{url}/archive")
+        home = self.c.get("/api/studio/home").json()
+        self.assertEqual(([x["id"] for x in home["projects"]], [x["id"] for x in home["archived"]]), ([twin["id"]], [p["id"]]))
+        self.assertEqual(self.c.delete(url).status_code, 200)
+        self.assertEqual(self.c.get(f"{ex}/video.mp4").status_code, 404)
+
+
+if __name__ == "__main__":
+    unittest.main()

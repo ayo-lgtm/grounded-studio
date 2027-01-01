@@ -1,0 +1,90 @@
+"""Brand kits. Every fact a planner may say carries its source and the date it was checked.
+
+Names, colours and the Popmiles mark come from the founder's own product
+repositories. Popmiles was called Heft and CaughtFirst was called TrueTag.
+"""
+from __future__ import annotations
+
+import copy
+import re
+from typing import Any
+
+CHECKED = "2027-01-01"
+
+KITS: dict[str, dict[str, Any]] = {
+    "popmiles": {
+        "id": "popmiles", "name": "Popmiles", "font": "archivo",
+        "palette": {"ink": "#15191c", "paper": "#f6f7f8", "muted": "#545c62", "accent": "#c4261b"},
+        "tagline": "Your pace. Your promise.",
+        "descriptor": "Workouts and meals that fit the day you have",
+        "promise": "Popmiles plans workouts around your equipment and your time",
+        "logo": {"width": 12, "strokes": [
+            {"color": "#22282c", "ops": [["M", 21.5, 89], ["L", 21.5, 45.5], ["A", 50, 45.5, 28.5, 180, 270]]},
+            {"color": "#c4261b", "ops": [["M", 38.5, 89], ["L", 38.5, 45.5], ["A", 50, 45.5, 11.5, 180, 270]]}]},
+        "pronounce": {"Popmiles": "Pop miles"},
+        "facts": [
+            {"id": "equipment", "say": "Tick what you have. A full rack, a chair, or a bag of rice.", "label": "Use what you have",
+             "show": "screen", "source": "Popmiles public FAQ: Do I need a gym?"},
+            {"id": "progress", "say": "Hit every rep, and the weight goes up next time.", "label": "A rule you can read",
+             "show": "squat", "source": "Popmiles public FAQ: How does Popmiles pick my weights?"},
+            {"id": "meals", "say": "Then get meal ideas from the kitchens you choose.", "label": "Meals you choose",
+             "show": "stir", "source": "Popmiles public FAQ: Are the meals medical or diet advice?"},
+        ],
+        "offer": "Free to start",
+        "disclaimer": "Meal ideas only. Not medical or diet advice.",
+        "pain": "Your week changed. Your workout plan should change too.",
+        "audience": "People who train around work and family",
+        "banned": ["AI-powered", "crush", "unlock", "journey", "no excuses", "cheat", "lazy", "earn miles", "#1", "best app", "guaranteed"],
+        "voice_note": "Calm, plain and on your side. No exclamation marks, no guilt.",
+    },
+    "lexura": {
+        "id": "lexura", "name": "Lexura", "font": "atkinson",
+        "palette": {"ink": "#141a24", "paper": "#f7f5f0", "muted": "#59606b", "accent": "#1f5f8b"},
+        "tagline": "", "descriptor": "", "promise": "", "logo": None, "pronounce": {"Lexura": "Lex ura"}, "facts": [],
+        "offer": "", "disclaimer": "Not legal advice.", "pain": "", "audience": "",
+        "banned": ["guaranteed", "win your case", "replace your lawyer", "legal advice you can trust"],
+        "voice_note": "Needs verified product facts before it can make claims.",
+    },
+    "caughtfirst": {
+        "id": "caughtfirst", "name": "CaughtFirst", "font": "archivo",
+        "palette": {"ink": "#14181f", "paper": "#f5f6f8", "muted": "#555d69", "accent": "#1c6b4a"},
+        "tagline": "", "descriptor": "Launch checks for software built with AI",
+        "promise": "CaughtFirst checks your code or live site before you launch", "logo": None,
+        "pronounce": {"CaughtFirst": "Caught First"},
+        "facts": [
+            {"id": "evidence", "say": "Each finding shows its evidence.", "label": "Evidence, not a score", "show": "kinetic",
+             "source": "CaughtFirst product vision"},
+            {"id": "gaps", "say": "And it shows what was not checked.", "label": "Gaps stay visible", "show": "kinetic",
+             "source": "CaughtFirst product vision"},
+        ],
+        "offer": "Start with a free check", "disclaimer": "Finds common launch risks in the scope it shows. Not a certification.",
+        "pain": "You built it with AI. Do you know what is unfinished?", "audience": "Founders who build with AI",
+        "banned": ["certified", "compliant", "secure", "finds everything", "barcode", "guaranteed", "most accurate"],
+        "voice_note": "Plain words. Never claim certification or complete coverage.",
+    },
+}
+
+
+def get(brand_id: str) -> dict[str, Any]:
+    if brand_id not in KITS:
+        raise KeyError(f"unknown brand {brand_id}")
+    return copy.deepcopy(KITS[brand_id])
+
+
+def custom(name: str, accent: str = "#2456a6") -> dict[str, Any]:
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", accent):
+        raise ValueError("accent must be a colour like #2456a6")
+    kit = get("lexura")
+    kit.update({"id": "custom", "name": name, "font": "archivo", "pronounce": {}, "disclaimer": "", "banned": ["guaranteed"],
+                "palette": {"ink": "#15191c", "paper": "#f6f7f8", "muted": "#545c62", "accent": accent.lower()}, "voice_note": ""})
+    return kit
+
+
+def claim_problems(text: str, kit: dict[str, Any]) -> list[str]:
+    """Words this brand may not use, and number claims that need evidence."""
+    low = text.lower()
+    found = [f"“{b}” is on {kit['name']}'s do-not-say list" for b in kit.get("banned", [])
+             if re.search(rf"(?<!\w){re.escape(b.lower())}(?!\w)", low)]
+    if re.search(r"\d+\s?%|\b\d+x\b", low):
+        found.append("A number claim needs a source before you publish it")
+    return found

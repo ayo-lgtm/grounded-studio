@@ -1,0 +1,5 @@
+# Everything the local Creative Studio needs. Start it with: python studio.py
+-r ../api/requirements.txt
+skia-python==144.1
+numpy>=1.26,<3
+

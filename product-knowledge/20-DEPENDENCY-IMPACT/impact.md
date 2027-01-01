@@ -1,8 +1,10 @@
 Potential effects of the latest change
-No linked feature found. Check unmapped behavior manually.
-Other files that may be affected: apps/creative_studio/tests/test_creative_studio_app.py, services/byok_gateway/__init__.py
-Check first: apps/creative_studio/tests/test_creative_studio_app.py, services/byok_gateway/tests/test_byok_gateway.py
+REQ-1 · Your first major deliverable must be a working application that can produce a complete advertisement with actual motion, narration, synchronized captions and downloadable video without requiring a paid generation API.
+Try this: Run python studio.py, choose Create an ad, export, then change one line and export again
+Other files that may be affected: apps/creative_studio/tests/test_studio_api.py, apps/engine/grounded/production/samples.py
+Check first: apps/creative_studio/tests/test_studio_api.py, apps/engine/tests/test_production.py, quality/tests/probe_studio.py
 This estimate uses imports and declared links. It never waives a test.
+REQ-1 relies on no declared features · may be affected
 .railway/railway.ts imports railway/iac
 apps/api/app/auth.py imports from __future__
 apps/api/app/auth.py imports from dataclasses
@@ -103,17 +105,38 @@ apps/api/tests/test_upload_validation.py imports from pathlib
 apps/api/tests/test_upload_validation.py imports sys
 apps/api/tests/test_upload_validation.py imports unittest
 apps/creative_studio/server.py imports from __future__
+apps/creative_studio/server.py imports from contextlib
 apps/creative_studio/server.py imports from fastapi
 apps/creative_studio/server.py imports from fastapi.responses
 apps/creative_studio/server.py imports from grounded.creative
 apps/creative_studio/server.py imports from grounded.net
 apps/creative_studio/server.py imports from pathlib
 apps/creative_studio/server.py imports from pydantic
+apps/creative_studio/server.py imports from studio_api
 apps/creative_studio/server.py imports from typing
 apps/creative_studio/server.py imports json
 apps/creative_studio/server.py imports os
 apps/creative_studio/server.py imports time
 apps/creative_studio/server.py imports uuid
+apps/creative_studio/studio_api.py imports copy
+apps/creative_studio/studio_api.py imports from __future__
+apps/creative_studio/studio_api.py imports from fastapi
+apps/creative_studio/studio_api.py imports from fastapi.responses
+apps/creative_studio/studio_api.py imports from grounded.production
+apps/creative_studio/studio_api.py imports from grounded.production
+apps/creative_studio/studio_api.py imports from grounded.production.store
+apps/creative_studio/studio_api.py imports from pathlib
+apps/creative_studio/studio_api.py imports from pydantic
+apps/creative_studio/studio_api.py imports from typing
+apps/creative_studio/studio_api.py imports from urllib.parse
+apps/creative_studio/studio_api.py imports io
+apps/creative_studio/studio_api.py imports json
+apps/creative_studio/studio_api.py imports os
+apps/creative_studio/studio_api.py imports shutil
+apps/creative_studio/studio_api.py imports skia
+apps/creative_studio/studio_api.py imports subprocess
+apps/creative_studio/studio_api.py imports threading
+apps/creative_studio/studio_api.py imports zipfile
 apps/creative_studio/tests/test_creative_studio_app.py imports from apps.creative_studio.server
 apps/creative_studio/tests/test_creative_studio_app.py imports from fastapi.testclient
 apps/creative_studio/tests/test_creative_studio_app.py imports from pathlib
@@ -124,6 +147,20 @@ apps/creative_studio/tests/test_creative_studio_app.py imports threading
 apps/creative_studio/tests/test_creative_studio_app.py imports time
 apps/creative_studio/tests/test_creative_studio_app.py imports unittest
 apps/creative_studio/tests/test_creative_studio_app.py imports uvicorn
+apps/creative_studio/tests/test_studio_api.py imports copy
+apps/creative_studio/tests/test_studio_api.py imports from apps.creative_studio.server
+apps/creative_studio/tests/test_studio_api.py imports from apps.engine.tests.test_production
+apps/creative_studio/tests/test_studio_api.py imports from fastapi.testclient
+apps/creative_studio/tests/test_studio_api.py imports from grounded.production
+apps/creative_studio/tests/test_studio_api.py imports from pathlib
+apps/creative_studio/tests/test_studio_api.py imports from unittest
+apps/creative_studio/tests/test_studio_api.py imports importlib.util
+apps/creative_studio/tests/test_studio_api.py imports io
+apps/creative_studio/tests/test_studio_api.py imports shutil
+apps/creative_studio/tests/test_studio_api.py imports tempfile
+apps/creative_studio/tests/test_studio_api.py imports time
+apps/creative_studio/tests/test_studio_api.py imports unittest
+apps/creative_studio/tests/test_studio_api.py imports zipfile
 apps/engine/grounded/assist.py imports copy
 apps/engine/grounded/assist.py imports from __future__
 apps/engine/grounded/assist.py imports from contracts
@@ -481,6 +518,119 @@ apps/engine/grounded/policy.py imports from urllib.parse
 apps/engine/grounded/policy.py imports ipaddress
 apps/engine/grounded/policy.py imports os
 apps/engine/grounded/policy.py imports re
+apps/engine/grounded/production/brands.py imports copy
+apps/engine/grounded/production/brands.py imports from __future__
+apps/engine/grounded/production/brands.py imports from typing
+apps/engine/grounded/production/brands.py imports re
+apps/engine/grounded/production/character.py imports from None
+apps/engine/grounded/production/character.py imports from __future__
+apps/engine/grounded/production/character.py imports from dataclasses
+apps/engine/grounded/production/character.py imports math
+apps/engine/grounded/production/character.py imports skia
+apps/engine/grounded/production/document.py imports from __future__
+apps/engine/grounded/production/document.py imports from pydantic
+apps/engine/grounded/production/document.py imports from typing
+apps/engine/grounded/production/document.py imports re
+apps/engine/grounded/production/gfx.py imports from __future__
+apps/engine/grounded/production/gfx.py imports from pathlib
+apps/engine/grounded/production/gfx.py imports from typing
+apps/engine/grounded/production/gfx.py imports functools
+apps/engine/grounded/production/gfx.py imports math
+apps/engine/grounded/production/gfx.py imports numpy
+apps/engine/grounded/production/gfx.py imports skia
+apps/engine/grounded/production/pipeline.py imports from None
+apps/engine/grounded/production/pipeline.py imports from __future__
+apps/engine/grounded/production/pipeline.py imports from brands
+apps/engine/grounded/production/pipeline.py imports from concurrent.futures
+apps/engine/grounded/production/pipeline.py imports from pathlib
+apps/engine/grounded/production/pipeline.py imports from segment
+apps/engine/grounded/production/pipeline.py imports from store
+apps/engine/grounded/production/pipeline.py imports from typing
+apps/engine/grounded/production/pipeline.py imports hashlib
+apps/engine/grounded/production/pipeline.py imports json
+apps/engine/grounded/production/pipeline.py imports math
+apps/engine/grounded/production/pipeline.py imports os
+apps/engine/grounded/production/pipeline.py imports re
+apps/engine/grounded/production/pipeline.py imports shutil
+apps/engine/grounded/production/pipeline.py imports skia
+apps/engine/grounded/production/pipeline.py imports subprocess
+apps/engine/grounded/production/pipeline.py imports sys
+apps/engine/grounded/production/pipeline.py imports threading
+apps/engine/grounded/production/pipeline.py imports time
+apps/engine/grounded/production/pipeline.py imports uuid
+apps/engine/grounded/production/planner.py imports from __future__
+apps/engine/grounded/production/planner.py imports from typing
+apps/engine/grounded/production/planner.py imports re
+apps/engine/grounded/production/planner.py imports uuid
+apps/engine/grounded/production/samples.py imports from None
+apps/engine/grounded/production/samples.py imports from None
+apps/engine/grounded/production/samples.py imports from None
+apps/engine/grounded/production/samples.py imports from __future__
+apps/engine/grounded/production/samples.py imports from brands
+apps/engine/grounded/production/samples.py imports from pathlib
+apps/engine/grounded/production/samples.py imports from store
+apps/engine/grounded/production/samples.py imports skia
+apps/engine/grounded/production/samples.py imports subprocess
+apps/engine/grounded/production/scenes.py imports from None
+apps/engine/grounded/production/scenes.py imports from None
+apps/engine/grounded/production/scenes.py imports from __future__
+apps/engine/grounded/production/scenes.py imports from typing
+apps/engine/grounded/production/scenes.py imports functools
+apps/engine/grounded/production/scenes.py imports math
+apps/engine/grounded/production/scenes.py imports skia
+apps/engine/grounded/production/segment.py imports from None
+apps/engine/grounded/production/segment.py imports from None
+apps/engine/grounded/production/segment.py imports from __future__
+apps/engine/grounded/production/segment.py imports from pathlib
+apps/engine/grounded/production/segment.py imports from typing
+apps/engine/grounded/production/segment.py imports json
+apps/engine/grounded/production/segment.py imports numpy
+apps/engine/grounded/production/segment.py imports os
+apps/engine/grounded/production/segment.py imports skia
+apps/engine/grounded/production/segment.py imports subprocess
+apps/engine/grounded/production/segment.py imports sys
+apps/engine/grounded/production/sound.py imports from __future__
+apps/engine/grounded/production/sound.py imports from pathlib
+apps/engine/grounded/production/sound.py imports from typing
+apps/engine/grounded/production/sound.py imports from voice
+apps/engine/grounded/production/sound.py imports json
+apps/engine/grounded/production/sound.py imports numpy
+apps/engine/grounded/production/sound.py imports re
+apps/engine/grounded/production/sound.py imports subprocess
+apps/engine/grounded/production/store.py imports from __future__
+apps/engine/grounded/production/store.py imports from contextlib
+apps/engine/grounded/production/store.py imports from pathlib
+apps/engine/grounded/production/store.py imports from typing
+apps/engine/grounded/production/store.py imports hashlib
+apps/engine/grounded/production/store.py imports json
+apps/engine/grounded/production/store.py imports re
+apps/engine/grounded/production/store.py imports shutil
+apps/engine/grounded/production/store.py imports sqlite3
+apps/engine/grounded/production/store.py imports subprocess
+apps/engine/grounded/production/store.py imports threading
+apps/engine/grounded/production/store.py imports time
+apps/engine/grounded/production/store.py imports uuid
+apps/engine/grounded/production/verify.py imports from __future__
+apps/engine/grounded/production/verify.py imports from pathlib
+apps/engine/grounded/production/verify.py imports from sound
+apps/engine/grounded/production/verify.py imports from typing
+apps/engine/grounded/production/verify.py imports json
+apps/engine/grounded/production/verify.py imports re
+apps/engine/grounded/production/verify.py imports subprocess
+apps/engine/grounded/production/voice.py imports from None
+apps/engine/grounded/production/voice.py imports from __future__
+apps/engine/grounded/production/voice.py imports from pathlib
+apps/engine/grounded/production/voice.py imports from typing
+apps/engine/grounded/production/voice.py imports hashlib
+apps/engine/grounded/production/voice.py imports json
+apps/engine/grounded/production/voice.py imports numpy
+apps/engine/grounded/production/voice.py imports os
+apps/engine/grounded/production/voice.py imports re
+apps/engine/grounded/production/voice.py imports shutil
+apps/engine/grounded/production/voice.py imports subprocess
+apps/engine/grounded/production/voice.py imports sys
+apps/engine/grounded/production/voice.py imports tempfile
+apps/engine/grounded/production/voice.py imports wave
 apps/engine/grounded/providers/base.py imports from __future__
 apps/engine/grounded/providers/base.py imports from dataclasses
 apps/engine/grounded/providers/base.py imports from pathlib
@@ -792,6 +942,19 @@ apps/engine/tests/test_policy_profiles.py imports unittest
 apps/engine/tests/test_privacy_scan.py imports from pathlib
 apps/engine/tests/test_privacy_scan.py imports re
 apps/engine/tests/test_privacy_scan.py imports unittest
+apps/engine/tests/test_production.py imports from grounded.production
+apps/engine/tests/test_production.py imports from grounded.production
+apps/engine/tests/test_production.py imports from pathlib
+apps/engine/tests/test_production.py imports from unittest
+apps/engine/tests/test_production.py imports importlib
+apps/engine/tests/test_production.py imports json
+apps/engine/tests/test_production.py imports numpy
+apps/engine/tests/test_production.py imports shutil
+apps/engine/tests/test_production.py imports subprocess
+apps/engine/tests/test_production.py imports tempfile
+apps/engine/tests/test_production.py imports threading
+apps/engine/tests/test_production.py imports time
+apps/engine/tests/test_production.py imports unittest
 apps/engine/tests/test_providers.py imports from grounded.chat
 apps/engine/tests/test_providers.py imports from grounded.providers
 apps/engine/tests/test_providers.py imports from grounded.providers.base
@@ -953,6 +1116,15 @@ infra/aws/creative/submit.py imports shutil
 infra/aws/creative/submit.py imports uuid
 infra/aws/creative/tests/browser_test.py imports from pathlib
 infra/aws/creative/tests/browser_test.py imports from playwright.sync_api
+quality/tests/probe_studio.py imports contextlib
+quality/tests/probe_studio.py imports from apps.engine.tests.test_production
+quality/tests/probe_studio.py imports from grounded.production
+quality/tests/probe_studio.py imports from pathlib
+quality/tests/probe_studio.py imports from unittest
+quality/tests/probe_studio.py imports json
+quality/tests/probe_studio.py imports sys
+quality/tests/probe_studio.py imports tempfile
+quality/tests/probe_studio.py imports threading
 quality/tests/run_production_benchmarks.py imports from __future__
 quality/tests/run_production_benchmarks.py imports from byok_gateway.providers
 quality/tests/run_production_benchmarks.py imports from byok_gateway.vault
@@ -1032,6 +1204,20 @@ services/byok_gateway/vault.py imports secrets
 services/byok_gateway/vault.py imports sqlite3
 services/byok_gateway/vault.py imports time
 services/byok_gateway/vault.py imports uuid
+studio.py imports argparse
+studio.py imports from __future__
+studio.py imports from apps.creative_studio.server
+studio.py imports from grounded.production
+studio.py imports from pathlib
+studio.py imports importlib.util
+studio.py imports os
+studio.py imports shutil
+studio.py imports socket
+studio.py imports subprocess
+studio.py imports sys
+studio.py imports threading
+studio.py imports uvicorn
+studio.py imports webbrowser
 tests/e2e/stack.py imports from __future__
 tests/e2e/stack.py imports from contextlib
 tests/e2e/stack.py imports from moto.server

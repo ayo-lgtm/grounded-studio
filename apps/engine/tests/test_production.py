@@ -1,0 +1,224 @@
+"""The local ad path: planning, editing, reuse, recovery, media checks. Rendering tests need ffmpeg and skia."""
+import json
+import shutil
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+try:
+    import importlib
+    importlib.import_module("skia")
+    import numpy as np
+    READY = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+except ImportError:
+    READY = False
+
+if READY:
+    from grounded.production import brands, document, pipeline, planner, samples, store, verify, voice
+
+
+def fake_speak(lines, voice_id, rate, pronounce, cache):
+    """A quiet, deterministic stand-in so tests do not depend on a voice being installed."""
+    cache = Path(cache)
+    cache.mkdir(parents=True, exist_ok=True)
+    out = []
+    for line in lines:
+        key = voice.key_for(line, "test", rate, pronounce)
+        secs = round(0.25 * len(line.split()) + 0.1, 3)
+        wav = cache / f"{key}.wav"
+        made = not wav.is_file()
+        if made:
+            t = np.arange(int(secs * voice.RATE)) / voice.RATE
+            voice.write_wav(wav, (0.2 * np.sin(2 * np.pi * 180 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 4 * t))).astype(np.float32))
+        words = [{"word": w, "start": round(0.25 * i, 3), "end": round(0.25 * (i + 1), 3)} for i, w in enumerate(line.split())]
+        out.append({"text": line, "duration": secs, "timing": "exact", "words": words, "key": key, "wav": str(wav), "reused": not made})
+    return out
+
+
+@unittest.skipUnless(READY, "needs ffmpeg and skia-python")
+class ProductionTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.store = store.Store(self.root)
+        for p in (mock.patch.object(voice, "speak", fake_speak),
+                  mock.patch.object(voice, "resolve", lambda v: {"id": "test", "label": "Test voice", "rights": "test only", "engine": "test"})):
+            p.start()
+            self.addCleanup(p.stop)
+        self.addCleanup(self.tmp.cleanup)
+        self.addCleanup(self.store.close)
+
+    def ad(self, brand="popmiles", **brief):
+        a = samples.install(self.store)
+        full = {"channel": "instagram_reels", "duration": 12, "asset_id": a["screen"], "clip_id": a["clip"], "cta": "Start free", **brief}
+        return document.clean(planner.new_ad("Test ad", full, brands.get(brand)))
+
+    def render(self, doc, pid=None, note="edit"):
+        p = self.store.save(pid, doc, self.store.project(pid)["revision"], note) if pid else self.store.create(doc)
+        eid = pipeline.render(self.store, p["id"], p["revision"], "draft", doc["format"]["aspect"], lambda *a: None, threading.Event())
+        row = self.store.one("SELECT * FROM exports WHERE id=?", eid)
+        return p["id"], self.root / "exports" / row["dir"], json.loads(row["evidence"])
+
+    # planning
+    def test_three_openings_differ_in_argument_and_picture(self):
+        hooks = self.ad()["hooks"]
+        self.assertEqual(len({h["line"] for h in hooks}), 3)
+        self.assertEqual(len({json.dumps(h["scene"], sort_keys=True) for h in hooks}), 3)
+
+    def test_planned_claims_carry_sources_and_pass_brand_rules(self):
+        for brand in ("popmiles", "caughtfirst"):
+            doc = self.ad(brand)
+            shown = [s for s in doc["shots"] if s["purpose"] == "Show"]
+            self.assertTrue(shown and all(s["source"] for s in shown))
+            self.assertEqual([p for s in doc["shots"] for p in brands.claim_problems(s["line"], doc["brand"])], [])
+
+    def test_banned_and_numeric_claims_are_flagged(self):
+        kit = brands.get("caughtfirst")
+        self.assertTrue(brands.claim_problems("Certified and 99% accurate", kit))
+        self.assertEqual(brands.claim_problems("Each finding shows its evidence.", kit), [])
+
+    def test_document_rejects_unsafe_values(self):
+        doc = self.ad()
+        for path, bad in ((("shots", 0, "scene", "type"), "shell"), (("shots", 0, "hold"), 1e9), (("format", "fps"), 1000),
+                          (("brand", "palette", "ink"), "red;x"), (("workspace",), "private"), (("shots", 0, "scene", "asset"), "../../etc/passwd")):
+            raw = json.loads(json.dumps(doc))
+            node = raw
+            for k in path[:-1]:
+                node = node[k]
+            node[path[-1]] = bad
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                document.clean(raw)
+
+    # store
+    def test_conflicting_save_is_refused_and_restore_works(self):
+        doc = self.ad()
+        p = self.store.create(doc)
+        first = json.loads(json.dumps(doc))
+        first["shots"][0]["line"] = "First window."
+        self.store.save(p["id"], first, 1, "one")
+        with self.assertRaises(store.Conflict):
+            self.store.save(p["id"], doc, 1, "two")
+        self.assertEqual(self.store.project(p["id"])["doc"]["shots"][0]["line"], "First window.")
+        self.store.save(p["id"], self.store.version(p["id"], 1), 2, "restore")
+        self.assertEqual(self.store.project(p["id"])["doc"], doc)
+
+    def test_upload_resumes_and_refuses_fake_video(self):
+        data = (samples.MEDIA / "screen.mp4").read_bytes()
+        uid = self.store.begin_upload("..\\..\\clip.mp4", len(data), "own", "", False)
+        self.store.append(uid, 0, data[:1000])
+        with self.assertRaises(store.Conflict):
+            self.store.append(uid, 0, data[:1000])
+        self.store.append(uid, self.store.upload_status(uid)["received"], data[1000:])
+        self.assertEqual(self.store.finish_upload(uid)["name"], "clip.mp4")
+        uid = self.store.begin_upload("fake.mp4", 9, "own", "", False)
+        self.store.append(uid, 0, b"not video")
+        with self.assertRaises(store.BadMedia):
+            self.store.finish_upload(uid)
+        with self.assertRaises(store.BadMedia):
+            self.store.begin_upload("x.mp4", 10, "", "", False)
+
+    def test_private_asset_cannot_be_used(self):
+        doc = self.ad()
+        old = self.store.create(doc)
+        with self.store.tx() as db:
+            db.execute("UPDATE assets SET workspace='private'")
+        doc["shots"] = [doc["shots"][0], doc["shots"][-1]]  # only the brief and an unused opening still mention it
+        for attempt in (lambda: pipeline.preflight(self.store, doc, "draft"), lambda: self.store.create(doc),
+                        lambda: pipeline.render(self.store, old["id"], 1, "draft", "9:16", lambda *a: None, threading.Event())):
+            with self.assertRaises(PermissionError):
+                attempt()
+
+    def test_music_is_exactly_as_long_as_the_picture(self):
+        from grounded.production import sound
+        for frames in (31, 37, 41, 47, 53, 59):  # 30 fps lengths that do not land on a whole sample count in floating point
+            self.assertEqual(len(sound.music(frames / 30, "steady")), round(frames / 30 * sound.RATE))
+        self.assertEqual(len(sound.music(10.2, "steady")), 489600)
+
+    # rendering
+    def test_edit_rerenders_only_the_changed_shot(self):
+        doc = self.ad()
+        doc["shots"] = [doc["shots"][0], doc["shots"][2], doc["shots"][-1]]
+        pid, folder, ev = self.render(doc)
+        self.assertTrue(ev["qa"]["ok"], ev["qa"])
+        self.assertEqual([c["name"] for c in ev["qa"]["checks"] if not c["ok"]], [])  # no warnings either, so frame one is not blank
+        self.assertEqual([s["reused"] for s in ev["segments"]], [False] * 3)
+        for name in ("video.mp4", "captions.srt", "captions.vtt", "thumbnail.jpg", "copy.txt", "rights.json", "project.json"):
+            self.assertGreater((folder / name).stat().st_size, 20, name)
+        doc["shots"][1]["line"] = "A new line here."
+        pf = pipeline.preflight(self.store, doc, "draft")
+        self.assertEqual([s["reuse"] for s in pf["shots"]], [True, False, True])
+        _, _, ev2 = self.render(doc, pid)
+        self.assertEqual([s["reused"] for s in ev2["segments"]], [True, False, True])
+        self.assertEqual([ev["segments"][i]["key"] == ev2["segments"][i]["key"] for i in range(3)], [True, False, True])
+        planner.set_hook(doc, "h_human")
+        self.assertEqual(pipeline.preflight(self.store, doc, "draft")["render"], 1)
+        rights = json.loads((folder / "rights.json").read_text(encoding="utf-8"))
+        self.assertTrue(any(i["concept"] for i in rights["items"] if i["kind"] == "Footage"))
+
+    def test_every_shape_passes_inspection(self):
+        doc = self.ad()
+        doc["shots"] = [doc["shots"][-1]]
+        doc["shots"][0]["hold"] = 1.0
+        for aspect in ("1:1", "4:5", "16:9"):
+            with self.subTest(aspect=aspect):
+                doc["format"]["aspect"] = aspect
+                self.assertTrue(self.render(doc)[2]["qa"]["ok"])
+
+    def test_interrupted_job_resumes_and_keeps_finished_shots(self):
+        doc = self.ad()
+        doc["shots"] = [doc["shots"][0], doc["shots"][-1]]
+        pid, _, _ = self.render(doc)
+        with self.store.tx() as db:
+            db.execute("INSERT INTO jobs(id,project_id,revision,quality,aspect,state,attempts,created,updated) VALUES('job_a',?,1,'draft','9:16','running',1,1,1)", (pid,))
+            db.execute("INSERT INTO jobs(id,project_id,revision,quality,aspect,state,attempts,created,updated) VALUES('job_b',?,1,'draft','9:16','running',2,2,2)", (pid,))
+        runner = pipeline.Runner(self.store)
+        self.addCleanup(runner.close)
+        self.assertEqual(runner.job("job_b")["state"], "failed")
+        end = time.time() + 60
+        while runner.job("job_a")["state"] not in ("completed", "failed") and time.time() < end:
+            time.sleep(0.1)
+        job = runner.job("job_a")
+        self.assertEqual(job["state"], "completed", job["error"])
+        ev = json.loads(self.store.one("SELECT evidence FROM exports WHERE id=?", job["export_id"])["evidence"])
+        self.assertTrue(all(s["reused"] for s in ev["segments"]))
+
+    def test_cancel_leaves_no_partial_files(self):
+        doc = self.ad()
+        p = self.store.create(doc)
+        runner = pipeline.Runner(self.store)
+        self.addCleanup(runner.close)
+        job = runner.submit(p["id"], 1, "draft", "9:16")
+        self.assertEqual(runner.submit(p["id"], 1, "draft", "9:16")["id"], job["id"])
+        end = time.time() + 30
+        while "Drawing" not in runner.job(job["id"])["detail"] and time.time() < end:
+            time.sleep(0.05)
+        runner.cancel(job["id"])
+        while runner.job(job["id"])["state"] == "running" and time.time() < end:
+            time.sleep(0.05)
+        self.assertEqual(runner.job(job["id"])["state"], "canceled")
+        self.assertEqual(list((self.root / "exports").iterdir()), [])
+        self.assertEqual(list((self.root / "segments").glob("*.json")), [])
+
+    def test_failure_is_reported_in_words_and_exports_nothing(self):
+        doc = self.ad()
+        p = self.store.create(doc)
+        for f in (self.root / "assets").glob("*.media"):
+            f.write_bytes(b"damaged")
+        with self.assertRaisesRegex(RuntimeError, "A shot could not be drawn"):
+            pipeline.render(self.store, p["id"], 1, "draft", "9:16", lambda *a: None, threading.Event())
+        self.assertEqual(list((self.root / "exports").iterdir()), [])
+
+    def test_inspection_catches_a_bad_file(self):
+        bad = self.root / "bad.mp4"
+        import subprocess
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=black:s=540x960:r=30:d=2", "-pix_fmt", "yuv420p", str(bad)], check=True)
+        qa = verify.inspect(bad, width=540, height=960, duration=2, audio=True)
+        self.assertFalse(qa["ok"])
+        self.assertIn("No black gaps", [c["name"] for c in qa["checks"] if not c["ok"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

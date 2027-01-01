@@ -1,1 +1,48 @@
-[]
+[
+ {
+  "id": "REQ-1",
+  "intent": "Your first major deliverable must be a working application that can produce a complete advertisement with actual motion, narration, synchronized captions and downloadable video without requiring a paid generation API.",
+  "acceptance": "Three different openings are offered, the finished file passes inspection, changing one line redraws one shot, an older window cannot overwrite newer work, and private footage is refused",
+  "explanation": "The studio plans shots from the brief and checked brand facts, records narration on this computer, draws each shot as its own file, and joins them. A shot is drawn again only when something in it changed.",
+  "data": "Projects, footage and exports stay in data/studio on this computer and are not committed",
+  "cost": "0 dollars per ad. Uses this computer's processor and disk.",
+  "risk": "The built-in Windows voice is plain. A person must still watch and listen before anything is used publicly.",
+  "manual": "Run python studio.py, choose Create an ad, export, then change one line and export again",
+  "sources": [
+   "studio.py",
+   "apps/creative_studio/studio_api.py",
+   "apps/creative_studio/server.py",
+   "apps/engine/grounded/production/brands.py",
+   "apps/engine/grounded/production/document.py",
+   "apps/engine/grounded/production/gfx.py",
+   "apps/engine/grounded/production/character.py",
+   "apps/engine/grounded/production/scenes.py",
+   "apps/engine/grounded/production/segment.py",
+   "apps/engine/grounded/production/planner.py",
+   "apps/engine/grounded/production/pipeline.py",
+   "apps/engine/grounded/production/samples.py",
+   "apps/engine/grounded/production/sound.py",
+   "apps/engine/grounded/production/store.py",
+   "apps/engine/grounded/production/verify.py",
+   "apps/engine/grounded/production/voice.py"
+  ],
+  "tests": [
+   "quality/tests/probe_studio.py"
+  ],
+  "depends": [],
+  "expected": {
+   "different openings offered": 3,
+   "finished file passes inspection": true,
+   "shots redrawn after one line changes": 1,
+   "older window can overwrite newer work": false,
+   "private footage accepted": false
+  },
+  "claims": {
+   "different openings offered": 3,
+   "finished file passes inspection": true,
+   "shots redrawn after one line changes": 1,
+   "older window can overwrite newer work": false,
+   "private footage accepted": false
+  }
+ }
+]
