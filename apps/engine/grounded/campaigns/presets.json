@@ -1,0 +1,108 @@
+{
+  "sources": {
+    "ig_media": {"title": "IG User Media reference", "url": "https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media", "checked": "2027-01-01", "page_updated": "2026-09-28"},
+    "ig_publish": {"title": "Instagram content publishing guide", "url": "https://developers.facebook.com/docs/instagram-platform/content-publishing/", "checked": "2027-01-01"},
+    "ig_help": {"title": "Instagram Help Centre, Reels", "url": "https://help.instagram.com/2720958398006062/", "checked": "2027-01-01"},
+    "ig_reels_ads": {"title": "Meta Ads Guide, Instagram Reels", "url": "https://www.facebook.com/business/ads-guide/update/image/instagram-reels", "checked": "2027-01-01"},
+    "fb_reels": {"title": "Facebook Reels publishing guide", "url": "https://developers.facebook.com/documentation/video-api/guides/reels-publishing", "checked": "2027-01-01", "page_updated": "2026-07-30"},
+    "tt_media": {"title": "TikTok media transfer guide", "url": "https://developers.tiktok.com/docs/en/content-posting-api-media-transfer-guide", "checked": "2027-01-01"},
+    "tt_post": {"title": "TikTok direct post reference", "url": "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post", "checked": "2027-01-01"},
+    "yt_shorts": {"title": "YouTube Help, upload Shorts", "url": "https://support.google.com/youtube/answer/12779649?hl=en", "checked": "2027-01-01"},
+    "yt_upload": {"title": "YouTube Help, upload videos", "url": "https://support.google.com/youtube/answer/57407?hl=en", "checked": "2027-01-01"},
+    "li_video": {"title": "LinkedIn Videos API", "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/videos-api?view=li-lms-2026-07", "checked": "2027-01-01"},
+    "x_video": {"title": "X Help, videos", "url": "https://help.x.com/en/using-x/x-videos", "checked": "2027-01-01"},
+    "x_media": {"title": "X media best practices", "url": "https://docs.x.com/x-api/media/quickstart/best-practices", "checked": "2027-01-01"},
+    "x_post": {"title": "X Help, how to post", "url": "https://help.x.com/en/using-x/how-to-post", "checked": "2027-01-01"}
+  },
+  "presets": {
+    "instagram_reels": {
+      "label": "Instagram Reels", "platform": "instagram", "kind": "video", "channel": "instagram_reels", "aspects": ["9:16"],
+      "limits": {
+        "duration_min": [3, "ig_media"], "duration_max": [180, "ig_help"], "bytes_max": [300000000, "ig_media"],
+        "fps_min": [23, "ig_media"], "fps_max": [60, "ig_media"], "width_max": [1920, "ig_media"],
+        "video_codecs": [["h264", "hevc"], "ig_media"], "audio_codecs": [["aac"], "ig_media"],
+        "caption_max": [2200, "ig_media"], "hashtags_max": [30, "ig_media"], "mentions_max": [20, "ig_media"],
+        "safe_zone": [{"top": 0.14, "bottom": 0.35, "side": 0.06}, "ig_reels_ads"]
+      },
+      "unknown": {},
+      "notes": ["The publishing API accepts up to 15 minutes. Instagram Help says 3 minutes in the app, so the kit uses 3.",
+                "The safe zone is Meta's advice for Reels ads. No separate figure for ordinary posts was found.",
+                "Alt text is not accepted by the API for Reels. Add it by hand if the app offers it."]
+    },
+    "instagram_stories": {
+      "label": "Instagram Stories", "platform": "instagram", "kind": "video", "channel": "instagram_reels", "aspects": ["9:16"],
+      "limits": {
+        "duration_min": [3, "ig_media"], "duration_max": [60, "ig_media"], "bytes_max": [100000000, "ig_media"],
+        "fps_min": [23, "ig_media"], "fps_max": [60, "ig_media"], "width_max": [1920, "ig_media"],
+        "video_codecs": [["h264", "hevc"], "ig_media"], "audio_codecs": [["aac"], "ig_media"]
+      },
+      "unknown": {"safe_zone": "Meta's Stories safe-zone page did not show its figures when checked.", "caption_max": "No caption limit for Stories was found."},
+      "notes": ["Link, poll and location stickers cannot be added through the API. Add them by hand."]
+    },
+    "instagram_feed": {
+      "label": "Instagram feed image", "platform": "instagram", "kind": "image", "channel": "instagram_feed", "aspects": ["4:5", "1:1"],
+      "limits": {
+        "bytes_max": [8000000, "ig_media"], "width_min": [320, "ig_media"], "width_max": [1440, "ig_media"],
+        "caption_max": [2200, "ig_media"], "hashtags_max": [30, "ig_media"], "mentions_max": [20, "ig_media"], "alt_max": [1000, "ig_media"]
+      },
+      "unknown": {}, "notes": ["Instagram treats a feed video as a Reel. This preset makes a JPEG from the cover frame."]
+    },
+    "instagram_carousel": {
+      "label": "Instagram carousel", "platform": "instagram", "kind": "carousel", "channel": "instagram_feed", "aspects": ["4:5", "1:1"],
+      "limits": {
+        "slides_min": [2, "ig_publish"], "slides_max": [10, "ig_publish"], "bytes_max": [8000000, "ig_media"],
+        "width_min": [320, "ig_media"], "width_max": [1440, "ig_media"],
+        "caption_max": [2200, "ig_media"], "hashtags_max": [30, "ig_media"], "mentions_max": [20, "ig_media"], "alt_max": [1000, "ig_media"]
+      },
+      "unknown": {}, "notes": ["Meta's two pages disagree: one allows 10 slides, the other 20. The kit uses 10.",
+                               "Every slide is cropped to the shape of the first one."]
+    },
+    "facebook_reels": {
+      "label": "Facebook Reels", "platform": "facebook", "kind": "video", "channel": "instagram_reels", "aspects": ["9:16"],
+      "limits": {
+        "duration_min": [3, "fb_reels"], "duration_max": [90, "fb_reels"], "fps_min": [24, "fb_reels"], "fps_max": [60, "fb_reels"],
+        "width_min": [540, "fb_reels"], "video_codecs": [["h264", "hevc", "vp9", "av1"], "fb_reels"], "audio_codecs": [["aac"], "fb_reels"]
+      },
+      "unknown": {"caption_max": "The description length limit is not stated.", "safe_zone": "No figure for Facebook Reels was found.", "bytes_max": "The file size limit is not stated."},
+      "notes": ["Reels can only be published to a Page through the API, not to a personal profile."]
+    },
+    "tiktok": {
+      "label": "TikTok", "platform": "tiktok", "kind": "video", "channel": "tiktok", "aspects": ["9:16"],
+      "limits": {
+        "duration_max": [180, "tt_media"], "bytes_max": [4000000000, "tt_media"], "fps_min": [23, "tt_media"], "fps_max": [60, "tt_media"],
+        "width_min": [360, "tt_media"], "width_max": [4096, "tt_media"], "video_codecs": [["h264", "hevc", "vp8", "vp9"], "tt_media"],
+        "caption_max": [2200, "tt_post"]
+      },
+      "count": "utf16",
+      "unknown": {"safe_zone": "No official figure was read. Check the preview in the app.", "hashtags_max": "Not stated."},
+      "notes": ["Every account can post 3 minutes. Some can post longer.", "Apps that TikTok has not audited can only post privately."]
+    },
+    "youtube_shorts": {
+      "label": "YouTube Shorts", "platform": "youtube", "kind": "video", "channel": "youtube_shorts", "aspects": ["9:16", "1:1"],
+      "limits": {"duration_max": [180, "yt_shorts"], "title_max": [100, "yt_upload"], "caption_max": [5000, "yt_upload"]},
+      "title": true,
+      "unknown": {"safe_zone": "No official figure was read.", "bytes_max": "Not stated on the Shorts page."},
+      "notes": ["Copyright-protected material can lead to a claim or a block."]
+    },
+    "youtube": {
+      "label": "YouTube", "platform": "youtube", "kind": "video", "channel": "youtube", "aspects": ["16:9"],
+      "limits": {"title_max": [100, "yt_upload"], "caption_max": [5000, "yt_upload"]},
+      "title": true, "unknown": {"duration_max": "Depends on the account."}, "notes": []
+    },
+    "linkedin": {
+      "label": "LinkedIn", "platform": "linkedin", "kind": "video", "channel": "linkedin", "aspects": ["1:1", "4:5", "16:9", "9:16"],
+      "limits": {"duration_min": [3, "li_video"], "duration_max": [1800, "li_video"], "bytes_min": [75000, "li_video"], "bytes_max": [500000000, "li_video"]},
+      "unknown": {"caption_max": "LinkedIn's post length limit could not be read.", "aspects": "LinkedIn's accepted shapes could not be read."},
+      "notes": ["Captions are accepted as one English SRT file."]
+    },
+    "x": {
+      "label": "X", "platform": "x", "kind": "video", "channel": "youtube", "aspects": ["16:9", "1:1", "9:16"],
+      "limits": {"duration_max": [140, "x_video"], "bytes_max": [512000000, "x_video"], "fps_max": [60, "x_media"],
+                 "video_codecs": [["h264"], "x_media"], "audio_codecs": [["aac"], "x_media"], "caption_max": [280, "x_post"]},
+      "count": "x",
+      "unknown": {"safe_zone": "No official figure was read."},
+      "notes": ["X's help page and its developer page disagree on length. The kit uses the shorter one, 140 seconds.",
+                "Emoji and some scripts are counted as two characters here, to stay on the safe side. X may count links differently."]
+    }
+  }
+}
