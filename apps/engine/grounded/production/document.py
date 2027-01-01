@@ -25,6 +25,64 @@ class Zoom(Strict):
     y: Unit
 
 
+class Move(Strict):
+    at: float = Field(ge=0, le=60)
+    x: float | None = Field(default=None, ge=-0.5, le=1.5)
+    y: float | None = Field(default=None, ge=-0.5, le=1.5)
+    size: float | None = Field(default=None, ge=0.02, le=2)
+    rotate: float | None = Field(default=None, ge=-360, le=360)
+    opacity: Unit | None = None
+
+
+class Layer(Strict):
+    """Something placed on top of a shot. Sizes and positions are fractions of the picture."""
+    id: Id
+    kind: Literal["text", "arrow", "box", "logo", "blur"]
+    text: Short = ""
+    style: Literal["plate", "plain", "accent"] = "plate"
+    color: Hex | None = None
+    start: float = Field(default=0, ge=0, le=60)
+    end: float | None = Field(default=None, ge=0.1, le=60)
+    x: float = Field(default=0.5, ge=-0.5, le=1.5)
+    y: float = Field(default=0.5, ge=-0.5, le=1.5)
+    size: float = Field(default=0.5, ge=0.02, le=2)
+    height: float = Field(default=0.1, ge=0.01, le=1)
+    rotate: float = Field(default=0, ge=-360, le=360)
+    opacity: Unit = 1
+    enter: Literal["none", "fade", "rise", "pop"] = "fade"
+    keys: list[Move] = Field(default_factory=list, max_length=12)
+
+    @model_validator(mode="after")
+    def in_order(self) -> "Layer":
+        if self.end is not None and self.end <= self.start:
+            raise ValueError("a layer must end after it starts")
+        times = [k.at for k in self.keys]
+        if times != sorted(times) or (times and times[0] < self.start):
+            raise ValueError("a layer's moves must be in time order, after it appears")
+        return self
+
+
+class Cue(Strict):
+    word: Annotated[str, StringConstraints(min_length=1, max_length=60, pattern=r"^\S+$")]
+    start: float = Field(ge=0, le=60)
+    end: float = Field(ge=0, le=60)
+
+
+class CueEdit(Strict):
+    """Caption words timed by hand. They apply only to the recording they were made for."""
+    take: Annotated[str, StringConstraints(max_length=80)]
+    words: list[Cue] = Field(min_length=1, max_length=120)
+
+    @model_validator(mode="after")
+    def in_order(self) -> "CueEdit":
+        last = 0.0
+        for w in self.words:
+            if w.start < last - 1e-6 or w.end <= w.start:
+                raise ValueError("caption words must be in time order")
+            last = w.start
+        return self
+
+
 class Scene(Strict):
     type: Literal["kinetic", "character", "screen", "footage", "reveal", "endcard"]
     asset: Id | None = None
@@ -40,6 +98,7 @@ class Scene(Strict):
     speed: float = Field(default=1, ge=0.25, le=4)
     focus: tuple[Unit, Unit] = (0.5, 0.5)
     zooms: list[Zoom] = Field(default_factory=list, max_length=12)
+    volume: Unit = 0
 
     @model_validator(mode="after")
     def needs_asset(self) -> "Scene":
@@ -58,8 +117,10 @@ class Shot(Strict):
     scene: Scene
     hold: float = Field(ge=0.5, le=60)
     locked: bool = False
-    enter: Literal["cut", "wipe"] = "cut"
-    leave: Literal["cut", "wipe"] = "cut"
+    enter: Literal["cut", "wipe", "fade"] = "cut"
+    leave: Literal["cut", "wipe", "fade"] = "cut"
+    layers: list[Layer] = Field(default_factory=list, max_length=20)
+    cues: CueEdit | None = None
     source: Annotated[str, StringConstraints(max_length=300)] = ""
 
 
@@ -188,6 +249,15 @@ def clean(raw: dict[str, Any]) -> dict[str, Any]:
     for part, model in ((out["shots"], doc.shots), (out["hooks"], doc.hooks)):
         for d, m in zip(part, model):
             d["scene"] = m.scene.compact()
+    for d, s in zip(out["shots"], doc.shots):
+        for name in ("layers", "cues"):
+            d.pop(name, None)
+        if s.layers:
+            if len({x.id for x in s.layers}) != len(s.layers):
+                raise ValueError("two layers share an id")
+            d["layers"] = [x.model_dump(exclude_none=True, exclude_defaults=True) | {"id": x.id, "kind": x.kind} for x in s.layers]
+        if s.cues:
+            d["cues"] = s.cues.model_dump()
     if doc.brand.logo is None:
         out["brand"]["logo"] = None
     return out

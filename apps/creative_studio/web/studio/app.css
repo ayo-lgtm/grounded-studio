@@ -63,5 +63,10 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  .strip{border-top:1px solid var(--line);padding:10px 14px}.two{grid-template-columns:1fr}.top{flex-wrap:wrap;padding:6px 14px;gap:4px 10px}.top:has(#crumb input) .mark{font-size:0;gap:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.view video:not([src]){display:none}.tabs button{padding:0 6px;font-size:.9375rem}
+.view video:not([src]){display:none}.tabs button{padding:0 4px;font-size:.875rem}
 @media(min-width:901px){body:has(.ws){height:100dvh;overflow:hidden}main:has(.ws){min-height:0}.ws{height:100%}}
+.guide{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;pointer-events:none}
+.safe{position:absolute;inset:14% 6% 35%;border:1px dashed rgb(255 255 255 / .75);outline:1px dashed rgb(0 0 0 / .55)}
+.grip{position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;padding:0;border:2px solid #fff;outline:2px solid #101416;background:transparent;border-radius:6px;cursor:move;touch-action:none;pointer-events:auto}
+.grip:focus-visible{outline:3px solid var(--key,#ffcf4a)}
+.cue{display:grid;grid-template-columns:1fr 84px 84px;gap:8px}

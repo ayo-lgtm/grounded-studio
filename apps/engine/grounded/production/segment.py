@@ -15,6 +15,7 @@ import numpy as np
 import skia
 
 from . import gfx as g
+from . import layers
 from . import scenes
 
 SIZES = {"9:16": (1080, 1920), "1:1": (1080, 1080), "4:5": (1080, 1350), "16:9": (1920, 1080)}
@@ -74,6 +75,7 @@ def draw_frame(c: skia.Canvas, job: dict[str, Any], t: float, media: Media) -> d
     w, h = SIZES[job["aspect"]]
     f = scenes.Frame(c, w, h, t, job["duration"], job["brand"], job["words"], media)
     scenes.SCENES[job["scene"]["type"]](f, job["scene"])
+    layers.draw(f, job.get("layers", []), scenes.draw_logo)
     box = None
     if job["captions"].get("on") and scenes.needs_captions(job["scene"], job["words"], job["brand"]):
         box = scenes.draw_captions(f, job["captions"])

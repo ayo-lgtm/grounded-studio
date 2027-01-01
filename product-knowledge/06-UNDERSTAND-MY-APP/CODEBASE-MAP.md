@@ -114,6 +114,7 @@ apps/engine/grounded/production/fonts/Archivo.ttf
 apps/engine/grounded/production/fonts/AtkinsonNext-OFL.txt
 apps/engine/grounded/production/fonts/AtkinsonNext.ttf
 apps/engine/grounded/production/gfx.py
+apps/engine/grounded/production/layers.py
 apps/engine/grounded/production/media/kitchen.mp4
 apps/engine/grounded/production/media/screen.mp4
 apps/engine/grounded/production/pipeline.py

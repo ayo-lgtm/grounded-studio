@@ -1,10 +1,9 @@
 Potential effects of the latest change
-REQ-1 · Your first major deliverable must be a working application that can produce a complete advertisement with actual motion, narration, synchronized captions and downloadable video without requiring a paid generation API.
-Try this: Run python studio.py, choose Create an ad, export, then change one line and export again
-Other files that may be affected: apps/creative_studio/tests/test_studio_api.py, apps/engine/grounded/production/samples.py
-Check first: apps/creative_studio/tests/test_studio_api.py, apps/engine/tests/test_production.py, quality/tests/probe_studio.py
+No linked feature found. Check unmapped behavior manually.
+Other files that may be affected: none identified
+Check first: run the full suite
 This estimate uses imports and declared links. It never waives a test.
-REQ-1 relies on no declared features · may be affected
+REQ-1 relies on no declared features
 .railway/railway.ts imports railway/iac
 apps/api/app/auth.py imports from __future__
 apps/api/app/auth.py imports from dataclasses
@@ -538,6 +537,10 @@ apps/engine/grounded/production/gfx.py imports functools
 apps/engine/grounded/production/gfx.py imports math
 apps/engine/grounded/production/gfx.py imports numpy
 apps/engine/grounded/production/gfx.py imports skia
+apps/engine/grounded/production/layers.py imports from None
+apps/engine/grounded/production/layers.py imports from __future__
+apps/engine/grounded/production/layers.py imports from typing
+apps/engine/grounded/production/layers.py imports skia
 apps/engine/grounded/production/pipeline.py imports from None
 apps/engine/grounded/production/pipeline.py imports from __future__
 apps/engine/grounded/production/pipeline.py imports from brands
@@ -578,6 +581,7 @@ apps/engine/grounded/production/scenes.py imports from typing
 apps/engine/grounded/production/scenes.py imports functools
 apps/engine/grounded/production/scenes.py imports math
 apps/engine/grounded/production/scenes.py imports skia
+apps/engine/grounded/production/segment.py imports from None
 apps/engine/grounded/production/segment.py imports from None
 apps/engine/grounded/production/segment.py imports from None
 apps/engine/grounded/production/segment.py imports from __future__
@@ -944,12 +948,17 @@ apps/engine/tests/test_privacy_scan.py imports re
 apps/engine/tests/test_privacy_scan.py imports unittest
 apps/engine/tests/test_production.py imports from grounded.production
 apps/engine/tests/test_production.py imports from grounded.production
+apps/engine/tests/test_production.py imports from grounded.production
+apps/engine/tests/test_production.py imports from grounded.production
+apps/engine/tests/test_production.py imports from grounded.production
 apps/engine/tests/test_production.py imports from pathlib
 apps/engine/tests/test_production.py imports from unittest
 apps/engine/tests/test_production.py imports importlib
 apps/engine/tests/test_production.py imports json
 apps/engine/tests/test_production.py imports numpy
 apps/engine/tests/test_production.py imports shutil
+apps/engine/tests/test_production.py imports skia
+apps/engine/tests/test_production.py imports subprocess
 apps/engine/tests/test_production.py imports subprocess
 apps/engine/tests/test_production.py imports tempfile
 apps/engine/tests/test_production.py imports threading

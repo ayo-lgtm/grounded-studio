@@ -37,3 +37,9 @@
 - Older Director's Room test failed on Windows because its databases were left open. Fixed.
 - An uncommitted FounderLoop entry (number 13) was discarded by mistake during clean-up, which stopped the audit check. It was rebuilt and matches the recorded fingerprint exactly. The anchor was not reset.
 - Line endings are now fixed to LF, so the audit gives the same result on Windows and Linux.
+
+## 2027-01-01 (Pass 7 — Advanced editing)
+- Added layers on top of any shot (text, arrow, box, logo, blur) that can move over time, fades, sound from uploaded footage, and caption timing word by word.
+- Captions, headlines and the concept-screen label moved inside the area that Reels-style apps leave clear (top 14%, bottom 35%, sides 6%). Those figures come from secondary guides that disagree on the bottom margin; Meta's own page was not read. Check in Ads Manager before spending.
+- Tested in the browser: dragging a layer, undo, redo, and two windows editing one project. Keeping both versions works.
+- Fixed: a crash in the blur, and the cooking sample clip whose headline covered the character's hair.
