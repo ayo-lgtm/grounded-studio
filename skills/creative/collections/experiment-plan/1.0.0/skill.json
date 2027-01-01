@@ -1,0 +1,19 @@
+{
+  "id": "experiment-plan",
+  "version": "1.0.0",
+  "title": "Plan a fair test",
+  "collection": "Quality and growth",
+  "job": "Builds versions of an ad that differ in exactly one thing, and says how many views a fair answer needs.",
+  "fails_when": "Refuses a test that would change two things at once.",
+  "limits": "Sample size is a standard estimate. Platforms split audiences in their own ways.",
+  "permissions": [
+    "project:read"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

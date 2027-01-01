@@ -1,0 +1,58 @@
+{
+  "input": {
+    "pieces": [
+      {
+        "name": "Opening A",
+        "channel": "instagram_reels"
+      },
+      {
+        "name": "Opening B",
+        "channel": "instagram_reels"
+      },
+      {
+        "name": "Opening A",
+        "channel": "tiktok"
+      }
+    ],
+    "first_day": "2027-03-14",
+    "weekdays": [
+      "sun",
+      "wed"
+    ],
+    "times": [
+      "02:30",
+      "18:00"
+    ],
+    "zone": "America/Chicago"
+  },
+  "output": {
+    "slots": [
+      {
+        "name": "Opening A",
+        "channel": "instagram_reels",
+        "local": "2027-03-14T18:00-05:00",
+        "utc": "2027-03-14T23:00+00:00",
+        "state": "draft, needs your approval"
+      },
+      {
+        "name": "Opening A",
+        "channel": "tiktok",
+        "local": "2027-03-14T18:00-05:00",
+        "utc": "2027-03-14T23:00+00:00",
+        "state": "draft, needs your approval"
+      },
+      {
+        "name": "Opening B",
+        "channel": "instagram_reels",
+        "local": "2027-03-17T02:30-05:00",
+        "utc": "2027-03-17T07:30+00:00",
+        "state": "draft, needs your approval"
+      }
+    ],
+    "zone": "America/Chicago",
+    "notes": [
+      "2027-03-14 02:30 does not exist in America/Chicago because the clocks change. It was skipped."
+    ]
+  },
+  "changes": []
+}

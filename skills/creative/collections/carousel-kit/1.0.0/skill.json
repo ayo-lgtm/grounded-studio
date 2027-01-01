@@ -1,0 +1,22 @@
+{
+  "id": "carousel-kit",
+  "version": "1.0.0",
+  "title": "Carousel and cover",
+  "collection": "Instagram and distribution",
+  "job": "Draws a cover and swipeable slides from the script, in the brand's own type and colours.",
+  "fails_when": "Refuses text that would not fit or would be hard to read.",
+  "limits": "Type and logo slides only. It does not add pictures.",
+  "permissions": [
+    "project:read",
+    "files:write"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [
+      "https://developers.facebook.com/docs/instagram-platform/content-publishing"
+    ],
+    "released": "2027-01-01"
+  }
+}

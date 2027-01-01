@@ -1,0 +1,31 @@
+{
+  "input": {
+    "doc": "@sample-ad",
+    "aspect": "16:9"
+  },
+  "output": {
+    "crops": [
+      {
+        "shot": "shot_5",
+        "kept": 0.32,
+        "focus": [
+          0.5,
+          0.39
+        ],
+        "inside": 0.71,
+        "note": ""
+      }
+    ]
+  },
+  "changes": [
+    {
+      "shot": "shot_5",
+      "path": "scene.focus",
+      "value": [
+        0.5,
+        0.39
+      ],
+      "why": "Keeps 71% of the movement in a 16:9 frame"
+    }
+  ]
+}

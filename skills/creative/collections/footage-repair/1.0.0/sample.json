@@ -1,0 +1,19 @@
+{
+  "input": {
+    "asset": "ast_sampleclip"
+  },
+  "output": {
+    "file": "repaired-4cd64e7903d0978c-520e44c7e31a.mp4",
+    "did": [
+      "Reduced the shake",
+      "Evened out the brightness without shifting colours"
+    ],
+    "skipped": [
+      "The clip has no sound"
+    ],
+    "source_sha256": "4cd64e7903d0978c7145a94c90fba4f9f8dc1ce70f7bea0a1cc2c4aff7aec8cc",
+    "rights": "synthetic",
+    "rights_note": ""
+  },
+  "changes": []
+}

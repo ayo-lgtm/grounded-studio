@@ -1,0 +1,20 @@
+{
+  "id": "localization-pack",
+  "version": "1.0.0",
+  "title": "Translation pack",
+  "collection": "Writing and direction",
+  "job": "Gives a translator each line with its time limit, then checks the translation before it goes in.",
+  "fails_when": "Refuses a translated line that loses a number, loses the product name or cannot be said in time.",
+  "limits": "It does not translate. A person or an approved translator supplies the lines.",
+  "permissions": [
+    "project:read",
+    "project:suggest"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

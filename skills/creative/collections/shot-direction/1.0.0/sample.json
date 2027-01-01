@@ -1,0 +1,159 @@
+{
+  "input": {
+    "doc": "@sample-ad"
+  },
+  "output": {
+    "timing": "estimated",
+    "cards": [
+      {
+        "number": 1,
+        "shot": "shot_1",
+        "purpose": "Hook",
+        "seconds": 3.8,
+        "says": "Your week changed. Your workout plan should change too.",
+        "shows": "The line as large type",
+        "camera": "Still frame; the type moves as the words are said",
+        "poses": [],
+        "cut_in": "cut",
+        "cut_out": "wipe",
+        "sound": "Music and voice",
+        "keep_the_same": [
+          "Brand colours and type"
+        ]
+      },
+      {
+        "number": 2,
+        "shot": "shot_2",
+        "purpose": "Introduce",
+        "seconds": 3.6,
+        "says": "Popmiles plans workouts around your equipment and your time.",
+        "shows": "Popmiles logo and description",
+        "camera": "Still frame; the mark draws itself",
+        "poses": [],
+        "cut_in": "wipe",
+        "cut_out": "cut",
+        "sound": "Sweep on the wipe",
+        "keep_the_same": [
+          "Brand colours and type"
+        ]
+      },
+      {
+        "number": 3,
+        "shot": "shot_3",
+        "purpose": "Show",
+        "seconds": 5.7,
+        "says": "Tick what you have. A full rack, a chair, or a bag of rice.",
+        "shows": "The product recording in a device",
+        "camera": "Device rises into place, then follows the taps",
+        "poses": [],
+        "cut_in": "cut",
+        "cut_out": "cut",
+        "sound": "Music and voice",
+        "keep_the_same": [
+          "Brand colours and type",
+          "Same recording and the same crop if it appears again"
+        ]
+      },
+      {
+        "number": 4,
+        "shot": "shot_4",
+        "purpose": "Show",
+        "seconds": 4.1,
+        "says": "Hit every rep, and the weight goes up next time.",
+        "shows": "The presenter: squat",
+        "camera": "Slow push in with a slight drift",
+        "poses": [
+          {
+            "at": 0.35,
+            "pose": "Anticipation: a breath and a small rise"
+          },
+          {
+            "at": 0.63,
+            "pose": "Starts down"
+          },
+          {
+            "at": 1.45,
+            "pose": "Lowest point, weight held, effort in the face"
+          },
+          {
+            "at": 1.64,
+            "pose": "Drives up"
+          },
+          {
+            "at": 2.24,
+            "pose": "Passes standing height"
+          },
+          {
+            "at": 2.65,
+            "pose": "Anticipation: a breath and a small rise"
+          },
+          {
+            "at": 2.93,
+            "pose": "Starts down"
+          },
+          {
+            "at": 3.75,
+            "pose": "Lowest point, weight held, effort in the face"
+          },
+          {
+            "at": 3.94,
+            "pose": "Drives up"
+          }
+        ],
+        "cut_in": "cut",
+        "cut_out": "cut",
+        "sound": "Music and voice",
+        "keep_the_same": [
+          "Brand colours and type"
+        ]
+      },
+      {
+        "number": 5,
+        "shot": "shot_5",
+        "purpose": "Show",
+        "seconds": 3.6,
+        "says": "Then get meal ideas from the kitchens you choose.",
+        "shows": "Your clip, full frame",
+        "camera": "As filmed, cropped around the focus point",
+        "poses": [],
+        "cut_in": "cut",
+        "cut_out": "wipe",
+        "sound": "Music and voice",
+        "keep_the_same": [
+          "Brand colours and type",
+          "Same recording and the same crop if it appears again"
+        ]
+      },
+      {
+        "number": 6,
+        "shot": "shot_6",
+        "purpose": "Call to action",
+        "seconds": 3.5,
+        "says": "Popmiles. Your pace. Your promise. Start free.",
+        "shows": "Headline, button and disclaimer",
+        "camera": "Still frame; held long enough to read",
+        "poses": [],
+        "cut_in": "wipe",
+        "cut_out": "cut",
+        "sound": "Sweep on the wipe",
+        "keep_the_same": [
+          "Brand colours and type"
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "shot": "shot_4",
+        "what": "The scene cuts away in the middle of the squat."
+      }
+    ]
+  },
+  "changes": [
+    {
+      "shot": "shot_4",
+      "path": "hold",
+      "value": 5.0,
+      "why": "Lets the movement finish"
+    }
+  ]
+}

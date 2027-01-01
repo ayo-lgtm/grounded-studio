@@ -1,0 +1,55 @@
+{
+  "input": {
+    "doc": "@sample-ad"
+  },
+  "output": {
+    "lines": [
+      {
+        "shot": "shot_1",
+        "before_seconds": 3.3,
+        "after_seconds": 3.3,
+        "words_per_second": 2.73,
+        "removed": []
+      },
+      {
+        "shot": "shot_2",
+        "before_seconds": 3.1,
+        "after_seconds": 3.1,
+        "words_per_second": 2.9,
+        "removed": []
+      },
+      {
+        "shot": "shot_3",
+        "before_seconds": 5.2,
+        "after_seconds": 5.2,
+        "words_per_second": 2.69,
+        "removed": []
+      },
+      {
+        "shot": "shot_4",
+        "before_seconds": 3.6,
+        "after_seconds": 3.6,
+        "words_per_second": 2.78,
+        "removed": []
+      },
+      {
+        "shot": "shot_5",
+        "before_seconds": 3.1,
+        "after_seconds": 3.1,
+        "words_per_second": 2.9,
+        "removed": []
+      },
+      {
+        "shot": "shot_6",
+        "before_seconds": 3.0,
+        "after_seconds": 3.0,
+        "words_per_second": 2.19,
+        "removed": []
+      }
+    ],
+    "before_seconds": 21.3,
+    "after_seconds": 21.3,
+    "target_seconds": 22.0
+  },
+  "changes": []
+}

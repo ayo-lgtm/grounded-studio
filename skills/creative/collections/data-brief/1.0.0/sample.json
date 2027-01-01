@@ -1,0 +1,111 @@
+{
+  "input": {
+    "name": "Example week",
+    "csv": "Measure,Last week,This week\nSign-ups,120,150\nRefunds,8,6\nRevenue,\"$4,200\",\"$4,200\"\nChurn,3,\n",
+    "claims": [
+      "Sign-ups rose to 150.",
+      "Sign-ups grew 25%.",
+      "Revenue doubled to 8400.",
+      "Refunds rose to 6."
+    ]
+  },
+  "output": {
+    "figures": [
+      {
+        "label": "Sign-ups",
+        "now": 150.0,
+        "before": 120.0,
+        "change": 30.0,
+        "percent": 25.0,
+        "say": "Sign-ups: 150 in This week, up from 120 in Last week.",
+        "cite": "Example week C2 and B2"
+      },
+      {
+        "label": "Refunds",
+        "now": 6.0,
+        "before": 8.0,
+        "change": -2.0,
+        "percent": -25.0,
+        "say": "Refunds: 6 in This week, down from 8 in Last week.",
+        "cite": "Example week C3 and B3"
+      },
+      {
+        "label": "Revenue",
+        "now": 4200.0,
+        "before": 4200.0,
+        "change": 0.0,
+        "percent": 0.0,
+        "say": "Revenue: 4,200 in This week, unchanged from Last week.",
+        "cite": "Example week C4 and B4"
+      }
+    ],
+    "slides": [
+      {
+        "title": "Sign-ups went up",
+        "big_number": "150",
+        "note": "+25% against Last week",
+        "cite": "Example week C2 and B2"
+      },
+      {
+        "title": "Refunds went down",
+        "big_number": "6",
+        "note": "-25% against Last week",
+        "cite": "Example week C3 and B3"
+      },
+      {
+        "title": "Revenue",
+        "big_number": "4,200",
+        "note": "No change from Last week",
+        "cite": "Example week C4 and B4"
+      }
+    ],
+    "chart": {
+      "labels": [
+        "Sign-ups",
+        "Refunds",
+        "Revenue"
+      ],
+      "values": [
+        150.0,
+        6.0,
+        4200.0
+      ],
+      "unit_column": "This week"
+    },
+    "narration": [
+      "Sign-ups: 150 in This week, up from 120 in Last week.",
+      "Refunds: 6 in This week, down from 8 in Last week.",
+      "Revenue: 4,200 in This week, unchanged from Last week."
+    ],
+    "claims": [
+      {
+        "text": "Sign-ups rose to 150.",
+        "supported": true,
+        "cite": "Example week C2",
+        "why": ""
+      },
+      {
+        "text": "Sign-ups grew 25%.",
+        "supported": true,
+        "cite": "Example week C2 and B2 (worked out)",
+        "why": ""
+      },
+      {
+        "text": "Revenue doubled to 8400.",
+        "supported": false,
+        "cite": "",
+        "why": "8,400 is not in the data for anything this sentence names"
+      },
+      {
+        "text": "Refunds rose to 6.",
+        "supported": false,
+        "cite": "",
+        "why": "Refunds did not move that way"
+      }
+    ],
+    "gaps": [
+      "Churn has no number for This week (cell C5)."
+    ]
+  },
+  "changes": []
+}

@@ -1,0 +1,81 @@
+{
+  "input": {
+    "doc": "@sample-ad"
+  },
+  "output": {
+    "cues": [
+      {
+        "at": 0.16,
+        "until": 3.46,
+        "sound": "Voice, music dips under it",
+        "why": "Your week changed. Your workout plan should change too."
+      },
+      {
+        "at": 3.63,
+        "until": 4.1,
+        "sound": "Sweep",
+        "why": "Covers the wipe"
+      },
+      {
+        "at": 3.9,
+        "until": 4.4,
+        "sound": "Soft landing",
+        "why": "Introduce arrives"
+      },
+      {
+        "at": 3.96,
+        "until": 7.06,
+        "sound": "Voice, music dips under it",
+        "why": "Popmiles plans workouts around your equipment and your time."
+      },
+      {
+        "at": 7.56,
+        "until": 12.76,
+        "sound": "Voice, music dips under it",
+        "why": "Tick what you have. A full rack, a chair, or a bag of rice."
+      },
+      {
+        "at": 13.26,
+        "until": 16.86,
+        "sound": "Voice, music dips under it",
+        "why": "Hit every rep, and the weight goes up next time."
+      },
+      {
+        "at": 17.36,
+        "until": 20.46,
+        "sound": "Voice, music dips under it",
+        "why": "Then get meal ideas from the kitchens you choose."
+      },
+      {
+        "at": 20.63,
+        "until": 21.1,
+        "sound": "Sweep",
+        "why": "Covers the wipe"
+      },
+      {
+        "at": 20.9,
+        "until": 21.4,
+        "sound": "Soft landing",
+        "why": "Call to action arrives"
+      },
+      {
+        "at": 20.96,
+        "until": 23.96,
+        "sound": "Voice, music dips under it",
+        "why": "Popmiles. Your pace. Your promise. Start free."
+      }
+    ],
+    "voice_share": 0.88,
+    "mood": "steady",
+    "music_db": -9.0,
+    "why": "Mixed scenes, so an even beat ties them together"
+  },
+  "changes": [
+    {
+      "shot": null,
+      "path": "music.db",
+      "value": -9,
+      "why": "Someone is talking 88% of the time"
+    }
+  ]
+}

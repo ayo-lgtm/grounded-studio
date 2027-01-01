@@ -1,0 +1,54 @@
+{
+  "input": {
+    "csv": "Date,Version,Views,Clicks,Saves,Spend\n2027-01-01,A,5200,52,0,\n2027-01-01,A,5200,52,0,\n2027-01-01,B,5100,97,4,20\n",
+    "views_needed": 5000
+  },
+  "output": {
+    "rows": [
+      {
+        "name": "B",
+        "measured": {
+          "views": 5100.0,
+          "clicks": 97.0,
+          "saves": 4.0,
+          "spend": 20.0
+        },
+        "missing": [
+          "completions",
+          "conversions",
+          "reach",
+          "shares"
+        ],
+        "zeros": [],
+        "rate": 0.01902,
+        "cost_per_result": 0.21
+      },
+      {
+        "name": "A",
+        "measured": {
+          "views": 5200.0,
+          "clicks": 52.0,
+          "saves": 0.0
+        },
+        "missing": [
+          "completions",
+          "conversions",
+          "reach",
+          "shares",
+          "spend"
+        ],
+        "zeros": [
+          "saves"
+        ],
+        "rate": 0.01,
+        "cost_per_result": null
+      }
+    ],
+    "duplicates_dropped": 1,
+    "unreadable": [],
+    "verdict": "B gets more clicks for each view than A, and the gap is unlikely to be luck.",
+    "winner": "B",
+    "next_test": "Keep B and test one new thing against it, such as the call to action."
+  },
+  "changes": []
+}

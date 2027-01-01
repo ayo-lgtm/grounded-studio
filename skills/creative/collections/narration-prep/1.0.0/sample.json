@@ -1,0 +1,48 @@
+{
+  "input": {
+    "doc": "@sample-ad"
+  },
+  "output": {
+    "say": {},
+    "ask": [],
+    "lines": [
+      {
+        "shot": "shot_1",
+        "seconds": 3.3,
+        "words_per_second": 2.73,
+        "pace": "comfortable"
+      },
+      {
+        "shot": "shot_2",
+        "seconds": 3.1,
+        "words_per_second": 2.9,
+        "pace": "comfortable"
+      },
+      {
+        "shot": "shot_3",
+        "seconds": 5.2,
+        "words_per_second": 2.69,
+        "pace": "comfortable"
+      },
+      {
+        "shot": "shot_4",
+        "seconds": 3.6,
+        "words_per_second": 2.78,
+        "pace": "comfortable"
+      },
+      {
+        "shot": "shot_5",
+        "seconds": 3.1,
+        "words_per_second": 2.9,
+        "pace": "comfortable"
+      },
+      {
+        "shot": "shot_6",
+        "seconds": 3.0,
+        "words_per_second": 2.33,
+        "pace": "comfortable"
+      }
+    ]
+  },
+  "changes": []
+}

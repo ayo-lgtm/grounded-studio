@@ -1,0 +1,20 @@
+{
+  "id": "narration-prep",
+  "version": "1.0.0",
+  "title": "Prepare the narration",
+  "collection": "Speech and audio",
+  "job": "Finds words a voice is likely to say wrong, and lines that are too fast to follow.",
+  "fails_when": "Lists names it cannot be sure about instead of guessing how they sound.",
+  "limits": "Fixes letters, units and web addresses. People and place names need you.",
+  "permissions": [
+    "project:read",
+    "project:suggest"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

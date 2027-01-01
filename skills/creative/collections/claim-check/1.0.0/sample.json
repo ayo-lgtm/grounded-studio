@@ -1,0 +1,12 @@
+{
+  "input": {
+    "doc": "@sample-ad"
+  },
+  "output": {
+    "clear": true,
+    "findings": [],
+    "sourced_lines": 3,
+    "unsourced_lines": 0
+  },
+  "changes": []
+}

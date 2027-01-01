@@ -1,0 +1,13 @@
+{
+  "input": {
+    "doc": "@sample-ad"
+  },
+  "output": {
+    "timing": "estimated",
+    "cues": 11,
+    "issues": [],
+    "srt": "1\n00:00:00,160 --> 00:00:01,260\nYour week changed.\n\n2\n00:00:01,260 --> 00:00:03,460\nYour workout plan\nshould change too.\n\n3\n00:00:03,960 --> 00:00:07,060\nPopmiles plans workouts around\nyour equipment and your time.\n\n4\n00:00:07,560 --> 00:00:09,046\nTick what you have.\n\n5\n00:00:09,046 --> 00:00:12,760\nA full rack, a chair,\nor a bag of rice.\n\n6\n00:00:13,260 --> 00:00:16,860\nHit every rep, and the\nweight goes up next time.\n\n7\n00:00:17,360 --> 00:00:20,460\nThen get meal ideas from\nthe kitchens you choose.\n\n8\n00:00:20,960 --> 00:00:21,389\nPopmiles.\n\n9\n00:00:21,389 --> 00:00:22,246\nYour pace.\n\n10\n00:00:22,246 --> 00:00:23,103\nYour promise.\n\n11\n00:00:23,103 --> 00:00:23,960\nStart free.\n",
+    "vtt": "WEBVTT\n\n00:00:00.160 --> 00:00:01.260\nYour week changed.\n\n00:00:01.260 --> 00:00:03.460\nYour workout plan\nshould change too.\n\n00:00:03.960 --> 00:00:07.060\nPopmiles plans workouts around\nyour equipment and your time.\n\n00:00:07.560 --> 00:00:09.046\nTick what you have.\n\n00:00:09.046 --> 00:00:12.760\nA full rack, a chair,\nor a bag of rice.\n\n00:00:13.260 --> 00:00:16.860\nHit every rep, and the\nweight goes up next time.\n\n00:00:17.360 --> 00:00:20.460\nThen get meal ideas from\nthe kitchens you choose.\n\n00:00:20.960 --> 00:00:21.389\nPopmiles.\n\n00:00:21.389 --> 00:00:22.246\nYour pace.\n\n00:00:22.246 --> 00:00:23.103\nYour promise.\n\n00:00:23.103 --> 00:00:23.960\nStart free.\n"
+  },
+  "changes": []
+}

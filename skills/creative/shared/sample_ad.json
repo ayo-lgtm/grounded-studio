@@ -1,0 +1,278 @@
+{
+  "schema": 1,
+  "kind": "ad",
+  "name": "Sample Popmiles ad",
+  "workspace": "creative",
+  "brief": {
+    "product": "Popmiles",
+    "audience": "People who train around work and family",
+    "pain": "",
+    "promise": "",
+    "offer": "",
+    "cta": "Start free",
+    "channel": "instagram_reels",
+    "duration": 22.0,
+    "budget_usd": 0.0,
+    "asset_id": "ast_samplescreen",
+    "clip_id": "ast_sampleclip",
+    "facts": []
+  },
+  "brand": {
+    "id": "popmiles",
+    "name": "Popmiles",
+    "font": "archivo",
+    "palette": {
+      "ink": "#15191c",
+      "paper": "#f6f7f8",
+      "muted": "#545c62",
+      "accent": "#c4261b"
+    },
+    "tagline": "Your pace. Your promise.",
+    "descriptor": "Workouts and meals that fit the day you have",
+    "promise": "Popmiles plans workouts around your equipment and your time",
+    "logo": {
+      "width": 12,
+      "strokes": [
+        {
+          "color": "#22282c",
+          "ops": [
+            [
+              "M",
+              21.5,
+              89
+            ],
+            [
+              "L",
+              21.5,
+              45.5
+            ],
+            [
+              "A",
+              50,
+              45.5,
+              28.5,
+              180,
+              270
+            ]
+          ]
+        },
+        {
+          "color": "#c4261b",
+          "ops": [
+            [
+              "M",
+              38.5,
+              89
+            ],
+            [
+              "L",
+              38.5,
+              45.5
+            ],
+            [
+              "A",
+              50,
+              45.5,
+              11.5,
+              180,
+              270
+            ]
+          ]
+        }
+      ]
+    },
+    "pronounce": {
+      "Popmiles": "Pop miles"
+    },
+    "facts": [
+      {
+        "id": "equipment",
+        "say": "Tick what you have. A full rack, a chair, or a bag of rice.",
+        "label": "Use what you have",
+        "show": "screen",
+        "source": "Popmiles public FAQ: Do I need a gym?"
+      },
+      {
+        "id": "progress",
+        "say": "Hit every rep, and the weight goes up next time.",
+        "label": "A rule you can read",
+        "show": "squat",
+        "source": "Popmiles public FAQ: How does Popmiles pick my weights?"
+      },
+      {
+        "id": "meals",
+        "say": "Then get meal ideas from the kitchens you choose.",
+        "label": "Meals you choose",
+        "show": "stir",
+        "source": "Popmiles public FAQ: Are the meals medical or diet advice?"
+      }
+    ],
+    "offer": "Free to start",
+    "disclaimer": "Meal ideas only. Not medical or diet advice.",
+    "pain": "Your week changed. Your workout plan should change too.",
+    "audience": "People who train around work and family",
+    "banned": [
+      "AI-powered",
+      "crush",
+      "unlock",
+      "journey",
+      "no excuses",
+      "cheat",
+      "lazy",
+      "earn miles",
+      "#1",
+      "best app",
+      "guaranteed"
+    ],
+    "voice_note": "Calm, plain and on your side. No exclamation marks, no guilt."
+  },
+  "hooks": [
+    {
+      "id": "h_tension",
+      "angle": "Name the problem",
+      "line": "Your week changed. Your workout plan should change too.",
+      "pace": "Fast, type on screen",
+      "why": "Opens on something the viewer already feels.",
+      "scene": {
+        "type": "kinetic",
+        "emphasis": [
+          "changed"
+        ]
+      }
+    },
+    {
+      "id": "h_demo",
+      "angle": "Show it first",
+      "line": "Fifteen minutes and a bag of rice. That is today's workout.",
+      "pace": "Medium, action from the first frame",
+      "why": "Starts with the product doing something, before any explanation.",
+      "scene": {
+        "type": "screen",
+        "asset": "ast_samplescreen"
+      }
+    },
+    {
+      "id": "h_human",
+      "angle": "Speak to the person",
+      "line": "Some weeks you do a lot. Some weeks you do one thing. Both count.",
+      "pace": "Calm, one person in motion",
+      "why": "Leads with recognition instead of a problem.",
+      "scene": {
+        "type": "character",
+        "action": "walk"
+      }
+    }
+  ],
+  "hook_id": "h_tension",
+  "shots": [
+    {
+      "id": "shot_1",
+      "purpose": "Hook",
+      "line": "Your week changed. Your workout plan should change too.",
+      "scene": {
+        "type": "kinetic",
+        "emphasis": [
+          "changed"
+        ]
+      },
+      "hold": 2.2,
+      "locked": false,
+      "enter": "cut",
+      "leave": "wipe",
+      "source": ""
+    },
+    {
+      "id": "shot_2",
+      "purpose": "Introduce",
+      "line": "Popmiles plans workouts around your equipment and your time.",
+      "scene": {
+        "type": "reveal",
+        "text": "Workouts and meals that fit the day you have"
+      },
+      "hold": 2.4,
+      "locked": false,
+      "enter": "wipe",
+      "leave": "cut",
+      "source": ""
+    },
+    {
+      "id": "shot_3",
+      "purpose": "Show",
+      "line": "Tick what you have. A full rack, a chair, or a bag of rice.",
+      "scene": {
+        "type": "screen",
+        "asset": "ast_samplescreen",
+        "label": "Use what you have"
+      },
+      "hold": 2.2,
+      "locked": false,
+      "enter": "cut",
+      "leave": "cut",
+      "source": "Popmiles public FAQ: Do I need a gym?"
+    },
+    {
+      "id": "shot_4",
+      "purpose": "Show",
+      "line": "Hit every rep, and the weight goes up next time.",
+      "scene": {
+        "type": "character",
+        "action": "squat",
+        "label": "A rule you can read"
+      },
+      "hold": 2.2,
+      "locked": false,
+      "enter": "cut",
+      "leave": "cut",
+      "source": "Popmiles public FAQ: How does Popmiles pick my weights?"
+    },
+    {
+      "id": "shot_5",
+      "purpose": "Show",
+      "line": "Then get meal ideas from the kitchens you choose.",
+      "scene": {
+        "type": "footage",
+        "asset": "ast_sampleclip",
+        "label": "Meals you choose"
+      },
+      "hold": 2.2,
+      "locked": false,
+      "enter": "cut",
+      "leave": "wipe",
+      "source": "Popmiles public FAQ: Are the meals medical or diet advice?"
+    },
+    {
+      "id": "shot_6",
+      "purpose": "Call to action",
+      "line": "Popmiles. Your pace. Your promise. Start free.",
+      "scene": {
+        "type": "endcard",
+        "headline": "Your pace. Your promise.",
+        "cta": "Start free",
+        "disclaimer": "Meal ideas only. Not medical or diet advice."
+      },
+      "hold": 3.2,
+      "locked": false,
+      "enter": "wipe",
+      "leave": "cut",
+      "source": ""
+    }
+  ],
+  "voice": {
+    "on": true,
+    "id": "auto",
+    "rate": 0
+  },
+  "music": {
+    "mood": "steady",
+    "db": -7.0,
+    "seed": 7
+  },
+  "captions": {
+    "on": true
+  },
+  "format": {
+    "aspect": "9:16",
+    "fps": 30
+  },
+  "motion_kind": "Procedural animation and supplied footage. No generative video."
+}

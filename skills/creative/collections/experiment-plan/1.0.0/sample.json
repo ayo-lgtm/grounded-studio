@@ -1,0 +1,72 @@
+{
+  "input": {
+    "doc": "@sample-ad",
+    "vary": "opening"
+  },
+  "output": {
+    "question": "Does a different opening change how many people act?",
+    "held_the_same": [
+      "script after the opening",
+      "voice",
+      "music",
+      "call to action",
+      "captions",
+      "audience",
+      "budget",
+      "start time"
+    ],
+    "versions": [
+      {
+        "name": "A",
+        "differs_by": "As it is now",
+        "edits": []
+      },
+      {
+        "name": "B",
+        "differs_by": "Show it first",
+        "edits": [
+          {
+            "shot": "shot_1",
+            "path": "line",
+            "value": "Fifteen minutes and a bag of rice. That is today's workout.",
+            "why": "The one change"
+          },
+          {
+            "shot": "shot_1",
+            "path": "scene",
+            "value": {
+              "type": "screen",
+              "asset": "ast_samplescreen"
+            },
+            "why": "The picture belongs to this opening"
+          }
+        ]
+      },
+      {
+        "name": "C",
+        "differs_by": "Speak to the person",
+        "edits": [
+          {
+            "shot": "shot_1",
+            "path": "line",
+            "value": "Some weeks you do a lot. Some weeks you do one thing. Both count.",
+            "why": "The one change"
+          },
+          {
+            "shot": "shot_1",
+            "path": "scene",
+            "value": {
+              "type": "character",
+              "action": "walk"
+            },
+            "why": "The picture belongs to this opening"
+          }
+        ]
+      }
+    ],
+    "views_each": 19900,
+    "decide_by": "Clicks or sign-ups for each view, chosen now and not after looking",
+    "stop_rule": "Read the result once, when every version has that many views."
+  },
+  "changes": []
+}

@@ -1,0 +1,47 @@
+{
+  "input": {
+    "doc": "@sample-ad"
+  },
+  "output": {
+    "joins": [
+      {
+        "after": "shot_1",
+        "before": "shot_2",
+        "at": 3.8,
+        "kind": "wipe",
+        "why": "the product appears"
+      },
+      {
+        "after": "shot_2",
+        "before": "shot_3",
+        "at": 7.4,
+        "kind": "cut",
+        "why": "same thought continues"
+      },
+      {
+        "after": "shot_3",
+        "before": "shot_4",
+        "at": 13.1,
+        "kind": "cut",
+        "why": "same thought continues"
+      },
+      {
+        "after": "shot_4",
+        "before": "shot_5",
+        "at": 17.2,
+        "kind": "cut",
+        "why": "same thought continues"
+      },
+      {
+        "after": "shot_5",
+        "before": "shot_6",
+        "at": 20.8,
+        "kind": "wipe",
+        "why": "the ad asks for something"
+      }
+    ],
+    "average_seconds": 4.05,
+    "note": ""
+  },
+  "changes": []
+}

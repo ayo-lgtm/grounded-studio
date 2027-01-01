@@ -1,0 +1,20 @@
+{
+  "id": "shot-direction",
+  "version": "1.0.0",
+  "title": "Shot direction sheet",
+  "collection": "Animation and cinematography",
+  "job": "Writes a card for every scene: what moves, the key poses and when they land, the camera, the cut and what must stay the same.",
+  "fails_when": "Flags a movement that gets cut off and a picture that repeats.",
+  "limits": "Describes the movements this studio can really draw. It does not add new ones.",
+  "permissions": [
+    "project:read",
+    "project:suggest"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

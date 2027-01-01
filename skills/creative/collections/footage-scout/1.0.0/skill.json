@@ -1,0 +1,22 @@
+{
+  "id": "footage-scout",
+  "version": "1.0.0",
+  "title": "Find the best part",
+  "collection": "Editing and postproduction",
+  "job": "Watches a clip and picks where to start it, avoiding black, frozen and shaky-cut moments.",
+  "fails_when": "Says so when no part of the clip is long enough.",
+  "limits": "Measures movement and cuts. It cannot tell what is happening in the picture.",
+  "permissions": [
+    "project:read",
+    "project:suggest",
+    "media:read",
+    "process:ffmpeg"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "rights-check",
+  "version": "1.0.0",
+  "title": "Rights check",
+  "collection": "Quality and growth",
+  "job": "Lists everything in the video that belongs to someone, and what you must settle before paying to promote it.",
+  "fails_when": "Blocks footage with no stated rights.",
+  "limits": "Repeats the rights you recorded. It cannot verify them.",
+  "permissions": [
+    "project:read",
+    "media:read"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "input": {
+    "asset": "ast_samplescreen"
+  },
+  "output": {
+    "seconds": 7.0,
+    "chapters": [
+      {
+        "number": 1,
+        "start": 0.0,
+        "end": 4.5,
+        "change": 0.0,
+        "still": "chapter-1-f7ad0686cc00.png",
+        "name": "",
+        "cite": "screen.mp4 0:00.0"
+      },
+      {
+        "number": 2,
+        "start": 4.5,
+        "end": 7.0,
+        "change": 0.39,
+        "still": "chapter-2-bac42ee1f245.png",
+        "name": "",
+        "cite": "screen.mp4 0:04.5"
+      }
+    ],
+    "source_sha256": "9c8ddfce7d944bd44c4b1ce86d95afc31539b6629bc9d452a8d6e821b24bb02c",
+    "to_do": "Name each chapter after what its still shows."
+  },
+  "changes": []
+}

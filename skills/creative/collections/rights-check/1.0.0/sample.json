@@ -1,0 +1,48 @@
+{
+  "input": {
+    "doc": "@sample-ad",
+    "voice_rights": "Windows built-in voice. Confirm Microsoft's terms before using it in a paid ad",
+    "use": "paid ad"
+  },
+  "output": {
+    "ready": false,
+    "items": [
+      {
+        "item": "screen.mp4",
+        "kind": "Footage",
+        "rights": "synthetic",
+        "state": "needs you",
+        "next_step": "This is a concept. Keep its label on screen and do not call it the live product."
+      },
+      {
+        "item": "kitchen.mp4",
+        "kind": "Footage",
+        "rights": "synthetic",
+        "state": "settled",
+        "next_step": ""
+      },
+      {
+        "item": "Narration voice",
+        "kind": "Voice",
+        "rights": "Windows built-in voice. Confirm Microsoft's terms before using it in a paid ad",
+        "state": "needs you",
+        "next_step": "Confirm the voice's terms allow a paid ad."
+      },
+      {
+        "item": "Music",
+        "kind": "Music",
+        "rights": "Made by this studio",
+        "state": "settled",
+        "next_step": ""
+      },
+      {
+        "item": "Archivo",
+        "kind": "Font",
+        "rights": "SIL Open Font License 1.1",
+        "state": "settled",
+        "next_step": ""
+      }
+    ]
+  },
+  "changes": []
+}

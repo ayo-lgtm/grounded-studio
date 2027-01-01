@@ -1,0 +1,93 @@
+{
+  "input": {
+    "doc": "@sample-ad",
+    "channels": [
+      "instagram_reels",
+      "tiktok",
+      "youtube_shorts",
+      "linkedin"
+    ],
+    "today": "2027-01-01",
+    "link": "https://example.com/start?ref=a",
+    "campaign": "January launch",
+    "hashtags": [
+      "home workout",
+      "#mealideas"
+    ]
+  },
+  "output": {
+    "posts": [
+      {
+        "channel": "instagram_reels",
+        "label": "Instagram Reels",
+        "title": "",
+        "text": "Your week changed. Your workout plan should change too.\n\nPopmiles plans workouts around your equipment and your time.\nTick what you have. A full rack, a chair, or a bag of rice.\nHit every rep, and the weight goes up next time.\nThen get meal ideas from the kitchens you choose.\n\nStart free.\n\nMeal ideas only. Not medical or diet advice.\n\n#homeworkout #mealideas",
+        "hashtags": [
+          "#homeworkout",
+          "#mealideas"
+        ],
+        "alt_text": "Video ad for Popmiles. Your week changed. Your workout plan should change too. Popmiles plans workouts around your equipment and your time. Tick what you have. A full rack, a chair, or a bag of rice. Hit every rep, and the weight goes up next time. Then get meal ideas from the kitchens you choose. Popmiles. Your pace. Your promise. Start free.",
+        "link": "https://example.com/start?ref=a&utm_source=instagram&utm_medium=social&utm_campaign=january-launch&utm_content=h_tension",
+        "length": 360,
+        "limit": 2200,
+        "problems": [
+          "Links in Instagram captions cannot be tapped. Put the tracked link in the profile or the ad's button."
+        ],
+        "source": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media"
+      },
+      {
+        "channel": "tiktok",
+        "label": "TikTok",
+        "title": "",
+        "text": "Your week changed. Your workout plan should change too.\n\nPopmiles plans workouts around your equipment and your time.\nTick what you have. A full rack, a chair, or a bag of rice.\nHit every rep, and the weight goes up next time.\nThen get meal ideas from the kitchens you choose.\n\nStart free.\n\nhttps://example.com/start?ref=a&utm_source=tiktok&utm_medium=social&utm_campaign=january-launch&utm_content=h_tension\n\nMeal ideas only. Not medical or diet advice.\n\n#homeworkout #mealideas",
+        "hashtags": [
+          "#homeworkout",
+          "#mealideas"
+        ],
+        "alt_text": "Video ad for Popmiles. Your week changed. Your workout plan should change too. Popmiles plans workouts around your equipment and your time. Tick what you have. A full rack, a chair, or a bag of rice. Hit every rep, and the weight goes up next time. Then get meal ideas from the kitchens you choose. Popmiles. Your pace. Your promise. Start free.",
+        "link": "https://example.com/start?ref=a&utm_source=tiktok&utm_medium=social&utm_campaign=january-launch&utm_content=h_tension",
+        "length": 479,
+        "limit": 2200,
+        "problems": [],
+        "source": "https://developers.tiktok.com/doc/content-posting-api-media-requirements"
+      },
+      {
+        "channel": "youtube_shorts",
+        "label": "YouTube Shorts",
+        "title": "Your week changed. Your workout plan should change too.",
+        "text": "Your week changed. Your workout plan should change too.\n\nPopmiles plans workouts around your equipment and your time.\nTick what you have. A full rack, a chair, or a bag of rice.\nHit every rep, and the weight goes up next time.\nThen get meal ideas from the kitchens you choose.\n\nStart free.\n\nhttps://example.com/start?ref=a&utm_source=youtube&utm_medium=social&utm_campaign=january-launch&utm_content=h_tension\n\nMeal ideas only. Not medical or diet advice.\n\n#homeworkout #mealideas",
+        "hashtags": [
+          "#homeworkout",
+          "#mealideas"
+        ],
+        "alt_text": "Video ad for Popmiles. Your week changed. Your workout plan should change too. Popmiles plans workouts around your equipment and your time. Tick what you have. A full rack, a chair, or a bag of rice. Hit every rep, and the weight goes up next time. Then get meal ideas from the kitchens you choose. Popmiles. Your pace. Your promise. Start free.",
+        "link": "https://example.com/start?ref=a&utm_source=youtube&utm_medium=social&utm_campaign=january-launch&utm_content=h_tension",
+        "length": 480,
+        "limit": 5000,
+        "problems": [],
+        "source": "https://developers.google.com/youtube/v3/docs/videos"
+      },
+      {
+        "channel": "linkedin",
+        "label": "LinkedIn",
+        "title": "",
+        "text": "Your week changed. Your workout plan should change too.\n\nPopmiles plans workouts around your equipment and your time.\nTick what you have. A full rack, a chair, or a bag of rice.\nHit every rep, and the weight goes up next time.\nThen get meal ideas from the kitchens you choose.\n\nStart free.\n\nhttps://example.com/start?ref=a&utm_source=linkedin&utm_medium=social&utm_campaign=january-launch&utm_content=h_tension\n\nMeal ideas only. Not medical or diet advice.\n\n#homeworkout #mealideas",
+        "hashtags": [
+          "#homeworkout",
+          "#mealideas"
+        ],
+        "alt_text": "Video ad for Popmiles. Your week changed. Your workout plan should change too. Popmiles plans workouts around your equipment and your time. Tick what you have. A full rack, a chair, or a bag of rice. Hit every rep, and the weight goes up next time. Then get meal ideas from the kitchens you choose. Popmiles. Your pace. Your promise. Start free.",
+        "link": "https://example.com/start?ref=a&utm_source=linkedin&utm_medium=social&utm_campaign=january-launch&utm_content=h_tension",
+        "length": 481,
+        "limit": null,
+        "problems": [
+          "The platform's page does not state a length limit, so none was checked."
+        ],
+        "source": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api"
+      }
+    ],
+    "limits_checked_on": "2027-01-01",
+    "warnings": []
+  },
+  "changes": []
+}

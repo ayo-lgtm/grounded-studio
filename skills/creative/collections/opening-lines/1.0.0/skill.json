@@ -1,0 +1,20 @@
+{
+  "id": "opening-lines",
+  "version": "1.0.0",
+  "title": "Opening lines",
+  "collection": "Writing and direction",
+  "job": "Writes more openings, each built on a different argument and a checked fact.",
+  "fails_when": "Writes fewer openings when there is nothing true to build them from.",
+  "limits": "Uses sentence patterns, not a language model, so read them aloud and adjust.",
+  "permissions": [
+    "project:read",
+    "project:suggest"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

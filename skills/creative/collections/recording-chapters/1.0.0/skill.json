@@ -1,0 +1,21 @@
+{
+  "id": "recording-chapters",
+  "version": "1.0.0",
+  "title": "Chapters from a recording",
+  "collection": "Product and business content",
+  "job": "Splits a screen recording where the screen changes, with a start time and a still for each part.",
+  "fails_when": "Returns one chapter when nothing on screen changes enough.",
+  "limits": "Leaves the chapter names for you. It does not read the screen or invent what it shows.",
+  "permissions": [
+    "media:read",
+    "process:ffmpeg",
+    "files:write"
+  ],
+  "models": [],
+  "provenance": {
+    "origin": "Original code written for this repository.",
+    "license": "Same as this repository",
+    "references": [],
+    "released": "2027-01-01"
+  }
+}

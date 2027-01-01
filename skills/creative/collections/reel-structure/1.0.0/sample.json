@@ -1,0 +1,58 @@
+{
+  "input": {
+    "doc": "@sample-ad"
+  },
+  "output": {
+    "seconds": 24.3,
+    "timing": "estimated",
+    "beats": [
+      {
+        "shot": "shot_1",
+        "purpose": "Hook",
+        "start": 0.0,
+        "end": 3.8,
+        "share": 0.16
+      },
+      {
+        "shot": "shot_2",
+        "purpose": "Introduce",
+        "start": 3.8,
+        "end": 7.4,
+        "share": 0.15
+      },
+      {
+        "shot": "shot_3",
+        "purpose": "Show",
+        "start": 7.4,
+        "end": 13.1,
+        "share": 0.23
+      },
+      {
+        "shot": "shot_4",
+        "purpose": "Show",
+        "start": 13.1,
+        "end": 17.2,
+        "share": 0.17
+      },
+      {
+        "shot": "shot_5",
+        "purpose": "Show",
+        "start": 17.2,
+        "end": 20.8,
+        "share": 0.15
+      },
+      {
+        "shot": "shot_6",
+        "purpose": "Call to action",
+        "start": 20.8,
+        "end": 24.3,
+        "share": 0.14
+      }
+    ],
+    "hook_done_at": 3.46,
+    "product_named_at": 3.96,
+    "cuts_per_10s": 2.1,
+    "issues": []
+  },
+  "changes": []
+}
