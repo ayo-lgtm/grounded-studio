@@ -13,4 +13,4 @@ Operating cost: 0 dollars per ad. Uses this computer's processor and disk.
 Risk: The built-in Windows voice is plain. A person must still watch and listen before anything is used publicly.
 Try it yourself: Run python studio.py, choose Create an ad, export, then change one line and export again
 Code and tests: studio.py, apps/creative_studio/studio_api.py, apps/creative_studio/server.py, apps/engine/grounded/production/brands.py, apps/engine/grounded/production/document.py, apps/engine/grounded/production/gfx.py, apps/engine/grounded/production/character.py, apps/engine/grounded/production/scenes.py, apps/engine/grounded/production/segment.py, apps/engine/grounded/production/planner.py, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/production/samples.py, apps/engine/grounded/production/sound.py, apps/engine/grounded/production/store.py, apps/engine/grounded/production/verify.py, apps/engine/grounded/production/voice.py, quality/tests/probe_studio.py
-REQ-1 relies on no declared features
+REQ-1 relies on no declared features · may be affected

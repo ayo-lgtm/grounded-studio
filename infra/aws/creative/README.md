@@ -6,7 +6,8 @@ Use a separate operator profile with permissions to read the foundation stack,
 write inputs, invoke the staging function, and read masters. The worker can
 only read inputs and write results via the stack's S3 endpoint. No public route,
 NAT, GPU or provisioned concurrency is required. Storage, build, logging, data
-transfer and invocation charges can apply. No hard spending cap is configured.
+transfer and invocation charges can apply. No spending cap is deployed yet.
+See Spending limits below.
 
 ## Run a short edit
 
@@ -119,3 +120,28 @@ test page at the bucket origin, uploaded two synthetic clips, submitted an edit
 and polled the resulting status. S3 returned the media byte range. This test
 did not establish video playback in headless Chromium. When inline decoding
 fails, download the MP4 for review in a compatible player.
+
+## Spending limits
+
+None of these changes is deployed. Each needs the owner's approval.
+
+1. [economics/spend/guard.py](../../../economics/spend/guard.py) is the cap. It
+   holds the most a job can cost before the job is sent, and refuses it if the
+   job, project, day or month limit would be passed. All limits start at zero.
+2. worker.yaml and director.yaml limit how many copies run at once. One render
+   at a time, nonstop for a month, would cost about 127 dollars. That is the
+   ceiling if everything else fails. Director and narration charges are extra.
+3. guardrails.yaml adds a budget for this project only, hourly usage alarms, and
+   an automatic stop for the editor at 90 percent. AWS budget figures lag by
+   hours, so this is a backstop. Narration cannot be tagged, so the budget does
+   not see it and the alarm covers it. The stop does not block an operator who
+   calls the renderer directly. Confirm the alert email when AWS asks.
+
+Tag every stack Project=GroundedStudio, including the director, or the budget
+will miss it.
+
+To undo: set MaxParallel back or redeploy the earlier template, and delete the
+guardrails stack. If the stop was applied, reset the budget action first.
+
+The GPU template cannot start a GPU by itself and is off by default. It still
+needs a working worker image, a startup script and private routes to the queue.

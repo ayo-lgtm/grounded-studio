@@ -11,13 +11,13 @@
 
 | Field | Verified Value |
 |---|---|
-| Support Case ID | `179820197800523` |
+| Quota status | Granted: 4 on-demand G/VT vCPUs in `us-east-2`. Spot is 0. Read from AWS 2027-01-01 |
 | Region | US East (Ohio) (`us-east-2`) |
 | Service / Quota | EC2 Instances / **All G and VT instances** (On-Demand) |
 | Requested New Limit | **4 vCPUs** |
 | Latest AWS Reply | `Fri, 25 Dec 2026 04:36:04 -0800 (PST)` |
-| Current Status | **PENDING** — "requires a collaboration with our internal teams and I have initiated this already" |
-| Action Required | Monitor AWS Support Case `179820197800523` until approved; optionally request Spot G/VT quota + `us-east-1` / `us-west-2` backup quota (where `g6.xlarge` Spot prices are lower, e.g. `$0.417–$0.422/hr` in `us-west-2`). |
+| Current Status | **GRANTED** 2026-12-26 for on-demand G/VT; the request is closed |
+| Action Required | Build the GPU worker image and approve a GPU budget. Optionally request Spot G/VT quota + `us-east-1` / `us-west-2` backup quota (where `g6.xlarge` Spot prices are lower, e.g. `$0.417–$0.422/hr` in `us-west-2`). |
 
 ---
 
@@ -33,7 +33,7 @@
 | **Database** | Postgres 16 + pgvector (`schema/schema.sql`) + SQLite for creative engine local state | Aurora Serverless v2 / RDS Postgres (briefings) + DynamoDB `PAY_PER_REQUEST` (`orchestration.yaml`) | IaC complete | Live AWS deploy | `cfn-lint` clean |
 | **Storage** | MinIO (offline) / S3 VPC endpoint (`foundation.yaml`, `infra/aws/terraform/storage.tf`) | Amazon S3 (AES-256 / SSE-KMS, Block Public Access, lifecycle rules) | Deployed in PR #10 staging | None for staging | `cfn-lint` clean |
 | **AI Reasoning** | `apps/engine/grounded/providers/bedrock.py` (Nova Lite/Pro/Micro/Premier) | Amazon Bedrock via private VPC endpoint | Complete locally | Live IAM role + VPC endpoint | `test_providers.py` PASS |
-| **Video Generation (GPU)** | PR #9 `creative_video.py` (fixed to use `grounded.net`) + new `gpu-worker.yaml` + `worker_daemon.py` + pinned ComfyUI graphs | Scale-to-zero EC2 GPU ASG (`MinSize=0`, `MaxSize=1`, `MaxInstanceLifetime=3600`) | IaC & daemon ready | **AWS Case `179820197800523` (4 G/VT vCPUs PENDING)** | `test_creative_video.py`, `test_creative_reference.py`, `cfn-lint` |
+| **Video Generation (GPU)** | PR #9 `creative_video.py` (fixed to use `grounded.net`) + new `gpu-worker.yaml` + `worker_daemon.py` + pinned ComfyUI graphs | Scale-to-zero EC2 GPU ASG (`MinSize=0`, `MaxSize=1`) | IaC & daemon ready | **No worker image, no approved GPU budget** | `test_creative_video.py`, `test_creative_reference.py`, `cfn-lint` |
 | **Video Rendering (CPU)** | PR #10 `infra/aws/creative/handler.py` (Alpine Lambda, pilot5 ECR 0 findings) + `motion_studio.py` (`apad` fix) | AWS Lambda container (3008MB, 3072MB ephemeral, VPC S3 endpoint) | Deployed in PR #10 staging; deadlock fixed | Re-build ECR image with `apad` fix | `test_creative_aws.py` + `test_motion_studio.py` PASS |
 | **Orchestration** | New `apps/engine/grounded/creative/orchestrator.py` (35 stages) + `infra/aws/creative/orchestration.yaml` | AWS Step Functions + SQS FIFO + DLQ + DynamoDB | Complete locally; IaC ready | Live AWS deploy | `cfn-lint` clean + local E2E Test 10 |
 | **BYOK Gateway** | New isolated `services/byok_gateway/` (AES-256-GCM vault, tenant isolation, audit log) | Isolated ECS Fargate service + AWS KMS CMK | Complete locally | External provider API keys for live calls | Loopback E2E Test 08 + unit tests |
@@ -43,7 +43,7 @@
 
 ## 3. 4-vCPU AWS GPU Hardware Compatibility Matrix
 
-Because Case `179820197800523` requests **4 On-Demand G/VT vCPUs** in `us-east-2`, only single-GPU **`.xlarge` (4 vCPU)** instances can launch simultaneously under that quota (1 instance at a time).
+Because the quota is **4 On-Demand G/VT vCPUs** in `us-east-2`, only single-GPU **`.xlarge` (4 vCPU)** instances can launch simultaneously under that quota (1 instance at a time).
 
 | Instance | GPU & VRAM | System RAM | `us-east-2` On-Demand | Spot (ref.) | Fits 4 vCPU Quota? | Viable Models | NOT Viable / Notes |
 |---|---|---|---|---|---|---|---|

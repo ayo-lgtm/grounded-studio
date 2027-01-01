@@ -1,16 +1,16 @@
-Last recorded change: 2027-01-01T21:15:08+00:00
-The builder needs to explain the current changes.
-Earlier report • reconfirm before relying on it
+Last recorded change: 2027-01-01T21:20:24+00:00
+All listed local checks passed. Independent review is a separate step.
+Current builder report
 Actor: Claude
-Change: Added moving layers, blur, fades, footage sound, word-by-word caption timing and a safe area guide; moved captions and headlines into the clear area
-Decision: Layers belong to a shot, so a change redraws only that shot
-Goal: Advanced editing in the local ad studio
-Limits: Real phones and Safari not tried; platform margins come from secondary guides
-Next: Review and integrate the AWS, provider, campaign and skills branches
-Open: Free-form masks and ripple trim; hand test of moves, blur, sound and word timing
+Change: Brought in the spending guard, price estimates and safer AWS templates from pull request 11; corrected the AWS quota status; added their tests to CI
+Decision: economics/spend is the one spending control for paid providers
+Goal: Spending limits before any paid provider
+Limits: The guard is not connected to the app yet; nothing was deployed
+Next: Connect the provider screen when the gateway branch is ready
+Open: GPU worker and GPU budget; older Director's Room still uses creative/budget.py
 Resume: Branch feat/local-ad-studio; run python studio.py
-Why: The master brief asks for an advanced editor on top of the guided flow
-Latest file changes: apps/creative_studio/requirements.txt
+Why: No paid work may run without an approved price and room under every limit
+Latest file changes: .github/workflows/engine-tests.yml, ai/models/registry.json, apps/creative_studio/server.py, apps/engine/grounded/creative/router.py, architecture/aws/AWS_MIGRATION_AND_GPU_MATRIX.md, docs/22-colab-optional-compute.md, economics/README.md, economics/__init__.py, economics/benchmarks/BENCHMARK_MATRIX.md, economics/cost-models/UNIT_ECONOMICS.md, economics/spend/__init__.py, economics/spend/estimate.py, economics/spend/guard.py, economics/spend/prices.json, economics/tests/__init__.py, economics/tests/test_spend.py, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, founder/MONTHLY_COSTS.md, founder/NEXT_STEPS.md, founder/REMAINING_BLOCKERS.md, founder/VERIFIED_OUTCOMES.md, infra/aws/creative/README.md, infra/aws/creative/deploy_all.py, infra/aws/creative/director.yaml, infra/aws/creative/foundation.yaml, infra/aws/creative/gpu-worker.yaml, infra/aws/creative/guardrails.yaml, infra/aws/creative/orchestration.yaml, infra/aws/creative/tests/test_templates.py, infra/aws/creative/worker.yaml, product/design/DESIGN_MENTAL_MODEL.md, quality/ACCEPTANCE_MATRIX.md
 REQ-1 · Local check passed
 You asked for: Your first major deliverable must be a working application that can produce a complete advertisement with actual motion, narration, synchronized captions and downloadable video without requiring a paid generation API.
 Pass condition: Three different openings are offered, the finished file passes inspection, changing one line redraws one shot, an older window cannot overwrite newer work, and private footage is refused
@@ -26,4 +26,4 @@ Operating cost: 0 dollars per ad. Uses this computer's processor and disk.
 Risk: The built-in Windows voice is plain. A person must still watch and listen before anything is used publicly.
 Try it yourself: Run python studio.py, choose Create an ad, export, then change one line and export again
 Code and tests: studio.py, apps/creative_studio/studio_api.py, apps/creative_studio/server.py, apps/engine/grounded/production/brands.py, apps/engine/grounded/production/document.py, apps/engine/grounded/production/gfx.py, apps/engine/grounded/production/character.py, apps/engine/grounded/production/scenes.py, apps/engine/grounded/production/segment.py, apps/engine/grounded/production/planner.py, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/production/samples.py, apps/engine/grounded/production/sound.py, apps/engine/grounded/production/store.py, apps/engine/grounded/production/verify.py, apps/engine/grounded/production/voice.py, quality/tests/probe_studio.py
-REQ-1 relies on no declared features
+REQ-1 relies on no declared features · may be affected

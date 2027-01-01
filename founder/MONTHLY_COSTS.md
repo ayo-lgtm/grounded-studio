@@ -2,7 +2,7 @@
 
 **As of:** 2026-12-25  
 **Current Actual Devbox / Local Cost:** `$0.00` extra infrastructure (uses remote devbox CPU + FFmpeg + eSpeak NG).  
-**Active AWS GPU Instances:** `0` (Quota Case `179820197800523` pending; scale-to-zero enforced).
+**Active AWS GPU Instances:** `0` (checked in `us-east-2` on 2027-01-01; the GPU template cannot launch one until it is enabled).
 
 | Item | Monthly Estimate (Idle) | On-Demand Rate (Active) | Notes |
 |---|---|---|---|

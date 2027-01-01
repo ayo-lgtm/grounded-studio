@@ -12,7 +12,7 @@
 ## Still Open (External / Authorization Required)
 | ID | Blocker | Type | Impact | Exact Resolution Path |
 |---|---|---|---|---|
-| **B-01** | **AWS GPU Quota Case `179820197800523`** (4 On-Demand G/VT vCPUs in `us-east-2`) | External / AWS Support | Cannot launch live EC2 GPU (`g4dn/g5/g6/g6e`) for Wan 2.2 / LTX / FLUX inference yet | Monitor Case `179820197800523`; run `python3 infra/aws/creative/deploy_all.py --check-aws` |
+| **B-01** | **GPU worker and GPU budget** (the quota of 4 on-demand G/VT vCPUs is granted) | Owner budget, then build work | Cannot launch live EC2 GPU (`g4dn/g5/g6/g6e`) for Wan 2.2 / LTX / FLUX inference yet | Approve a GPU budget, build the worker image, then run `python3 infra/aws/creative/deploy_all.py --check-aws` |
 | **B-02** | **No AWS IAM Credentials in Devbox** (`~/.aws` absent) | Authorization / Env | Cannot run live `cloudformation deploy` or rebuild ECR Lambda image from this VM | Operator runs `infra/aws/creative/deploy_all.py` with scoped AWS IAM profile |
 | **B-03** | **No External Paid BYOK API Keys in Devbox** | Authorization / Secrets | Live SaaS provider calls untested (loopback E2E verified) | Add user keys via isolated `services/byok_gateway/` |
 | **B-04 (remaining)** | **Kokoro-82M / faster-whisper Neural Weights** | Environment | Local devbox uses `espeak-ng` fallback until ONNX/CTranslate2 weights are staged | Pre-stage via `infra/install-local-models.sh` or S3 model cache |

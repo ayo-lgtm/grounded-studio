@@ -3,7 +3,7 @@
 **Measured Date:** 2026-12-25  
 **Source Evidence:** [`quality/evidence/production_benchmarks_2026-12-25.json`](../../quality/evidence/production_benchmarks_2026-12-25.json)  
 **Hardware Measured:** Remote devbox CPU (4 vCPU Intel Xeon, 15 GiB RAM, **no GPU**).  
-**Honesty Rule:** Local procedural CPU render times/costs are **MEASURED**. AWS GPU diffusion inference times/costs are **MODELED ONLY** pending AWS Support Case **`179820197800523`** (4 On-Demand G/VT vCPUs in `us-east-2`).
+**Honesty Rule:** Local procedural CPU render times/costs are **MEASURED**. AWS GPU diffusion inference times/costs are **MODELED ONLY** because no GPU has been launched.
 
 ## 1. Real-World Production Tests 01–10 (Measured Locally)
 
@@ -36,4 +36,4 @@
 | 90s Action Animation | `$0.018` (CPU 2D) | `$1.08` | `$4.32` | $11.70–$25.92 |
 | 5-min Business Explainer | `$0.015` (CPU deterministic charts) | `$0.08` (with Kokoro-82M) | `$0.45` (hybrid) | $20+ (avatar SaaS) |
 
-*Disclaimer: GPU-tier savings of 50–80% are **targets** pending actual measurement on AWS `g6.xlarge` / `g6e.xlarge` once Case `179820197800523` is approved (including cold starts, retries, and idle tail).*
+*Disclaimer: GPU-tier savings of 50–80% are **targets** pending actual measurement on AWS `g6.xlarge` / `g6e.xlarge` after an approved test (including cold starts, retries, and idle tail).*

@@ -1,3 +1,25 @@
+2027-01-01T21:20:24+00:00 · test
+exit: 0
+id: REQ-1
+mismatch: false
+observed: {"different openings offered":3,"finished file passes inspection":true,"older window can overwrite newer work":false,"private footage accepted":false,"shots redrawn after one line changes":1}
+protocol: 4
+results: [{"exit":0,"path":"quality/tests/probe_studio.py","stderr":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"e2fc2073af3e7428af84d3bc34ae806865a93a4c09af0ab83c39006194d1c199"}]
+
+2027-01-01T21:19:43+00:00 · handoff
+actor: Claude
+change: Brought in the spending guard, price estimates and safer AWS templates from pull request 11; corrected the AWS quota status; added their tests to CI
+decision: economics/spend is the one spending control for paid providers
+goal: Spending limits before any paid provider
+limits: The guard is not connected to the app yet; nothing was deployed
+next: Connect the provider screen when the gateway branch is ready
+open: GPU worker and GPU budget; older Director's Room still uses creative/budget.py
+resume: Branch feat/local-ad-studio; run python studio.py
+why: No paid work may run without an approved price and room under every limit
+
+2027-01-01T21:19:43+00:00 · scan
+.github/workflows/engine-tests.yml, ai/models/registry.json, apps/creative_studio/server.py, apps/engine/grounded/creative/router.py, architecture/aws/AWS_MIGRATION_AND_GPU_MATRIX.md, docs/22-colab-optional-compute.md, economics/README.md, economics/__init__.py, economics/benchmarks/BENCHMARK_MATRIX.md, economics/cost-models/UNIT_ECONOMICS.md, economics/spend/__init__.py, economics/spend/estimate.py, economics/spend/guard.py, economics/spend/prices.json, economics/tests/__init__.py, economics/tests/test_spend.py, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, founder/MONTHLY_COSTS.md, founder/NEXT_STEPS.md, founder/REMAINING_BLOCKERS.md, founder/VERIFIED_OUTCOMES.md, infra/aws/creative/README.md, infra/aws/creative/deploy_all.py, infra/aws/creative/director.yaml, infra/aws/creative/foundation.yaml, infra/aws/creative/gpu-worker.yaml, infra/aws/creative/guardrails.yaml, infra/aws/creative/orchestration.yaml, infra/aws/creative/tests/test_templates.py, infra/aws/creative/worker.yaml, product/design/DESIGN_MENTAL_MODEL.md, quality/ACCEPTANCE_MATRIX.md
+
 2027-01-01T21:15:08+00:00 · test
 exit: 0
 id: REQ-1

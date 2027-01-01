@@ -1,9 +1,10 @@
 Potential effects of the latest change
-No linked feature found. Check unmapped behavior manually.
-Other files that may be affected: none identified
-Check first: run the full suite
+REQ-1 · Your first major deliverable must be a working application that can produce a complete advertisement with actual motion, narration, synchronized captions and downloadable video without requiring a paid generation API.
+Try this: Run python studio.py, choose Create an ad, export, then change one line and export again
+Other files that may be affected: apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/tests/test_studio_api.py, apps/engine/grounded/creative/__init__.py, apps/engine/grounded/creative/orchestrator.py, studio.py
+Check first: apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/tests/test_studio_api.py, economics/tests/__init__.py, economics/tests/test_spend.py, infra/aws/creative/tests/test_templates.py, quality/tests/probe_studio.py
 This estimate uses imports and declared links. It never waives a test.
-REQ-1 relies on no declared features
+REQ-1 relies on no declared features · may be affected
 .railway/railway.ts imports railway/iac
 apps/api/app/auth.py imports from __future__
 apps/api/app/auth.py imports from dataclasses
@@ -1068,6 +1069,26 @@ apps/worker/worker/store.py imports from grounded.objectstore
 apps/worker/worker/store.py imports from grounded.objectstore
 apps/worker/worker/store.py imports from pathlib
 apps/worker/worker/store.py imports from typing
+economics/spend/estimate.py imports from __future__
+economics/spend/estimate.py imports from datetime
+economics/spend/estimate.py imports from decimal
+economics/spend/estimate.py imports from pathlib
+economics/spend/estimate.py imports hashlib
+economics/spend/estimate.py imports json
+economics/spend/guard.py imports from __future__
+economics/spend/guard.py imports from contextlib
+economics/spend/guard.py imports from datetime
+economics/spend/guard.py imports from estimate
+economics/spend/guard.py imports from pathlib
+economics/spend/guard.py imports sqlite3
+economics/spend/guard.py imports time
+economics/tests/test_spend.py imports from datetime
+economics/tests/test_spend.py imports from economics.spend
+economics/tests/test_spend.py imports from economics.spend.guard
+economics/tests/test_spend.py imports from pathlib
+economics/tests/test_spend.py imports multiprocessing
+economics/tests/test_spend.py imports tempfile
+economics/tests/test_spend.py imports unittest
 infra/aws/creative/colab_bridge.py imports from __future__
 infra/aws/creative/colab_bridge.py imports from dataclasses
 infra/aws/creative/colab_bridge.py imports from pathlib
@@ -1125,6 +1146,10 @@ infra/aws/creative/submit.py imports shutil
 infra/aws/creative/submit.py imports uuid
 infra/aws/creative/tests/browser_test.py imports from pathlib
 infra/aws/creative/tests/browser_test.py imports from playwright.sync_api
+infra/aws/creative/tests/test_templates.py imports from pathlib
+infra/aws/creative/tests/test_templates.py imports re
+infra/aws/creative/tests/test_templates.py imports unittest
+infra/aws/creative/tests/test_templates.py imports yaml
 quality/tests/probe_studio.py imports contextlib
 quality/tests/probe_studio.py imports from apps.engine.tests.test_production
 quality/tests/probe_studio.py imports from grounded.production

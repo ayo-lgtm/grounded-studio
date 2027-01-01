@@ -35,6 +35,10 @@ Resources:
         Rules:
           - {Id: Sessions, Prefix: sessions/, Status: Enabled, ExpirationInDays: 1}
           - {Id: Scripts, Prefix: requests/, Status: Enabled, ExpirationInDays: 1}
+          - Id: AbandonedUploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
           - Id: Scratch
             Prefix: scratch/
             Status: Enabled

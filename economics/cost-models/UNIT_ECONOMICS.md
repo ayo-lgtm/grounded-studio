@@ -1,6 +1,16 @@
 # Grounded Studio — Unit Economics & Cost Model
 
-**Date:** 2026-12-25  
+**Date:** 2026-12-25. Corrected 2027-01-01.  
+
+**Use [`economics/spend`](../spend) for estimates and limits.** It works out costs from dated AWS prices and refuses work that would pass a limit. Corrections to this page on 2027-01-01:
+
+- The GPU quota request is no longer pending, so it is not the blocker. The GPU worker itself is unfinished. Spot prices below cannot be used in Ohio today. No GPU has been launched and no GPU cost has been measured.
+- `MaxInstanceLifetime=3600` was never a working limit. AWS accepts 0 or at least 86,400 seconds. `gpu-worker.yaml` now uses an alarm instead.
+- The old budget rule watched the whole AWS account, and the emergency rule only wrote a log line. Both were removed. `guardrails.yaml` replaces them.
+- `budget.py` does not hold its cap when requests arrive together. In a test with a 5 dollar cap, up to eight 5 dollar jobs were accepted at once. `economics/spend/guard.py` fixes this.
+- `orchestration.yaml` would add a 1 dollar a month key, so its idle cost is not zero. It is not deployed.
+- Commercial API prices below were not rechecked and are not used by the estimator.
+
 **Cost Formula (Implemented in `apps/engine/grounded/creative/router.py` & `budget.py`):**
 
 $$\text{Total Cost} = \text{Compute} + \text{Inference} + \text{Storage} + \text{Rendering} + \text{Data Transfer} + \text{External APIs} + \text{Retries}$$
@@ -10,7 +20,7 @@ All idle GPU time, cold-start overhead, and failed generation attempts are attri
 ## 1. Persistent Fixed Monthly Costs (When Idle)
 | Layer | Staging / Minimal Config | Est. Monthly Cost | Notes |
 |---|---|---|---|
-| GPU Workers (`MinSize=0, DesiredCapacity=0`) | 0 running EC2 GPU instances | **$0.00** | Scale-to-zero enforced; `MaxInstanceLifetime=3600` |
+| GPU Workers (`MinSize=0, DesiredCapacity=0`) | 0 running EC2 GPU instances | **$0.00** | Off by default; not deployed |
 | S3 Gateway VPC Endpoint | Free AWS service | **$0.00** | Eliminates NAT Gateway ($32+/mo) |
 | Lambda Creative Renderer | Pay-per-invocation | **$0.00** idle | Free tier covers early testing |
 | DynamoDB `PAY_PER_REQUEST` | On-demand | **$0.00** idle | Zero provisioned capacity fees |
@@ -19,7 +29,7 @@ All idle GPU time, cold-start overhead, and failed generation attempts are attri
 | **Total Idle Monthly (without RDS/NAT/GPU)** | | **~$0.50–$3.00/mo** | Compared to **$384/mo** for one always-on `g4dn.xlarge`! |
 
 ## 2. Modeled vs Measured Per-Output Economics
-*Important Honesty Rule:* Actual GPU inference costs remain **UNMEASURED** pending AWS GPU quota Case `179820197800523`. Local CPU procedural rendering + FFmpeg encoding costs are **measured** in `economics/benchmarks/BENCHMARK_MATRIX.md` after running Tests 01–10.
+*Important Honesty Rule:* Actual GPU inference costs remain **UNMEASURED** because no GPU has been launched. Local CPU procedural rendering + FFmpeg encoding costs are **measured** in `economics/benchmarks/BENCHMARK_MATRIX.md` after running Tests 01–10.
 
 - **Commercial Reference Benchmarks (2026 verified):**
   - Runway Gen-4.5 (Standard $15 / 52s): **~$0.29/sec** ($1.44 per 5s clip).
@@ -30,12 +40,12 @@ All idle GPU time, cold-start overhead, and failed generation attempts are attri
   - Wan 2.2 TI2V-5B (180s runtime / 5s clip): **~$0.040 OD / $0.025 Spot**; **~$0.06–$0.11** amortized.
 - **Optimization Target:** 50–80% reduction vs commercial APIs **only claimed once measured on real GPU hardware** including failed takes, cold starts, and idle tail.
 
-## 3. Hard FinOps Controls Implemented
+## 3. FinOps Controls
 1. Pre-flight cost estimate & approval gate before any paid execution.
-2. Atomic budget reservation in SQLite (`budget.py`) / DynamoDB (`orchestration.yaml`).
+2. Atomic budget reservation in SQLite (`economics/spend/guard.py`). Not yet connected to the app.
 3. Idempotency key enforcement — duplicate requests never double-charge.
 4. Max retries per stage/scene (default 2) — prevents runaway retry loops.
-5. Max concurrent GPU workers (`MaxSize=1` in `gpu-worker.yaml`) & `MaxInstanceLifetime=3600`.
+5. GPU launches off by default, at most one, with a run-time alarm (`gpu-worker.yaml`, not deployed).
 6. Idle GPU auto-shutdown after 10 minutes of empty queue.
-7. Emergency kill switch (`budget.py` + EventBridge Budget alarm rule).
+7. Emergency stop (`economics/spend/guard.py`). Not yet connected to the app.
 8. Draft-first pipeline: script -> storyboard -> low-res preview -> QA -> final high-res render.

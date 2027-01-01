@@ -1,2 +1,2 @@
-The builder needs to explain the current changes.
-Review and integrate the AWS, provider, campaign and skills branches
+All listed local checks passed. Independent review is a separate step.
+Connect the provider screen when the gateway branch is ready
