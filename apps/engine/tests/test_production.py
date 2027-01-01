@@ -219,6 +219,79 @@ class ProductionTest(unittest.TestCase):
         self.assertFalse(qa["ok"])
         self.assertIn("No black gaps", [c["name"] for c in qa["checks"] if not c["ok"]])
 
+    # layers, caption timing, footage sound
+    def test_layers_move_hide_and_change_only_their_shot(self):
+        import skia
+        from grounded.production import gfx, layers, segment
+        doc = self.ad()
+        before = pipeline.preflight(self.store, doc, "draft")
+        shot = next(s for s in doc["shots"] if s["scene"]["type"] == "screen")
+        shot["layers"] = [{"id": "lay_hide", "kind": "blur", "x": 0.5, "y": 0.5, "size": 0.8, "height": 0.3},
+                          {"id": "lay_text", "kind": "text", "text": "Hello", "start": 0.5, "x": 0.2, "keys": [{"at": 1.5, "x": 0.8}]}]
+        doc = document.clean(doc)
+        after = pipeline.preflight(self.store, doc, "draft")
+        changed = [b["id"] for a, b in zip(before["shots"], after["shots"]) if a["key"] != b["key"]]
+        self.assertEqual(changed, [shot["id"]])
+        text = next(s for s in doc["shots"] if s["id"] == shot["id"])["layers"][1]
+        self.assertAlmostEqual(layers.state(text, 0.5)["x"], 0.2)
+        self.assertTrue(0.2 < layers.state(text, 1.0)["x"] < 0.8)
+        self.assertAlmostEqual(layers.state(text, 9)["x"], 0.8)
+        # a blur hides what is under it from its very first frame
+        from grounded.production import scenes
+        surface, px = gfx.canvas(540, 960)
+        with surface as c:
+            c.clear(gfx.color("#ffffff"))
+            for x in range(0, 540, 12):
+                c.drawRect(skia.Rect.MakeXYWH(x, 0, 6, 960), gfx.fill("#000000"))
+            f = scenes.Frame(c, 540, 960, 0.0, 3, doc["brand"], [], None)
+            layers.draw(f, [{"id": "lay_hide", "kind": "blur", "size": 0.8, "height": 0.3}], None)
+        self.assertGreater(px[100:200, 100:440, 0].std(), 100)
+        self.assertLess(px[400:560, 120:420, 0].std(), 8)
+        self.assertTrue(segment.SIZES)
+
+    def test_layer_rules(self):
+        for bad in ({"kind": "script"}, {"kind": "text", "start": 2, "end": 1}, {"kind": "text", "keys": [{"at": 2}, {"at": 1}]},
+                    {"kind": "text", "color": "red;x"}, {"kind": "text", "x": float("nan")}):
+            doc = self.ad()
+            doc["shots"][0]["layers"] = [{"id": "lay_1", **bad}]
+            with self.assertRaises(ValueError, msg=str(bad)):
+                document.clean(doc)
+
+    def test_hand_timed_captions_apply_until_the_line_changes(self):
+        doc = self.ad()
+        info = pipeline.preflight(self.store, doc, "draft")["shots"][0]
+        words = [dict(w) for w in info["words"]]
+        words[0]["word"] = "Fixed"
+        doc["shots"][0]["cues"] = {"take": info["take"], "words": words}
+        doc = document.clean(doc)
+        now = pipeline.preflight(self.store, doc, "draft")
+        self.assertEqual((now["shots"][0]["timing"], now["shots"][0]["words"][0]["word"]), ("yours", "Fixed"))
+        doc["shots"][0]["line"] = "A different line entirely."
+        now = pipeline.preflight(self.store, doc, "draft")
+        self.assertEqual(now["shots"][0]["words"][0]["word"], "A")
+        self.assertTrue(any("caption timing" in w["text"] for w in now["warnings"]))
+
+    def test_footage_sound_is_mixed_without_redrawing(self):
+        import subprocess
+        from grounded.production import sound
+        src = self.root / "tone.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=gray:s=320x240:r=30:d=4", "-f", "lavfi", "-i", "sine=440:d=4", "-shortest", "-pix_fmt", "yuv420p", str(src)], check=True)
+        data = sound.clip(str(src), 0.5, 2.0, 1.5)
+        self.assertAlmostEqual(len(data) / sound.RATE, 1.5, delta=0.05)
+        sound.mix(3.0, [], [], "", -12, 1, self.root / "m.wav", [(1.0, data, 0.5)])
+        mono = self.root / "mono.wav"
+        subprocess.run(["ffmpeg", "-v", "error", "-i", str(self.root / "m.wav"), "-ac", "1", "-ar", str(voice.RATE), "-c:a", "pcm_s16le", str(mono)], check=True)
+        out = voice.read_wav(mono)
+        rate = len(out) / 3.0
+        self.assertLess(abs(out[:int(0.8 * rate)]).max(), 0.01)
+        self.assertGreater(abs(out[int(1.2 * rate):int(2.2 * rate)]).max(), 0.05)
+        doc = self.ad()
+        a = pipeline.preflight(self.store, doc, "draft")
+        next(s for s in doc["shots"] if s["scene"].get("asset"))["scene"]["volume"] = 0.5
+        b = pipeline.preflight(self.store, document.clean(doc), "draft")
+        self.assertEqual([x["key"] for x in a["shots"]], [x["key"] for x in b["shots"]])
+        self.assertNotEqual(a["mix"], b["mix"])
+
 
 if __name__ == "__main__":
     unittest.main()

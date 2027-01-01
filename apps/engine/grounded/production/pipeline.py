@@ -47,7 +47,12 @@ def timeline(store: Store, doc: dict[str, Any]) -> dict[str, Any]:
         frames = math.ceil(max(float(s["hold"]), LEAD + spoken + TAIL if line else 0) * fps)
         words = take["words"] if take else voice._estimate(line.split(), spoken) if line else []
         words = [{"word": w["word"], "start": round(w["start"] + LEAD, 3), "end": round(w["end"] + LEAD, 3)} for w in words]
-        out.append({"shot": s, "take": take, "words": words, "start": at / fps, "frames": frames, "duration": frames / fps})
+        take_id = take["key"] if take else "timed-" + hashlib.sha256(line.encode()).hexdigest()[:20]
+        edit = s.get("cues")
+        timed = bool(edit and edit["take"] == take_id and edit["words"][-1]["end"] <= frames / fps)
+        if timed:
+            words = edit["words"]
+        out.append({"shot": s, "take": take, "take_id": take_id, "timed": timed, "words": words, "start": at / fps, "frames": frames, "duration": frames / fps})
         at += frames
     return {"items": out, "duration": at / fps, "fps": fps}
 
@@ -63,7 +68,7 @@ def segment_job(store: Store, doc: dict[str, Any], item: dict[str, Any], aspect:
         identity[a["id"]] = [a["sha256"], a["concept"]]
     kit = doc["brand"]
     brand = {k: kit.get(k) for k in ("name", "font", "palette", "logo", "tagline", "descriptor")}
-    job = {"scene": s["scene"], "words": item["words"], "duration": item["duration"], "frames": item["frames"], "fps": doc["format"]["fps"],
+    job = {"scene": {k: v for k, v in s["scene"].items() if k != "volume"}, "layers": s.get("layers", []), "words": item["words"], "duration": item["duration"], "frames": item["frames"], "fps": doc["format"]["fps"],
            "aspect": aspect, "quality": quality, "captions": doc["captions"], "brand": brand, "enter": s["enter"], "leave": s["leave"]}
     key = hashlib.sha256(json.dumps([scenes.RENDERER_VERSION, skia.__version__, job, identity], sort_keys=True).encode()).hexdigest()[:40]
     return {**job, "assets": assets, "key": key, "out": str(store.root / "segments" / f"{key}.mp4")}
@@ -77,14 +82,23 @@ def preflight(store: Store, doc: dict[str, Any], quality: str, aspect: str | Non
     for it in tl["items"]:
         job = segment_job(store, doc, it, aspect, quality)
         shots.append({"id": it["shot"]["id"], "start": round(it["start"], 3), "duration": round(it["duration"], 3), "words": it["words"],
-                      "reuse": Path(job["out"]).is_file(), "key": job["key"], "timing": it["take"]["timing"] if it["take"] else "estimated"})
+                      "reuse": Path(job["out"]).is_file(), "key": job["key"], "take": it["take_id"],
+                      "timing": "yours" if it["timed"] else it["take"]["timing"] if it["take"] else "estimated"})
     todo = [s for s in shots if not s["reuse"]]
     per_frame = 0.28 if quality == "final" else 0.08  # measured on an 8-core laptop
     secs = sum(s["duration"] for s in todo) * tl["fps"] * per_frame / WORKERS + 6
-    return {"duration": round(tl["duration"], 2), "shots": shots, "render": len(todo), "reuse": len(shots) - len(todo),
+    return {"duration": round(tl["duration"], 2), "shots": shots, "render": len(todo), "reuse": len(shots) - len(todo), "mix": mix_key(doc, tl),
             "est_seconds": round(secs), "est_cost_usd": 0.0,
             "cost_note": "Runs on this computer. No paid service is called. Electricity is not counted.",
             "warnings": warnings(store, doc, tl)}
+
+
+def mix_key(doc: dict[str, Any], tl: dict[str, Any]) -> str:
+    """Changes when the sound would change, so a preview with old music is never called up to date."""
+    parts = [[it["frames"], it["take_id"] if it["take"] else "", it["shot"]["enter"], it["shot"]["scene"]["type"],
+              [it["shot"]["scene"].get(k) for k in ("asset", "trim_in", "speed")] if it["shot"]["scene"].get("volume") else 0,
+              it["shot"]["scene"].get("volume", 0)] for it in tl["items"]]
+    return hashlib.sha256(json.dumps([tl["fps"], doc["music"], parts], sort_keys=True).encode()).hexdigest()[:24]
 
 
 def warnings(store: Store, doc: dict[str, Any], tl: dict[str, Any]) -> list[dict[str, str]]:
@@ -96,8 +110,15 @@ def warnings(store: Store, doc: dict[str, Any], tl: dict[str, Any]) -> list[dict
     for it in tl["items"]:
         s = it["shot"]
         out += [{"shot": s["id"], "text": p} for p in claim_problems(s["line"], doc["brand"])]
+        if s.get("cues") and not it["timed"]:
+            out.append({"shot": s["id"], "text": "The narration changed, so your caption timing for this shot is not being used."})
+        for layer in s.get("layers", []):
+            if layer.get("start", 0) >= it["duration"]:
+                out.append({"shot": s["id"], "text": f"A {layer['kind']} layer starts after this shot ends."})
         if s["scene"].get("asset"):
             a = store.asset(s["scene"]["asset"])
+            if s["scene"].get("volume") and not a["probe"]["audio"]:
+                out.append({"shot": s["id"], "text": f"{a['name']} has no sound to play."})
             left = a["probe"]["duration"] - s["scene"].get("trim_in", 0)
             if left / s["scene"].get("speed", 1) < it["duration"] - 0.1:
                 out.append({"shot": s["id"], "text": f"{a['name']} is shorter than this shot, so its last frame will hold."})
@@ -205,8 +226,10 @@ def render(store: Store, pid: str, revision: int, quality: str, aspect: str, rep
                 cues.append((max(0, it["start"] - 0.17), "sweep"))
             if it["shot"]["scene"]["type"] in {"reveal", "endcard"}:
                 cues.append((it["start"] + 0.1, "land"))
-        has_audio = bool(voices or doc["music"]["mood"])
-        mixinfo = sound.mix(tl["duration"], voices, cues, doc["music"]["mood"], float(doc["music"]["db"]), int(doc["music"]["seed"]), work / "mix.wav") if has_audio else {}
+        clips = [(it["start"], sound.clip(store.asset(sc["asset"])["file"], sc.get("trim_in", 0), sc.get("speed", 1), it["duration"]), sc["volume"])
+                 for it in tl["items"] for sc in [it["shot"]["scene"]] if sc.get("volume") and store.asset(sc["asset"])["probe"]["audio"]]
+        has_audio = bool(voices or clips or doc["music"]["mood"])
+        mixinfo = sound.mix(tl["duration"], voices, cues, doc["music"]["mood"], float(doc["music"]["db"]), int(doc["music"]["seed"]), work / "mix.wav", clips) if has_audio else {}
         (work / "list.txt").write_text("".join(f"file '{Path(j['out']).as_posix()}'\n" for j in jobs), encoding="utf-8")
         cmd = ["ffmpeg", "-y", "-nostdin", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt")]
         if has_audio:
@@ -240,7 +263,7 @@ def render(store: Store, pid: str, revision: int, quality: str, aspect: str, rep
             "segments": [{"shot": it["shot"]["id"], "purpose": it["shot"]["purpose"], "start": round(it["start"], 3), "duration": round(it["duration"], 3),
                           "key": j["key"], "reused": j["key"] not in todo, "render_seconds": timings.get(j["key"]), "voice_reused": it["take"]["reused"] if it["take"] else None}
                          for it, j in zip(tl["items"], jobs)],
-            "audio": mixinfo, "qa": qa, "copy": copy,
+            "audio": mixinfo, "mix": mix_key(doc, tl), "qa": qa, "copy": copy,
         }
         manifest = {"schema": 1, "document": doc, "evidence": evidence, "rights": rights,
                     "assets": {x["id"]: {"name": x["name"], "sha256": x["sha256"], "rights": x["rights"]} for x in

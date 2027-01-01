@@ -1,1 +1,1 @@
-All listed local checks passed. Independent review is a separate step.
+The builder needs to explain the current changes.

@@ -11,7 +11,7 @@ from . import character as ch
 from . import gfx as g
 
 # Changing how anything draws must change this, or stale segments would be reused.
-RENDERER_VERSION = "1.5.0"
+RENDERER_VERSION = "1.6.0"
 
 
 class Frame:
@@ -214,7 +214,7 @@ def character(f: Frame, p: dict[str, Any]) -> None:
     look = ch.Look(**(p.get("look") or {}))
     push = g.in_out(g.prog(t, 0, f.dur))
     # leave headroom for the headline at the top of the movement
-    size = (1.62 if f.tall else 1.12) * (0.86 if p.get("label") else 1.0) * p.get("scale", 1.0)
+    size = (1.62 if f.tall else 1.12) * (0.8 if p.get("label") else 1.0) * p.get("scale", 1.0)
     if action == "walk":
         pose, travel = ch.walk(t)
         pose = ch.with_follow_through(lambda u: ch.walk(u)[0], t)
@@ -317,12 +317,12 @@ def _kitchen(f: Frame, look: ch.Look, cam: float, pan: float, size: float) -> No
     c.restore()
 
 
-def _headline(f: Frame, s: str) -> None:
+def _headline(f: Frame, s: str, drop: float = 0) -> None:
     c = f.c
     fnt, lines = g.fit(s, f.fam, f.w * (0.84 if not f.wide else 0.5), 2, 84 if f.tall else 66, weight=800, width=96)
     lh = fnt.getSize() * 1.08
     k = g.out_cubic(g.prog(f.t, 0.12, 0.45))
-    top = f.h * (0.13 if f.tall else 0.08)
+    top = f.h * (0.15 if f.tall else 0.08) + drop
     wmax = max(fnt.measureText(x) for x in lines)
     x = f.w * 0.075
     c.save()
@@ -346,7 +346,9 @@ def screen(f: Frame, p: dict[str, Any]) -> None:
     c, t = f.c, f.t
     aspect = f.media.aspect(p["asset"])
     label = p.get("label")
-    avail_top = f.h * (0.13 if f.tall else 0.08)
+    concept = f.media.is_concept(p["asset"])
+    drop = 66 if concept and f.tall else 0  # the disclosure sits above the headline, clear of the app's own buttons
+    avail_top = f.h * (0.15 if f.tall else 0.08) + drop
     if label:
         avail_top += 190 if f.tall else 0
     if aspect < 1:
@@ -366,7 +368,7 @@ def screen(f: Frame, p: dict[str, Any]) -> None:
     edge = (round(cx - sw / 2 - bez), round(avail_top - bez), round(sw + 2 * bez), round(sh + 2 * bez), rad + bez)
     _vgrad(f, f.pal["paper"], g.mix(f.pal["paper"], f.pal["ink"], 0.14), edge if still else None)
     if label:
-        _headline(f, str(label))
+        _headline(f, str(label), drop)
     enter = g.out_cubic(g.prog(t, 0, 0.55))
     c.save()
     c.translate(cx, avail_top + sh / 2 + (1 - enter) * 320)
@@ -389,8 +391,8 @@ def screen(f: Frame, p: dict[str, Any]) -> None:
     c.drawImageRect(img, skia.Rect.MakeXYWH(-sw / 2, -sh / 2, sw, sh), skia.SamplingOptions(skia.FilterMode.kLinear))
     c.restore()
     c.restore()
-    if f.media.is_concept(p["asset"]):
-        _tag(f, "Concept screen, made for this ad", f.w / 2 if not f.wide else f.w * 0.74, f.h * 0.085 if f.tall else f.h * 0.93 - 20)
+    if concept:
+        _tag(f, "Concept screen, made for this ad", f.w / 2 if not f.wide else f.w * 0.74, f.h * 0.143 if f.tall else f.h * 0.93 - 20)
 
 
 def footage(f: Frame, p: dict[str, Any]) -> None:
@@ -411,7 +413,7 @@ def reveal(f: Frame, p: dict[str, Any]) -> None:
     c.clear(g.color(bg))
     size = 430 if f.tall else 330
     cx = f.w / 2 if not f.wide else f.w * 0.26
-    cy = f.h * (0.32 if not f.wide else 0.46)
+    cy = f.h * ((0.27 if f.tall else 0.32) if not f.wide else 0.46)
     breathe = 1 + 0.02 * math.sin(t * 2.2)
     draw_logo(f, cx, cy, size * breathe, g.prog(t, 0.0, 1.0))
     nx = f.w / 2 if not f.wide else f.w * 0.45
@@ -532,7 +534,7 @@ def draw_captions(f: Frame, style: dict[str, Any]) -> dict[str, float] | None:
     max_w = f.w * (0.82 if not f.wide else 0.6)
     fnt, lines = g.fit(s, f.fam, max_w, 2, style.get("size", 78 if f.tall else 60), weight=800, width=98)
     lh = fnt.getSize() * 1.14
-    cy = f.h * (style.get("y") or (0.775 if f.tall else 0.875))
+    cy = f.h * (style.get("y") or (0.63 if f.tall else 0.875))
     bw = max(fnt.measureText(x) for x in lines) + 60
     bh = lh * len(lines) + 34
     top = cy - bh / 2
@@ -565,6 +567,9 @@ def draw_transition(f: Frame, kind_in: str, kind_out: str) -> None:
         if kind == "cut" or k <= 0:
             continue
         e = g.in_out(k)
+        if kind == "fade":
+            c.drawRect(skia.Rect.MakeWH(f.w, f.h), g.fill(f.pal["ink"], e))
+            continue
         h = f.h * e
         y = 0 if entering else f.h - h
         c.drawRect(skia.Rect.MakeXYWH(0, y, f.w, h), g.fill(f.pal["accent"]))

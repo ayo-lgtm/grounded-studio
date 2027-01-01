@@ -100,8 +100,29 @@ def effect(kind: str, seed: int = 3) -> np.ndarray:
     raise ValueError(f"unknown effect {kind}")
 
 
+def clip(path: str, start: float, speed: float, duration: float) -> np.ndarray:
+    """The sound of one piece of footage, trimmed and sped up with its picture, with soft ends."""
+    steps, left = [], speed
+    while left < 0.5:
+        steps.append(0.5)
+        left /= 0.5
+    while left > 2:
+        steps.append(2.0)
+        left /= 2
+    tempo = ",".join(f"atempo={x:.5f}" for x in [*steps, left])
+    raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe", "-ss", f"{start:.3f}", "-i", path, "-vn", "-af", tempo,
+                          "-t", f"{duration:.3f}", "-ac", "2", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True, check=True, timeout=120).stdout
+    data = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+    edge = min(len(data) // 2, int(.02 * RATE))
+    if edge:
+        ramp = np.linspace(0, 1, edge, dtype=np.float32)[:, None]
+        data[:edge] *= ramp
+        data[-edge:] *= ramp[::-1]
+    return data
+
+
 def mix(duration: float, voices: list[tuple[float, np.ndarray]], cues: list[tuple[float, str]], mood: str | None,
-        music_db: float, seed: int, dest: Path) -> dict[str, Any]:
+        music_db: float, seed: int, dest: Path, clips: list[tuple[float, np.ndarray, float]] | None = None) -> dict[str, Any]:
     """Voice on top, music ducked by a follower on the voice, then two-pass loudness to -14 LUFS."""
     n = int(round(duration * RATE))
     vox = np.zeros((n, 2), dtype=np.float32)
@@ -113,6 +134,10 @@ def mix(duration: float, voices: list[tuple[float, np.ndarray]], cues: list[tupl
         bed += music(duration, mood, seed) * 10 ** (music_db / 20)
     for at, kind in cues:
         _add(bed, at, effect(kind))
+    for at, data, gain in clips or []:
+        i = int(round(at * RATE))
+        m = min(len(data), n - i)
+        bed[i:i + m] += data[:m] * gain
     win = int(.02 * RATE)
     env = np.abs(vox[:, 0])
     env = np.repeat(np.maximum.reduceat(env, np.arange(0, n, win)), win)[:n]

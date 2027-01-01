@@ -131,7 +131,7 @@ def make() -> None:
 def _clip(c: skia.Canvas, t: float) -> None:
     from .brands import get
     f = scenes.Frame(c, 1080, 1920, t, 6.0, get("popmiles"), [], None)
-    scenes._kitchen(f, ch.Look(), g.lerp(1.0, 1.14, g.in_out(t / 6)), g.lerp(30, -40, g.in_out(t / 6)), 1.62)
+    scenes._kitchen(f, ch.Look(), g.lerp(1.0, 1.14, g.in_out(t / 6)), g.lerp(30, -40, g.in_out(t / 6)), 1.42)
 
 
 if __name__ == "__main__":

@@ -1,3 +1,39 @@
+2027-01-01T21:15:08+00:00 · test
+exit: 0
+id: REQ-1
+mismatch: false
+observed: {"different openings offered":3,"finished file passes inspection":true,"older window can overwrite newer work":false,"private footage accepted":false,"shots redrawn after one line changes":1}
+protocol: 4
+results: [{"exit":0,"path":"quality/tests/probe_studio.py","stderr":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"e2fc2073af3e7428af84d3bc34ae806865a93a4c09af0ab83c39006194d1c199"}]
+
+2027-01-01T21:14:42+00:00 · scan
+apps/creative_studio/requirements.txt
+
+2027-01-01T21:12:56+00:00 · test
+exit: 0
+id: REQ-1
+mismatch: false
+observed: {"different openings offered":3,"finished file passes inspection":true,"older window can overwrite newer work":false,"private footage accepted":false,"shots redrawn after one line changes":1}
+protocol: 4
+results: [{"exit":0,"path":"quality/tests/probe_studio.py","stderr":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"e2fc2073af3e7428af84d3bc34ae806865a93a4c09af0ab83c39006194d1c199"}]
+
+2027-01-01T21:12:25+00:00 · handoff
+actor: Claude
+change: Added moving layers, blur, fades, footage sound, word-by-word caption timing and a safe area guide; moved captions and headlines into the clear area
+decision: Layers belong to a shot, so a change redraws only that shot
+goal: Advanced editing in the local ad studio
+limits: Real phones and Safari not tried; platform margins come from secondary guides
+next: Review and integrate the AWS, provider, campaign and skills branches
+open: Free-form masks and ripple trim; hand test of moves, blur, sound and word timing
+resume: Branch feat/local-ad-studio; run python studio.py
+why: The master brief asks for an advanced editor on top of the guided flow
+
+2027-01-01T21:12:25+00:00 · scan
+founder/AUDIT_TRAIL.md, quality/ACCEPTANCE_MATRIX.md
+
+2027-01-01T21:11:27+00:00 · scan
+apps/creative_studio/web/studio/app.css, apps/creative_studio/web/studio/app.js, apps/engine/grounded/production/document.py, apps/engine/grounded/production/layers.py, apps/engine/grounded/production/media/kitchen.mp4, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/production/samples.py, apps/engine/grounded/production/scenes.py, apps/engine/grounded/production/segment.py, apps/engine/grounded/production/sound.py, apps/engine/tests/test_production.py
+
 2027-01-01T20:59:12+00:00 · test
 exit: 0
 id: REQ-1
