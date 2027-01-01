@@ -1,8 +1,8 @@
 Potential effects of the latest change
 REQ-1 · Your first major deliverable must be a working application that can produce a complete advertisement with actual motion, narration, synchronized captions and downloadable video without requiring a paid generation API.
 Try this: Run python studio.py, choose Create an ad, export, then change one line and export again
-Other files that may be affected: apps/creative_studio/tests/test_creative_studio_app.py, apps/engine/grounded/assist.py, apps/engine/grounded/chat.py, apps/engine/grounded/compile_sources.py, apps/engine/grounded/contracts.py, apps/engine/grounded/creative_cli.py, apps/engine/grounded/creative_video.py, apps/engine/grounded/creative_voice.py, apps/engine/grounded/demo.py, apps/engine/grounded/director.py, apps/engine/grounded/dispatch.py, apps/engine/grounded/egress.py, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/providers/local.py, apps/engine/grounded/providers/registry.py, apps/engine/grounded/studio.py, services/byok_gateway/adapters/__init__.py, services/byok_gateway/adapters/bedrock.py, services/byok_gateway/adapters/fal.py, services/byok_gateway/adapters/runway.py, services/byok_gateway/adapters/text.py, services/byok_gateway/simulator.py, studio.py
-Check first: apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/tests/test_providers_api.py, apps/creative_studio/tests/test_studio_api.py, quality/tests/probe_studio.py
+Other files that may be affected: apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/tests/test_providers_api.py, apps/engine/grounded/production/pipeline.py, studio.py
+Check first: apps/creative_studio/tests/test_campaigns_api.py, apps/creative_studio/tests/test_creative_studio_app.py, apps/creative_studio/tests/test_providers_api.py, apps/creative_studio/tests/test_studio_api.py, apps/engine/tests/test_campaigns.py, quality/tests/probe_studio.py
 This estimate uses imports and declared links. It never waives a test.
 REQ-1 relies on no declared features · may be affected
 .railway/railway.ts imports railway/iac
@@ -104,6 +104,17 @@ apps/api/tests/test_upload_validation.py imports from app.validation
 apps/api/tests/test_upload_validation.py imports from pathlib
 apps/api/tests/test_upload_validation.py imports sys
 apps/api/tests/test_upload_validation.py imports unittest
+apps/creative_studio/campaigns_api.py imports from __future__
+apps/creative_studio/campaigns_api.py imports from fastapi
+apps/creative_studio/campaigns_api.py imports from fastapi.responses
+apps/creative_studio/campaigns_api.py imports from grounded.campaigns
+apps/creative_studio/campaigns_api.py imports from grounded.campaigns.meta
+apps/creative_studio/campaigns_api.py imports from grounded.campaigns.results
+apps/creative_studio/campaigns_api.py imports from grounded.campaigns.service
+apps/creative_studio/campaigns_api.py imports from grounded.production
+apps/creative_studio/campaigns_api.py imports from grounded.production.store
+apps/creative_studio/campaigns_api.py imports from pydantic
+apps/creative_studio/campaigns_api.py imports from typing
 apps/creative_studio/providers_api.py imports base64
 apps/creative_studio/providers_api.py imports from __future__
 apps/creative_studio/providers_api.py imports from fastapi
@@ -139,6 +150,7 @@ apps/creative_studio/server.py imports time
 apps/creative_studio/server.py imports uuid
 apps/creative_studio/studio_api.py imports copy
 apps/creative_studio/studio_api.py imports from __future__
+apps/creative_studio/studio_api.py imports from campaigns_api
 apps/creative_studio/studio_api.py imports from fastapi
 apps/creative_studio/studio_api.py imports from fastapi.responses
 apps/creative_studio/studio_api.py imports from grounded.production
@@ -159,6 +171,19 @@ apps/creative_studio/studio_api.py imports skia
 apps/creative_studio/studio_api.py imports subprocess
 apps/creative_studio/studio_api.py imports threading
 apps/creative_studio/studio_api.py imports zipfile
+apps/creative_studio/tests/test_campaigns_api.py imports from apps.creative_studio.server
+apps/creative_studio/tests/test_campaigns_api.py imports from apps.engine.tests.test_campaigns
+apps/creative_studio/tests/test_campaigns_api.py imports from datetime
+apps/creative_studio/tests/test_campaigns_api.py imports from fastapi.testclient
+apps/creative_studio/tests/test_campaigns_api.py imports from grounded.production.store
+apps/creative_studio/tests/test_campaigns_api.py imports from pathlib
+apps/creative_studio/tests/test_campaigns_api.py imports importlib.util
+apps/creative_studio/tests/test_campaigns_api.py imports io
+apps/creative_studio/tests/test_campaigns_api.py imports shutil
+apps/creative_studio/tests/test_campaigns_api.py imports tempfile
+apps/creative_studio/tests/test_campaigns_api.py imports types
+apps/creative_studio/tests/test_campaigns_api.py imports unittest
+apps/creative_studio/tests/test_campaigns_api.py imports zipfile
 apps/creative_studio/tests/test_creative_studio_app.py imports from apps.creative_studio.server
 apps/creative_studio/tests/test_creative_studio_app.py imports from fastapi.testclient
 apps/creative_studio/tests/test_creative_studio_app.py imports from pathlib
@@ -196,6 +221,8 @@ apps/creative_studio/tests/test_studio_api.py imports tempfile
 apps/creative_studio/tests/test_studio_api.py imports time
 apps/creative_studio/tests/test_studio_api.py imports unittest
 apps/creative_studio/tests/test_studio_api.py imports zipfile
+apps/creative_studio/web/studio/app.campaigns.js imports ), h(
+apps/creative_studio/web/studio/app.campaigns.js imports , evidence), h(
 apps/engine/grounded/assist.py imports copy
 apps/engine/grounded/assist.py imports from __future__
 apps/engine/grounded/assist.py imports from contracts
@@ -215,6 +242,96 @@ apps/engine/grounded/assist.py imports re
 apps/engine/grounded/brand.py imports from None
 apps/engine/grounded/brand.py imports from __future__
 apps/engine/grounded/brand.py imports from typing
+apps/engine/grounded/campaigns/builder.py imports from None
+apps/engine/grounded/campaigns/builder.py imports from __future__
+apps/engine/grounded/campaigns/builder.py imports from grounded.production
+apps/engine/grounded/campaigns/builder.py imports from typing
+apps/engine/grounded/campaigns/claims.py imports from __future__
+apps/engine/grounded/campaigns/claims.py imports from grounded.production
+apps/engine/grounded/campaigns/claims.py imports from presets
+apps/engine/grounded/campaigns/claims.py imports from typing
+apps/engine/grounded/campaigns/claims.py imports re
+apps/engine/grounded/campaigns/kits.py imports csv
+apps/engine/grounded/campaigns/kits.py imports from None
+apps/engine/grounded/campaigns/kits.py imports from __future__
+apps/engine/grounded/campaigns/kits.py imports from pathlib
+apps/engine/grounded/campaigns/kits.py imports from service
+apps/engine/grounded/campaigns/kits.py imports from typing
+apps/engine/grounded/campaigns/kits.py imports io
+apps/engine/grounded/campaigns/kits.py imports json
+apps/engine/grounded/campaigns/kits.py imports shutil
+apps/engine/grounded/campaigns/kits.py imports uuid
+apps/engine/grounded/campaigns/kits.py imports zipfile
+apps/engine/grounded/campaigns/links.py imports from __future__
+apps/engine/grounded/campaigns/links.py imports from datetime
+apps/engine/grounded/campaigns/links.py imports from presets
+apps/engine/grounded/campaigns/links.py imports from typing
+apps/engine/grounded/campaigns/links.py imports from urllib.parse
+apps/engine/grounded/campaigns/links.py imports ipaddress
+apps/engine/grounded/campaigns/links.py imports re
+apps/engine/grounded/campaigns/media.py imports from __future__
+apps/engine/grounded/campaigns/media.py imports from grounded.production.store
+apps/engine/grounded/campaigns/media.py imports from pathlib
+apps/engine/grounded/campaigns/media.py imports from typing
+apps/engine/grounded/campaigns/media.py imports json
+apps/engine/grounded/campaigns/media.py imports subprocess
+apps/engine/grounded/campaigns/meta.py imports from None
+apps/engine/grounded/campaigns/meta.py imports from __future__
+apps/engine/grounded/campaigns/meta.py imports from datetime
+apps/engine/grounded/campaigns/meta.py imports from decimal
+apps/engine/grounded/campaigns/meta.py imports from grounded.production.store
+apps/engine/grounded/campaigns/meta.py imports from pathlib
+apps/engine/grounded/campaigns/meta.py imports from service
+apps/engine/grounded/campaigns/meta.py imports from typing
+apps/engine/grounded/campaigns/meta.py imports from urllib.parse
+apps/engine/grounded/campaigns/meta.py imports hashlib
+apps/engine/grounded/campaigns/meta.py imports json
+apps/engine/grounded/campaigns/meta.py imports secrets
+apps/engine/grounded/campaigns/meta.py imports uuid
+apps/engine/grounded/campaigns/model.py imports from __future__
+apps/engine/grounded/campaigns/model.py imports from datetime
+apps/engine/grounded/campaigns/model.py imports from decimal
+apps/engine/grounded/campaigns/model.py imports from grounded.production.document
+apps/engine/grounded/campaigns/model.py imports from presets
+apps/engine/grounded/campaigns/model.py imports from pydantic
+apps/engine/grounded/campaigns/model.py imports from typing
+apps/engine/grounded/campaigns/presets.py imports copy
+apps/engine/grounded/campaigns/presets.py imports from __future__
+apps/engine/grounded/campaigns/presets.py imports from datetime
+apps/engine/grounded/campaigns/presets.py imports from pathlib
+apps/engine/grounded/campaigns/presets.py imports from typing
+apps/engine/grounded/campaigns/presets.py imports from urllib.parse
+apps/engine/grounded/campaigns/presets.py imports json
+apps/engine/grounded/campaigns/presets.py imports unicodedata
+apps/engine/grounded/campaigns/results.py imports csv
+apps/engine/grounded/campaigns/results.py imports from None
+apps/engine/grounded/campaigns/results.py imports from __future__
+apps/engine/grounded/campaigns/results.py imports from datetime
+apps/engine/grounded/campaigns/results.py imports from service
+apps/engine/grounded/campaigns/results.py imports from typing
+apps/engine/grounded/campaigns/results.py imports hashlib
+apps/engine/grounded/campaigns/results.py imports io
+apps/engine/grounded/campaigns/results.py imports json
+apps/engine/grounded/campaigns/results.py imports math
+apps/engine/grounded/campaigns/results.py imports re
+apps/engine/grounded/campaigns/service.py imports from None
+apps/engine/grounded/campaigns/service.py imports from __future__
+apps/engine/grounded/campaigns/service.py imports from datetime
+apps/engine/grounded/campaigns/service.py imports from decimal
+apps/engine/grounded/campaigns/service.py imports from grounded.production
+apps/engine/grounded/campaigns/service.py imports from grounded.production.store
+apps/engine/grounded/campaigns/service.py imports from presets
+apps/engine/grounded/campaigns/service.py imports from typing
+apps/engine/grounded/campaigns/service.py imports hashlib
+apps/engine/grounded/campaigns/service.py imports json
+apps/engine/grounded/campaigns/service.py imports uuid
+apps/engine/grounded/campaigns/simulator.py imports from __future__
+apps/engine/grounded/campaigns/simulator.py imports from meta
+apps/engine/grounded/campaigns/simulator.py imports from pathlib
+apps/engine/grounded/campaigns/simulator.py imports from typing
+apps/engine/grounded/campaigns/when.py imports from __future__
+apps/engine/grounded/campaigns/when.py imports from datetime
+apps/engine/grounded/campaigns/when.py imports from zoneinfo
 apps/engine/grounded/catalog.py imports from __future__
 apps/engine/grounded/catalog.py imports from pathlib
 apps/engine/grounded/catalog.py imports from typing
@@ -827,6 +944,28 @@ apps/engine/tests/test_ask_me.py imports shutil
 apps/engine/tests/test_ask_me.py imports subprocess
 apps/engine/tests/test_ask_me.py imports tempfile
 apps/engine/tests/test_ask_me.py imports unittest
+apps/engine/tests/test_campaigns.py imports csv
+apps/engine/tests/test_campaigns.py imports from datetime
+apps/engine/tests/test_campaigns.py imports from grounded.campaigns
+apps/engine/tests/test_campaigns.py imports from grounded.campaigns.kits
+apps/engine/tests/test_campaigns.py imports from grounded.campaigns.meta
+apps/engine/tests/test_campaigns.py imports from grounded.campaigns.results
+apps/engine/tests/test_campaigns.py imports from grounded.campaigns.service
+apps/engine/tests/test_campaigns.py imports from grounded.campaigns.simulator
+apps/engine/tests/test_campaigns.py imports from grounded.production
+apps/engine/tests/test_campaigns.py imports from grounded.production
+apps/engine/tests/test_campaigns.py imports from grounded.production.store
+apps/engine/tests/test_campaigns.py imports from pathlib
+apps/engine/tests/test_campaigns.py imports importlib
+apps/engine/tests/test_campaigns.py imports io
+apps/engine/tests/test_campaigns.py imports json
+apps/engine/tests/test_campaigns.py imports shutil
+apps/engine/tests/test_campaigns.py imports subprocess
+apps/engine/tests/test_campaigns.py imports tempfile
+apps/engine/tests/test_campaigns.py imports threading
+apps/engine/tests/test_campaigns.py imports time
+apps/engine/tests/test_campaigns.py imports unittest
+apps/engine/tests/test_campaigns.py imports zipfile
 apps/engine/tests/test_chat.py imports from grounded.chat
 apps/engine/tests/test_chat.py imports from grounded.providers.base
 apps/engine/tests/test_chat.py imports from unittest

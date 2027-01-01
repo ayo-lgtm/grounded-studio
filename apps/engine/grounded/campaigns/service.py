@@ -173,6 +173,16 @@ class Campaigns:
             self.log(db, pid, "Drafted")
         return self.post(pid)
 
+    def remove(self, pid: str) -> None:
+        """Delete a draft. Anything ever approved, sent or given results stays as a record."""
+        row = self._row(pid)
+        used = self.store.one("SELECT 1 FROM cmp_approvals WHERE post_id=? UNION SELECT 1 FROM cmp_publish WHERE post_id=?", pid, pid)
+        if row["state"] in DONE or used:
+            raise Conflict("This post was approved or sent before, so it is kept as a record.")
+        with self.store.tx() as db:
+            db.execute("DELETE FROM cmp_posts WHERE id=?", (pid,))
+            db.execute("DELETE FROM cmp_log WHERE post_id=?", (pid,))
+
     def _row(self, pid: str) -> dict[str, Any]:
         row = self.store.one("SELECT * FROM cmp_posts WHERE id=?", pid)
         if not row:

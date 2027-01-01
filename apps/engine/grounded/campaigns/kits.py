@@ -78,7 +78,7 @@ def _fill(svc: Campaigns, pid: str, folder: Path) -> dict[str, Any]:
 
 
 def _name(svc: Campaigns, post: dict[str, Any]) -> str:
-    day = (post["utc"] or "no-date")[:10]
+    day = post["doc"]["when"]["local"][:10] if post["doc"]["when"] else "no-date"  # the date the poster sees, not the UTC one
     return f"{'' if post['approval'] else 'DRAFT-'}{day}-{links.slug(post['doc']['preset'])}-{links.slug(post['doc']['variant_id'] or 'post')}-{post['id'][4:10]}"
 
 

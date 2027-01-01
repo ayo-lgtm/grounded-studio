@@ -1,3 +1,25 @@
+2027-01-01T22:04:27+00:00 · test
+exit: 0
+id: REQ-1
+mismatch: false
+observed: {"different openings offered":3,"finished file passes inspection":true,"older window can overwrite newer work":false,"private footage accepted":false,"shots redrawn after one line changes":1}
+protocol: 4
+results: [{"exit":0,"path":"quality/tests/probe_studio.py","stderr":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"e2fc2073af3e7428af84d3bc34ae806865a93a4c09af0ab83c39006194d1c199"}]
+
+2027-01-01T22:03:56+00:00 · handoff
+actor: Claude
+change: Merged the campaign work and added its screens: campaign plan, versions, posts, calendar, exact approval, upload kits, results import and platform limits
+decision: Every detail an approval covers is shown and ticked; any later change withdraws it. Ayo set a 10 dollar monthly AWS limit, which does not cover paid video providers, so those stay at zero
+goal: Plan, schedule, approve and pack campaigns without publishing
+limits: Publishing, ads and spending are off. Instagram and Facebook run only on a simulator and have no connection screen. Results import was tried by test, not by hand
+next: Make the six demo projects and run the failure tests
+open: Live publishing needs Ayo's approval, a Meta app and a stored sign-in that survives a restart
+resume: Branch feat/local-ad-studio
+why: Ayo needs finished ads to become scheduled, approved posts that can be uploaded by hand
+
+2027-01-01T22:03:56+00:00 · scan
+.github/workflows/engine-tests.yml, apps/creative_studio/campaigns_api.py, apps/creative_studio/requirements.txt, apps/creative_studio/server.py, apps/creative_studio/studio_api.py, apps/creative_studio/tests/test_campaigns_api.py, apps/creative_studio/tests/test_studio_api.py, apps/creative_studio/web/studio/app.campaigns.js, apps/creative_studio/web/studio/app.css, apps/creative_studio/web/studio/app.js, apps/creative_studio/web/studio/index.html, apps/engine/grounded/campaigns/README.md, apps/engine/grounded/campaigns/__init__.py, apps/engine/grounded/campaigns/builder.py, apps/engine/grounded/campaigns/claims.py, apps/engine/grounded/campaigns/kits.py, apps/engine/grounded/campaigns/links.py, apps/engine/grounded/campaigns/media.py, apps/engine/grounded/campaigns/meta.py, apps/engine/grounded/campaigns/model.py, apps/engine/grounded/campaigns/presets.json, apps/engine/grounded/campaigns/presets.py, apps/engine/grounded/campaigns/results.py, apps/engine/grounded/campaigns/service.py, apps/engine/grounded/campaigns/simulator.py, apps/engine/grounded/campaigns/when.py, apps/engine/grounded/production/planner.py, apps/engine/tests/test_campaigns.py, quality/ACCEPTANCE_MATRIX.md
+
 2027-01-01T21:48:23+00:00 · test
 exit: 0
 id: REQ-1

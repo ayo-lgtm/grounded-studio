@@ -24,6 +24,7 @@ from grounded.production.store import RIGHTS, BadMedia, Conflict, Store
 from skills.creative import Library
 from skills.creative.web import skills_router
 
+from .campaigns_api import campaigns_router
 from .providers_api import Gateway, providers_router
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
@@ -375,6 +376,7 @@ def build(root: Path, gate: Gateway | None = None) -> tuple[APIRouter, Store, pi
             raise HTTPException(404, "file not found")
         return FileResponse(folder / name, media_type=EXPORT_FILES[name], filename=f"{file_stem(row)}-{name}" if download else None)
 
+    api.include_router(campaigns_router(store, guard))
     api.include_router(providers_router(store, gate or Gateway()))
     api.include_router(skills_router(Library(store.root / "skills.json"), store, checked))
     return api, store, runner

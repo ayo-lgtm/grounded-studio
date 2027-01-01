@@ -1,13 +1,13 @@
-Last recorded change: 2027-01-01T21:48:23+00:00
+Last recorded change: 2027-01-01T22:04:27+00:00
 All listed local checks passed. Independent review is a separate step.
 Current builder report
 Actor: Claude
-Change: Added the Providers screen, app-wide spending limits with an emergency stop, Make a clip with a price and consent step, a Helpers tab for the creative skills, and rendering that copes with low memory
-Decision: Keys stay in a separate local program; the page never talks to it. Both the app-wide limits and the provider budget must allow a paid clip
-Goal: Connect outside providers safely and use the creative skills inside the editor
-Limits: No real provider, key or budget has been used. Text, speech and image providers can be connected but nothing uses them yet. Three skills still need their own screens. Phone sizes were emulated
-Next: Merge the campaign work and build its screens
-Open: Real provider test needs a key and an approved budget from Ayo
-Resume: Branch feat/local-ad-studio, then origin/claude/project-thread-dw47uf for campaigns
-Why: Ayo needs to connect services without exposing keys or spending by surprise, and to use the skills without leaving the editor
-Latest file changes: .github/workflows/engine-tests.yml, apps/creative_studio/providers_api.py, apps/creative_studio/server.py, apps/creative_studio/studio_api.py, apps/creative_studio/tests/test_providers_api.py, apps/creative_studio/tests/test_studio_api.py, apps/creative_studio/web/studio/app.css, apps/creative_studio/web/studio/app.js, apps/creative_studio/web/studio/app.providers.js, apps/creative_studio/web/studio/app.skills.js, apps/creative_studio/web/studio/index.html, apps/engine/grounded/net.py, apps/engine/grounded/production/document.py, apps/engine/grounded/production/planner.py, apps/engine/grounded/skill_registry.py, quality/ACCEPTANCE_MATRIX.md, services/byok_gateway/README.md, services/byok_gateway/__main__.py, services/byok_gateway/center.py, services/byok_gateway/routes.py, services/byok_gateway/server.py, services/byok_gateway/spending.py
+Change: Merged the campaign work and added its screens: campaign plan, versions, posts, calendar, exact approval, upload kits, results import and platform limits
+Decision: Every detail an approval covers is shown and ticked; any later change withdraws it. Ayo set a 10 dollar monthly AWS limit, which does not cover paid video providers, so those stay at zero
+Goal: Plan, schedule, approve and pack campaigns without publishing
+Limits: Publishing, ads and spending are off. Instagram and Facebook run only on a simulator and have no connection screen. Results import was tried by test, not by hand
+Next: Make the six demo projects and run the failure tests
+Open: Live publishing needs Ayo's approval, a Meta app and a stored sign-in that survives a restart
+Resume: Branch feat/local-ad-studio
+Why: Ayo needs finished ads to become scheduled, approved posts that can be uploaded by hand
+Latest file changes: .github/workflows/engine-tests.yml, apps/creative_studio/campaigns_api.py, apps/creative_studio/requirements.txt, apps/creative_studio/server.py, apps/creative_studio/studio_api.py, apps/creative_studio/tests/test_campaigns_api.py, apps/creative_studio/tests/test_studio_api.py, apps/creative_studio/web/studio/app.campaigns.js, apps/creative_studio/web/studio/app.css, apps/creative_studio/web/studio/app.js, apps/creative_studio/web/studio/index.html, apps/engine/grounded/campaigns/README.md, apps/engine/grounded/campaigns/__init__.py, apps/engine/grounded/campaigns/builder.py, apps/engine/grounded/campaigns/claims.py, apps/engine/grounded/campaigns/kits.py, apps/engine/grounded/campaigns/links.py, apps/engine/grounded/campaigns/media.py, apps/engine/grounded/campaigns/meta.py, apps/engine/grounded/campaigns/model.py, apps/engine/grounded/campaigns/presets.json, apps/engine/grounded/campaigns/presets.py, apps/engine/grounded/campaigns/results.py, apps/engine/grounded/campaigns/service.py, apps/engine/grounded/campaigns/simulator.py, apps/engine/grounded/campaigns/when.py, apps/engine/grounded/production/planner.py, apps/engine/tests/test_campaigns.py, quality/ACCEPTANCE_MATRIX.md

@@ -1,2 +1,2 @@
 All listed local checks passed. Independent review is a separate step.
-Real provider test needs a key and an approved budget from Ayo
+Live publishing needs Ayo's approval, a Meta app and a stored sign-in that survives a restart

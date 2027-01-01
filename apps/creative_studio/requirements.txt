@@ -3,4 +3,5 @@
 skia-python==144.1
 numpy>=1.26,<3
 Pillow==12.3.0
+tzdata>=2025.2
 

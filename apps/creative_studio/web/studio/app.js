@@ -58,7 +58,7 @@ async function route() {
   main.replaceChildren(h("div", { class: "page" }, h("p", { class: "dim" }, "Loading")));
   try {
     options ||= await get("/options");
-    const view = a === "new" ? await newAd() : a === "p" && sub === "opening" ? await chooseOpening(id) : a === "p" ? await workspace(id) : a === "providers" ? await providersPage() : a === "clip" ? await clipPage() : await home();
+    const view = a === "new" ? await newAd() : a === "p" && sub === "opening" ? await chooseOpening(id) : a === "p" ? await workspace(id) : a === "providers" ? await providersPage() : a === "clip" ? await clipPage() : a === "campaigns" ? await campaignsPage() : a === "campaign" && id === "new" ? await campaignForm() : a === "campaign" && sub === "edit" ? await campaignForm(id) : a === "campaign" ? await campaignPage(id) : a === "post" ? await postPage(id) : await home();
     if (mine !== token) return;
     main.replaceChildren(view); view.dispatchEvent(new Event("ready")); main.focus({ preventScroll: true }); scrollTo(0, 0);
   } catch (e) {

@@ -125,7 +125,7 @@ def copy_for(preset_id: str, c: dict[str, Any], opening: str) -> dict[str, Any]:
     raw = presets.DATA["presets"][preset_id]
     cap = raw["limits"].get("caption_max", [None])[0]
     kit = c["brand"]
-    tags = planner.copy_pack({"brand": kit, "brief": {}, "hooks": [{"id": "x", "line": ""}], "hook_id": "x", "shots": []})["hashtags"]
+    tags = list(planner.TAGS.get(kit["id"], []))
     facts = [planner.sentence(p["say"]) for p in c["proof"] if p["say"] not in opening]
     if raw.get("count") == "x":
         facts, tags = [], []

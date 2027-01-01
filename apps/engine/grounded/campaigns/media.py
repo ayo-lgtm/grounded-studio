@@ -10,7 +10,7 @@ from grounded.production.store import file_hash
 
 LOCAL = ["-protocol_whitelist", "file,pipe"]
 # the burned-in caption box, as drawn by production/scenes.py: default centre and half height on a tall frame
-CAPTION_Y, CAPTION_HALF = 0.775, 0.055
+CAPTION_Y, CAPTION_HALF = 0.6, 0.055
 
 
 def export(store: Any, export_id: str) -> dict[str, Any]:

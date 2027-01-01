@@ -114,6 +114,9 @@ def set_hook(doc: dict[str, Any], hook_id: str) -> None:
     doc["shots"][0].update({"line": hook["line"], "scene": dict(hook["scene"])})
 
 
+TAGS = {"popmiles": ["#homeworkout", "#strengthtraining", "#mealideas"], "caughtfirst": ["#buildinpublic", "#softwarelaunch"]}
+
+
 def copy_pack(doc: dict[str, Any]) -> dict[str, Any]:
     kit, brief = doc["brand"], doc["brief"]
     # The words people will hear first, which may have been edited since the opening was chosen.
@@ -122,13 +125,11 @@ def copy_pack(doc: dict[str, Any]) -> dict[str, Any]:
     facts = [s["line"] for s in doc["shots"] if s["purpose"] == "Show"]
     cta = brief.get("cta") or kit.get("offer") or ""
     body = "\n".join(facts)
-    tags = {"popmiles": ["#homeworkout", "#strengthtraining", "#mealideas"], "caughtfirst": ["#buildinpublic", "#softwarelaunch"],
-            }.get(kit["id"], [])
     return {
         "headline": hook["line"],
         "caption": f"{hook['line']}\n\n{body}\n\n{sentence(cta)}\n\n{kit.get('disclaimer', '')}".strip(),
         "short": f"{hook['line']} {sentence(cta)}",
-        "hashtags": tags,
+        "hashtags": list(TAGS.get(kit["id"], [])),
         "alt_text": f"Animated video ad for {kit['name']}. " + " ".join(s["purpose"] + ": " + s["line"] for s in doc["shots"]),
         "status": "Draft. Nothing has been published.",
     }

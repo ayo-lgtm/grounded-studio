@@ -51,7 +51,7 @@ class StudioApiTest(unittest.TestCase):
     def test_pages(self):
         self.assertIn("Grounded Studio", self.c.get("/").text)
         self.assertEqual(self.c.get("/directors-room").status_code, 200)
-        for f in ("app.js", "app.providers.js", "app.skills.js", "app.css", "Archivo.ttf"):
+        for f in ("app.js", "app.providers.js", "app.skills.js", "app.campaigns.js", "app.css", "Archivo.ttf"):
             self.assertEqual(self.c.get(f"/studio/{f}").status_code, 200)
         self.assertEqual(self.c.get("/studio/index.html").status_code, 404)
 
