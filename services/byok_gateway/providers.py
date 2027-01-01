@@ -1,8 +1,8 @@
 """Standardized BYOK external provider adapters.
 
-Honesty note: Only `loopback-test` is live-verified in this devbox without external keys.
-All commercial provider adapters declare exact official endpoint contracts and mark
-themselves `adapter-implemented-requires-user-key` until tested with authorized user credentials.
+This is the older path, kept for `loopback-test` and `meta-muse`. Neither has run against a paid
+account. Providers marked `use-v1-provider-center` have a working adapter in ``adapters/``.
+Providers marked `listed-not-implemented` are names only: nothing here can call them.
 """
 from __future__ import annotations
 
@@ -36,18 +36,18 @@ SUPPORTED_PROVIDERS: dict[str, dict[str, Any]] = {
         "pricing": {"muse-video-2.0_usd_per_sec": 0.08, "muse-image-2.0_usd_per_image": 0.01},
         "retention_note": "30-day retention (not zero data retention); strictly isolated from confidential briefings.",
     },
-    "openai": {"status": "adapter-implemented-requires-user-key", "capabilities": ["text-to-image", "llm", "tts", "asr"], "endpoint": "https://api.openai.com/v1"},
-    "google-gemini": {"status": "adapter-implemented-requires-user-key", "capabilities": ["llm", "multimodal", "text-to-video"], "endpoint": "https://generativelanguage.googleapis.com/v1beta"},
-    "google-vertex": {"status": "adapter-implemented-requires-user-key", "capabilities": ["llm", "text-to-video", "text-to-image"], "endpoint": "https://us-central1-aiplatform.googleapis.com"},
-    "runway": {"status": "adapter-implemented-requires-user-key", "capabilities": ["text-to-video", "image-to-video"], "endpoint": "https://api.dev.runwayml.com/v1"},
-    "kling": {"status": "adapter-implemented-requires-user-key", "capabilities": ["text-to-video", "image-to-video"], "endpoint": "https://api.klingai.com/v1"},
-    "luma": {"status": "adapter-implemented-requires-user-key", "capabilities": ["text-to-video", "image-to-video"], "endpoint": "https://api.lumalabs.ai/dream-machine/v1"},
-    "elevenlabs": {"status": "adapter-implemented-requires-user-key", "capabilities": ["tts", "sfx"], "endpoint": "https://api.elevenlabs.io/v1"},
-    "stability": {"status": "adapter-implemented-requires-user-key", "capabilities": ["text-to-image", "upscaling"], "endpoint": "https://api.stability.ai/v2beta"},
-    "replicate": {"status": "adapter-implemented-requires-user-key", "capabilities": ["text-to-image", "text-to-video", "lip-sync"], "endpoint": "https://api.replicate.com/v1"},
-    "fal": {"status": "adapter-implemented-requires-user-key", "capabilities": ["text-to-image", "text-to-video"], "endpoint": "https://queue.fal.run"},
-    "huggingface": {"status": "adapter-implemented-requires-user-key", "capabilities": ["text-to-image", "llm"], "endpoint": "https://api-inference.huggingface.co"},
-    "aws-bedrock": {"status": "adapter-implemented-requires-user-key", "capabilities": ["llm", "embeddings", "multimodal"], "endpoint": "aws://bedrock-runtime"},
+    "openai": {"status": "use-v1-provider-center", "capabilities": ["text-to-image", "llm", "tts", "asr"], "endpoint": "https://api.openai.com/v1"},
+    "google-gemini": {"status": "listed-not-implemented", "capabilities": ["llm", "multimodal", "text-to-video"], "endpoint": "https://generativelanguage.googleapis.com/v1beta"},
+    "google-vertex": {"status": "listed-not-implemented", "capabilities": ["llm", "text-to-video", "text-to-image"], "endpoint": "https://us-central1-aiplatform.googleapis.com"},
+    "runway": {"status": "use-v1-provider-center", "capabilities": ["text-to-video", "image-to-video"], "endpoint": "https://api.dev.runwayml.com/v1"},
+    "kling": {"status": "listed-not-implemented", "capabilities": ["text-to-video", "image-to-video"], "endpoint": "https://api.klingai.com/v1"},
+    "luma": {"status": "listed-not-implemented", "capabilities": ["text-to-video", "image-to-video"], "endpoint": "https://api.lumalabs.ai/dream-machine/v1"},
+    "elevenlabs": {"status": "listed-not-implemented", "capabilities": ["tts", "sfx"], "endpoint": "https://api.elevenlabs.io/v1"},
+    "stability": {"status": "listed-not-implemented", "capabilities": ["text-to-image", "upscaling"], "endpoint": "https://api.stability.ai/v2beta"},
+    "replicate": {"status": "listed-not-implemented", "capabilities": ["text-to-image", "text-to-video", "lip-sync"], "endpoint": "https://api.replicate.com/v1"},
+    "fal": {"status": "use-v1-provider-center", "capabilities": ["text-to-image", "text-to-video"], "endpoint": "https://queue.fal.run"},
+    "huggingface": {"status": "listed-not-implemented", "capabilities": ["text-to-image", "llm"], "endpoint": "https://api-inference.huggingface.co"},
+    "aws-bedrock": {"status": "use-v1-provider-center", "capabilities": ["llm", "embeddings", "multimodal"], "endpoint": "aws://bedrock-runtime"},
 }
 
 _META_ALLOWED_RATIOS = frozenset({"16:9", "9:16", "4:3", "3:4", "1:1", "21:9"})
