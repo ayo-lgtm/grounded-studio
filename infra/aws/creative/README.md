@@ -162,6 +162,7 @@ Order of work after approval:
    and builds the worker image. No GPU is used.
 4. Start the Run state machine with {"job": "first-test"}. Results appear in
    results/<run name>/ as each clip finishes, with status.json and worker.log.
+   jobs/popmiles-first.json is a second job, with shots written for the Popmiles ad.
 5. Redeploy with Enabled=false. This removes the only permission to start a GPU.
 
 How a run stops is described at the top of gpu-worker.yaml. The budget alone

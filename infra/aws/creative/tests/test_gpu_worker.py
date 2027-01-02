@@ -37,7 +37,8 @@ class Job(unittest.TestCase):
         self.assertIn("low", g["low"]["inputs"]["unet_name"])
 
     def test_bad_jobs_are_refused(self):
-        run_job.check_job(json.loads(json.dumps(JOB)))
+        for path in sorted((ROOT / "gpu_worker/jobs").glob("*.json")):
+            run_job.check_job(json.loads(path.read_text(encoding="utf-8")))
         for change in ({"clips": []}, {"still": {}}, {"still": {"file": "../secret.png"}},
                        {"clips": [dict(JOB["clips"][0], name="../x")]}, {"clips": [dict(JOB["clips"][0], seconds=60)]},
                        {"clips": [JOB["clips"][0], JOB["clips"][0]]}, {"clips": [dict(JOB["clips"][0], width=4096)]}):
@@ -76,6 +77,7 @@ class Job(unittest.TestCase):
         self.assertEqual([i["state"] for i in status["items"]], ["done", "done", "skipped", "skipped", "skipped"])
 
 
+@unittest.skipIf(os.name == "nt", "the worker's startup script needs Linux; GitHub runs this")
 class Startup(unittest.TestCase):
     def boot(self, job="first-test", **fail):
         """Run the real startup script with its folders moved into a temporary one."""

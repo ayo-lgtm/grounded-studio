@@ -1,6 +1,7 @@
 """Scene renderers. Each draws one frame as a pure function of time and its parameters."""
 from __future__ import annotations
 
+import base64
 import functools
 import math
 import re
@@ -64,12 +65,26 @@ def _logo_path(ops: list[list[Any]]) -> skia.Path:
     return path
 
 
+@functools.lru_cache(maxsize=4)
+def _logo_picture(png: str) -> skia.Image:
+    im = skia.Image.MakeFromEncoded(skia.Data.MakeWithCopy(base64.b64decode(png)))
+    if im is None:
+        raise ValueError("The brand's logo could not be read.")
+    return im
+
+
 def draw_logo(f: Frame, cx: float, cy: float, size: float, progress: float = 1.0, alpha: float = 1.0) -> None:
     """Draw the approved mark, revealing each stroke along its own length."""
     logo = f.brand.get("logo")
     if not logo:
         return
     c = f.c
+    if "png" in logo:
+        k, im = g.out_cubic(g.clamp(progress)), _logo_picture(logo["png"])
+        s = size * (0.9 + 0.1 * k) * 0.9 / max(im.width(), im.height())
+        w, h = im.width() * s, im.height() * s
+        c.drawImageRect(im, skia.Rect.MakeXYWH(cx - w / 2, cy - h / 2, w, h), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear), skia.Paint(AntiAlias=True, Alphaf=k * alpha))
+        return
     c.save()
     c.translate(cx - size / 2, cy - size / 2)
     c.scale(size / 100, size / 100)

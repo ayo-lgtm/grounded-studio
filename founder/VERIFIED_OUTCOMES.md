@@ -23,7 +23,7 @@
 6. **Edit individual scenes without regenerating everything?** **YES** — `TimelineProject.apply_edit_instruction()` marks only affected clip IDs and preserves unaffected clips, with undo/redo.
 7. **Securely bring own API keys?** **YES (isolated gateway verified)** — `services/byok_gateway/` AES-256-GCM encrypted, tenant-isolated, redacted audit, loopback E2E + revocation verified (Test 08). Live SaaS provider keys untested (unavailable in devbox).
 8. **Choose economical models automatically?** **YES** — `ModelRouter` supports 8 modes + natural-language budget solver (`"for $2"`).
-9. **Prevent unexpected GPU expenditure?** **YES (code + IaC)** — `BudgetLedger` caps/idempotency/retry-limit/kill-switch (Test 09) + `gpu-worker.yaml` (`MinSize=0, DesiredCapacity=0, MaxSize=1, MaxInstanceLifetime=3600`, 10-min idle shutdown) + AWS Budgets.
+9. **Prevent unexpected GPU expenditure?** **YES (code + IaC)** — `BudgetLedger` caps/idempotency/retry-limit/kill-switch (Test 09) + `gpu-worker.yaml` (one run at a time, three separate stops, off unless `Enabled=true`; never run on a GPU) + AWS Budgets.
 10. **Operate without mandatory external generation subs?** **YES** — verified end-to-end locally with zero external API keys.
 11. **Synchronized audio and subtitles?** **YES** — eSpeak NG local TTS + procedural Foley SFX + `-14 LUFS` mastering + SRT/VTT/ASS word-highlighted captions.
 12. **Professional final exports?** **YES** — H.264 `yuv420p` AAC 48 kHz `+faststart` MP4s validated via `ffprobe`/`ffmpeg` (`blackdetect`, `freezedetect`, `silencedetect`).

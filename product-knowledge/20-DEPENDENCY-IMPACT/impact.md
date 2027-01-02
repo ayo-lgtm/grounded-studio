@@ -1,9 +1,10 @@
 Potential effects of the latest change
-No linked feature found. Check unmapped behavior manually.
-Other files that may be affected: none identified
-Check first: run the full suite
+REQ-1 · Your first major deliverable must be a working application that can produce a complete advertisement with actual motion, narration, synchronized captions and downloadable video without requiring a paid generation API.
+Try this: Run python studio.py, choose Create an ad, export, then change one line and export again
+Other files that may be affected: economics/spend/guard.py, services/byok_gateway/__main__.py, services/byok_gateway/adapters/__init__.py, services/byok_gateway/adapters/bedrock.py, services/byok_gateway/adapters/fal.py, services/byok_gateway/adapters/mapped.py, services/byok_gateway/adapters/runway.py, services/byok_gateway/adapters/text.py, services/byok_gateway/center.py, services/byok_gateway/routes.py, services/byok_gateway/server.py, services/byok_gateway/simulator.py, services/byok_gateway/spending.py, services/byok_gateway/tests/test_mapped.py, studio.py
+Check first: economics/tests/test_spend.py, infra/aws/creative/tests/test_gpu_worker.py, infra/aws/creative/tests/test_templates.py, quality/tests/probe_studio.py, services/byok_gateway/tests/test_mapped.py
 This estimate uses imports and declared links. It never waives a test.
-REQ-1 relies on no declared features
+REQ-1 relies on no declared features · may be affected
 .railway/railway.ts imports railway/iac
 apps/api/app/auth.py imports from __future__
 apps/api/app/auth.py imports from dataclasses
@@ -218,16 +219,23 @@ apps/creative_studio/tests/test_providers_api.py imports shutil
 apps/creative_studio/tests/test_providers_api.py imports tempfile
 apps/creative_studio/tests/test_providers_api.py imports time
 apps/creative_studio/tests/test_providers_api.py imports unittest
+apps/creative_studio/tests/test_studio_api.py imports base64
 apps/creative_studio/tests/test_studio_api.py imports copy
+apps/creative_studio/tests/test_studio_api.py imports from PIL
+apps/creative_studio/tests/test_studio_api.py imports from PIL.PngImagePlugin
 apps/creative_studio/tests/test_studio_api.py imports from apps.creative_studio.server
 apps/creative_studio/tests/test_studio_api.py imports from apps.engine.tests.test_production
 apps/creative_studio/tests/test_studio_api.py imports from fastapi.testclient
 apps/creative_studio/tests/test_studio_api.py imports from grounded.production
+apps/creative_studio/tests/test_studio_api.py imports from grounded.production
 apps/creative_studio/tests/test_studio_api.py imports from pathlib
+apps/creative_studio/tests/test_studio_api.py imports from types
 apps/creative_studio/tests/test_studio_api.py imports from unittest
 apps/creative_studio/tests/test_studio_api.py imports importlib.util
 apps/creative_studio/tests/test_studio_api.py imports io
+apps/creative_studio/tests/test_studio_api.py imports io
 apps/creative_studio/tests/test_studio_api.py imports shutil
+apps/creative_studio/tests/test_studio_api.py imports skia
 apps/creative_studio/tests/test_studio_api.py imports tempfile
 apps/creative_studio/tests/test_studio_api.py imports time
 apps/creative_studio/tests/test_studio_api.py imports unittest
@@ -712,9 +720,16 @@ apps/engine/grounded/production/backup.py imports shutil
 apps/engine/grounded/production/backup.py imports sqlite3
 apps/engine/grounded/production/backup.py imports time
 apps/engine/grounded/production/backup.py imports zipfile
+apps/engine/grounded/production/brands.py imports base64
+apps/engine/grounded/production/brands.py imports base64
 apps/engine/grounded/production/brands.py imports copy
+apps/engine/grounded/production/brands.py imports from PIL
+apps/engine/grounded/production/brands.py imports from PIL
 apps/engine/grounded/production/brands.py imports from __future__
 apps/engine/grounded/production/brands.py imports from typing
+apps/engine/grounded/production/brands.py imports io
+apps/engine/grounded/production/brands.py imports io
+apps/engine/grounded/production/brands.py imports numpy
 apps/engine/grounded/production/brands.py imports re
 apps/engine/grounded/production/character.py imports from None
 apps/engine/grounded/production/character.py imports from __future__
@@ -741,6 +756,17 @@ apps/engine/grounded/production/gfx.py imports functools
 apps/engine/grounded/production/gfx.py imports math
 apps/engine/grounded/production/gfx.py imports numpy
 apps/engine/grounded/production/gfx.py imports skia
+apps/engine/grounded/production/kokoro.py imports from __future__
+apps/engine/grounded/production/kokoro.py imports from functools
+apps/engine/grounded/production/kokoro.py imports from importlib.util
+apps/engine/grounded/production/kokoro.py imports from pathlib
+apps/engine/grounded/production/kokoro.py imports from typing
+apps/engine/grounded/production/kokoro.py imports json
+apps/engine/grounded/production/kokoro.py imports numpy
+apps/engine/grounded/production/kokoro.py imports onnxruntime
+apps/engine/grounded/production/kokoro.py imports os
+apps/engine/grounded/production/kokoro.py imports re
+apps/engine/grounded/production/kokoro.py imports wave
 apps/engine/grounded/production/layers.py imports from None
 apps/engine/grounded/production/layers.py imports from __future__
 apps/engine/grounded/production/layers.py imports from typing
@@ -779,6 +805,7 @@ apps/engine/grounded/production/samples.py imports from pathlib
 apps/engine/grounded/production/samples.py imports from store
 apps/engine/grounded/production/samples.py imports skia
 apps/engine/grounded/production/samples.py imports subprocess
+apps/engine/grounded/production/scenes.py imports base64
 apps/engine/grounded/production/scenes.py imports from None
 apps/engine/grounded/production/scenes.py imports from None
 apps/engine/grounded/production/scenes.py imports from __future__
@@ -834,13 +861,13 @@ apps/engine/grounded/production/verify.py imports json
 apps/engine/grounded/production/verify.py imports re
 apps/engine/grounded/production/verify.py imports subprocess
 apps/engine/grounded/production/voice.py imports from None
+apps/engine/grounded/production/voice.py imports from None
 apps/engine/grounded/production/voice.py imports from __future__
 apps/engine/grounded/production/voice.py imports from pathlib
 apps/engine/grounded/production/voice.py imports from typing
 apps/engine/grounded/production/voice.py imports hashlib
 apps/engine/grounded/production/voice.py imports json
 apps/engine/grounded/production/voice.py imports numpy
-apps/engine/grounded/production/voice.py imports os
 apps/engine/grounded/production/voice.py imports re
 apps/engine/grounded/production/voice.py imports shutil
 apps/engine/grounded/production/voice.py imports subprocess
@@ -1169,6 +1196,14 @@ apps/engine/tests/test_ingest_workbook.py imports from grounded.qa
 apps/engine/tests/test_ingest_workbook.py imports from openpyxl
 apps/engine/tests/test_ingest_workbook.py imports io
 apps/engine/tests/test_ingest_workbook.py imports unittest
+apps/engine/tests/test_kokoro.py imports from grounded.production
+apps/engine/tests/test_kokoro.py imports from pathlib
+apps/engine/tests/test_kokoro.py imports from unittest
+apps/engine/tests/test_kokoro.py imports json
+apps/engine/tests/test_kokoro.py imports numpy
+apps/engine/tests/test_kokoro.py imports os
+apps/engine/tests/test_kokoro.py imports tempfile
+apps/engine/tests/test_kokoro.py imports unittest
 apps/engine/tests/test_logsafe.py imports from grounded
 apps/engine/tests/test_logsafe.py imports io
 apps/engine/tests/test_logsafe.py imports logging
@@ -1368,19 +1403,16 @@ infra/aws/creative/director.py imports os
 infra/aws/creative/director.py imports re
 infra/aws/creative/director.py imports uuid
 infra/aws/creative/director.py imports wave
-infra/aws/creative/gpu_worker/worker_daemon.py imports boto3
-infra/aws/creative/gpu_worker/worker_daemon.py imports boto3
-infra/aws/creative/gpu_worker/worker_daemon.py imports from __future__
-infra/aws/creative/gpu_worker/worker_daemon.py imports from dataclasses
-infra/aws/creative/gpu_worker/worker_daemon.py imports from pathlib
-infra/aws/creative/gpu_worker/worker_daemon.py imports from typing
-infra/aws/creative/gpu_worker/worker_daemon.py imports from urllib.parse
-infra/aws/creative/gpu_worker/worker_daemon.py imports json
-infra/aws/creative/gpu_worker/worker_daemon.py imports logging
-infra/aws/creative/gpu_worker/worker_daemon.py imports os
-infra/aws/creative/gpu_worker/worker_daemon.py imports re
-infra/aws/creative/gpu_worker/worker_daemon.py imports time
-infra/aws/creative/gpu_worker/worker_daemon.py imports uuid
+infra/aws/creative/gpu_worker/run_job.py imports argparse
+infra/aws/creative/gpu_worker/run_job.py imports from __future__
+infra/aws/creative/gpu_worker/run_job.py imports from pathlib
+infra/aws/creative/gpu_worker/run_job.py imports json
+infra/aws/creative/gpu_worker/run_job.py imports re
+infra/aws/creative/gpu_worker/run_job.py imports shutil
+infra/aws/creative/gpu_worker/run_job.py imports subprocess
+infra/aws/creative/gpu_worker/run_job.py imports sys
+infra/aws/creative/gpu_worker/run_job.py imports time
+infra/aws/creative/gpu_worker/run_job.py imports urllib.request
 infra/aws/creative/handler.py imports argparse
 infra/aws/creative/handler.py imports boto3
 infra/aws/creative/handler.py imports from grounded.motion_studio
@@ -1407,6 +1439,16 @@ infra/aws/creative/submit.py imports shutil
 infra/aws/creative/submit.py imports uuid
 infra/aws/creative/tests/browser_test.py imports from pathlib
 infra/aws/creative/tests/browser_test.py imports from playwright.sync_api
+infra/aws/creative/tests/test_gpu_worker.py imports from pathlib
+infra/aws/creative/tests/test_gpu_worker.py imports from test_templates
+infra/aws/creative/tests/test_gpu_worker.py imports importlib.util
+infra/aws/creative/tests/test_gpu_worker.py imports json
+infra/aws/creative/tests/test_gpu_worker.py imports os
+infra/aws/creative/tests/test_gpu_worker.py imports re
+infra/aws/creative/tests/test_gpu_worker.py imports stat
+infra/aws/creative/tests/test_gpu_worker.py imports subprocess
+infra/aws/creative/tests/test_gpu_worker.py imports tempfile
+infra/aws/creative/tests/test_gpu_worker.py imports unittest
 infra/aws/creative/tests/test_templates.py imports from pathlib
 infra/aws/creative/tests/test_templates.py imports re
 infra/aws/creative/tests/test_templates.py imports unittest
@@ -1452,6 +1494,12 @@ scripts/dev_studio.py imports tempfile
 scripts/dev_studio.py imports time
 scripts/dev_studio.py imports urllib.request
 scripts/dev_studio.py imports zipfile
+scripts/prepare_kokoro.py imports from onnx
+scripts/prepare_kokoro.py imports from pathlib
+scripts/prepare_kokoro.py imports hashlib
+scripts/prepare_kokoro.py imports numpy
+scripts/prepare_kokoro.py imports onnx
+scripts/prepare_kokoro.py imports sys
 scripts/verify_platform_governance.py imports from __future__
 scripts/verify_platform_governance.py imports from grounded.creative.model_registry
 scripts/verify_platform_governance.py imports from pathlib
@@ -1489,7 +1537,9 @@ services/byok_gateway/adapters/fal.py imports from contract
 services/byok_gateway/adapters/fal.py imports from cryptography.exceptions
 services/byok_gateway/adapters/fal.py imports from cryptography.hazmat.primitives.asymmetric.ed25519
 services/byok_gateway/adapters/fal.py imports from datetime
+services/byok_gateway/adapters/fal.py imports from decimal
 services/byok_gateway/adapters/fal.py imports from runway
+services/byok_gateway/adapters/fal.py imports from spending
 services/byok_gateway/adapters/fal.py imports from transport
 services/byok_gateway/adapters/fal.py imports from typing
 services/byok_gateway/adapters/fal.py imports from urllib.parse

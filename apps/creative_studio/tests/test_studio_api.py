@@ -113,6 +113,44 @@ class StudioApiTest(unittest.TestCase):
         self.c.post(f"{url}/{bid}/archive")
         self.assertEqual(self.c.post("/api/studio/projects", json={"name": "K", "brand_id": bid, "brief": {}}).status_code, 404)
 
+    def test_a_picture_logo_is_cleaned_and_drawn(self):
+        import io
+
+        import skia
+        from PIL import Image
+        from grounded.production import scenes, gfx as g
+        from types import SimpleNamespace
+
+        def png(colour, **kw):
+            out = io.BytesIO()
+            Image.new("RGBA", (900, 300), colour).save(out, "PNG", **kw)
+            return out.getvalue()
+        from PIL.PngImagePlugin import PngInfo
+        note = PngInfo()
+        note.add_text("Author", "a private name")
+        url = "/api/studio/brands"
+        self.assertIn(b"a private name", png("#8a2be2", pnginfo=note))
+        logo = self.c.post(url + "/logo", content=png("#8a2be2", pnginfo=note)).json()
+        import base64
+        self.assertNotIn(b"private", base64.b64decode(logo["png"]))
+        self.assertEqual(self.c.post(url + "/logo", content=b"<svg onload=x>").status_code, 422)
+        kit = {"name": "Kora", "font": "archivo", "palette": {"ink": "#111111", "paper": "#ffffff", "muted": "#555555", "accent": "#8a2be2"},
+               "promise": "Kora keeps recipes in order", "facts": [{"say": "Recipes print on one page.", "source": "Kora help page"}]}
+        pale = self.c.post(url + "/logo", content=png("#fdfdfd")).json()
+        self.assertIn("disappear", self.c.post(url, json={"kit": kit | {"logo": pale}}).json()["detail"])
+        for bad in ({"png": "https://example.com/a.png"}, {"png": "iVBORw0KGgoAAAA"}):
+            self.assertEqual(self.c.post(url, json={"kit": kit | {"logo": bad}}).status_code, 422)
+        bid = self.c.post(url, json={"kit": kit | {"logo": logo}}).json()["id"]
+        made = self.c.post("/api/studio/projects", json={"name": "K", "brand_id": bid, "brief": {}})
+        self.assertEqual(made.status_code, 201, made.text)
+        doc = made.json()["doc"]
+        self.assertEqual(doc["brand"]["logo"], logo)
+        surface = skia.Surface(200, 200)
+        surface.getCanvas().clear(g.color("#ffffff"))
+        scenes.draw_logo(SimpleNamespace(c=surface.getCanvas(), brand=doc["brand"]), 100, 100, 100)
+        px = surface.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)
+        self.assertEqual([tuple(px[100, 100][:3]), tuple(px[60, 100][:3])], [(0x8a, 0x2b, 0xe2), (255, 255, 255)])  # wide stays wide
+
     def test_make_edit_export_and_download(self):
         p = self.make()
         url = f"/api/studio/projects/{p['id']}"

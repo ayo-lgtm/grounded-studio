@@ -19,6 +19,6 @@ Grounded Studio combines **two coordinated planes** under one creative studio ex
 
 ## How to Operate (Quick Tasks)
 - **Generate your first video:** Launch `apps/creative_studio`, use Simple Mode → enter prompt → pick style, duration, and budget → click Generate → review → export MP4.
-- **Stop GPU usage immediately:** Toggle the Emergency Kill Switch in **Queue & Costs** (or set ASG `DesiredCapacity=0` in `infra/aws/creative/gpu-worker.yaml`).
+- **Stop GPU usage immediately:** Toggle the Emergency Kill Switch in **Queue & Costs** (for the AWS worker, terminate the instance in the EC2 console and redeploy `infra/aws/creative/gpu-worker.yaml` with `Enabled=false`).
 - **Add a new model:** Add an entry to `ai/models/registry.json` (with verified license & VRAM) and run `python3 scripts/verify_platform_governance.py`.
 - **Connect an API key:** Go to **Settings / BYOK** → add connection → test → set spending limit → delete anytime to revoke.

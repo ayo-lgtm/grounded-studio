@@ -330,6 +330,9 @@ async function workspace(id) {
             h("p", { class: "hint" }, "Drag the layer on the picture to move it, or use the sliders."),
             slide("Left to right", lay.x ?? .5, 0, 1, .005, "Moved a layer", (x, v) => { x.x = v; drawGuide(); }), slide("Top to bottom", lay.y ?? .5, 0, 1, .005, "Moved a layer", (x, v) => { x.y = v; drawGuide(); }), slide("Width", lay.size ?? .5, .04, 1.2, .01, "Resized a layer", (x, v) => { x.size = v; drawGuide(); }),
             ["box", "blur"].includes(lay.kind) && slide("Height", lay.height ?? .1, .01, 1, .005, "Resized a layer", (x, v) => { x.height = v; drawGuide(); }),
+            ["box", "blur"].includes(lay.kind) && field("Shape", select(lay.shape || "rect", { rect: "Rectangle", oval: "Oval", free: "Draw my own" }, v => { if (v === "free") { startShape(); drawGuide(); drawPanel(); return; } drawing = null; on("Changed a layer's shape", "lq", x => { delete x.points; v === "rect" ? delete x.shape : x.shape = v; })(); drawGuide(); drawPanel(); })),
+            drawing && h("div", { class: "note stack" }, h("p", {}, "Click around the edge of the area on the picture, then choose Finish. You need at least three points."), h("div", { class: "row" }, btn("Finish shape", finishShape, "key"), btn("Cancel drawing", () => { drawing = null; drawGuide(); drawPanel(); }))),
+            lay.shape === "free" && !drawing && btn("Draw it again", () => { startShape(); drawGuide(); drawPanel(); }),
             slide("Tilt", lay.rotate || 0, -180, 180, 1, "Tilted a layer", (x, v) => x.rotate = v), lay.kind !== "blur" && slide("Opacity", lay.opacity ?? 1, 0, 1, .05, "Changed opacity", (x, v) => x.opacity = v),
             h("div", { class: "two" }, field("Appears at (s)", num(lay.start || 0, on("Changed when a layer appears", "la", (x, v) => { x.start = Math.min(v, (x.end ?? 60) - .1); x.keys = (x.keys || []).filter(k => k.at >= x.start); }), { min: 0, max: 59, step: .1 })), field("Leaves at (s)", num(lay.end ?? sec, on("Changed when a layer leaves", "lz", (x, v) => { if (v >= sec) delete x.end; else x.end = Math.max(v, (x.start || 0) + .1); }), { min: .1, max: 60, step: .1 }))),
             lay.kind !== "blur" && field("Arrives by", select(lay.enter || "fade", { fade: "Fading in", rise: "Rising", pop: "Popping", none: "Just appearing" }, v => on("Changed a layer", "le", x => x.enter = v)())),
@@ -376,12 +379,28 @@ async function workspace(id) {
   };
   // dragging layers on the picture, with the area that apps cover with their own buttons
   const later = (() => { let t; return () => { clearTimeout(t); t = setTimeout(guard(showStill), 180); }; })();
+  let drawing = null; // points being drawn, for one layer on one shot
+  const startShape = () => { drawing = []; drawing.on = sel + layerId; };
+  function finishShape() {
+    if (!drawing || drawing.length < 3) return toast("Click at least three points first.");
+    const xs = drawing.map(p => p[0]), ys = drawing.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, hh = Math.max(...ys) - y0;
+    if (w < .02 || hh < .01) return toast("That shape is too small to use. Draw it a little bigger.");
+    const fit = v => +Math.max(-.5, Math.min(.5, v)).toFixed(4), pts = drawing.map(([x, y]) => [fit((x - x0) / w - .5), fit((y - y0) / hh - .5)]); drawing = null;
+    change("Drew a shape", () => Object.assign(shot().layers.find(y => y.id === layerId), { shape: "free", points: pts, x: +(x0 + w / 2).toFixed(4), y: +(y0 + hh / 2).toFixed(4), size: +w.toFixed(4), height: +hh.toFixed(4), rotate: 0 })); drawGuide();
+  }
   function drawGuide() {
+    if (drawing && (tab !== "Layers" || drawing.on !== sel + layerId)) drawing = null;
     guide.replaceChildren(); guide.style.display = tab === "Layers" ? "" : "none"; if (tab !== "Layers") return;
     const [aw, ah] = doc.format.aspect.split(":").map(Number); guide.style.aspectRatio = `${aw}/${ah}`;
     const box = view.getBoundingClientRect(), pw = Math.min(box.width, box.height * aw / ah); guide.style.width = `${pw}px`;
     if (doc.format.aspect === "9:16") guide.append(h("div", { class: "safe", title: "Apps may cover the area outside this line" }));
     const s = shot(), lay = s.layers?.find(x => x.id === layerId); if (!lay || s.locked) return;
+    if (drawing) {
+      const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), line = document.createElementNS(NS, "polygon"); svg.setAttribute("viewBox", "0 0 1 1"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("class", "draw"); svg.append(line);
+      const show = () => { line.setAttribute("points", drawing.map(p => p.join(",")).join(" ")); };
+      svg.addEventListener("pointerdown", e => { e.preventDefault(); if (drawing.length >= 40) return toast("That is the most points a shape can have."); const r = svg.getBoundingClientRect(); drawing.push([(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]); show(); });
+      show(); guide.append(svg); return;
+    }
     const at = { x: lay.x ?? .5, y: lay.y ?? .5 }, size = lay.size ?? .5;
     const place = () => { grip.style.left = `${at.x * 100}%`; grip.style.top = `${at.y * 100}%`; };
     const put = () => change("Moved a layer", () => { const x = shot().layers.find(y => y.id === lay.id); x.x = +at.x.toFixed(4); x.y = +at.y.toFixed(4); }, "drag" + lay.id, false);

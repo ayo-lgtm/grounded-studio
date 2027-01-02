@@ -93,6 +93,61 @@ def custom(name: str, accent: str = "#2456a6") -> dict[str, Any]:
     return kit
 
 
+def picture_logo(data: bytes) -> dict[str, str]:
+    """Redraw an uploaded logo as a small PNG. Only the picture survives: no location, author or other hidden details."""
+    import base64
+    import io
+
+    from PIL import Image
+    if not 0 < len(data) <= 10_000_000:
+        raise ValueError("Use a logo file under 10 MB.")
+    try:
+        im = Image.open(io.BytesIO(data), formats=("PNG", "JPEG", "WEBP"))
+        if im.width * im.height > 40_000_000:
+            raise ValueError("That logo is too large. Use one under 40 megapixels.")
+        im = im.convert("RGBA")
+    except ValueError:
+        raise
+    except Exception as e:
+        raise ValueError("That file is not a PNG, JPEG or WebP picture.") from e
+    box = im.getchannel("A").getbbox()
+    if box is None:
+        raise ValueError("That picture is empty.")
+    im = im.crop(box)
+    im.thumbnail((480, 480))
+    clean = Image.new("RGBA", im.size)
+    clean.paste(im)
+    out = io.BytesIO()
+    clean.save(out, "PNG", optimize=True)
+    if out.tell() > 290_000:
+        out = io.BytesIO()
+        clean.quantize(128, method=Image.Quantize.FASTOCTREE).save(out, "PNG", optimize=True)
+    return {"png": base64.b64encode(out.getvalue()).decode()}
+
+
+def logo_shows(logo: dict[str, Any] | None, paper: str) -> bool:
+    """Whether enough of a picture logo differs from the light colour it sits on."""
+    if not logo or "png" not in logo:
+        return True
+    import base64
+    import io
+
+    import numpy as np
+    from PIL import Image
+    try:
+        im = Image.open(io.BytesIO(base64.b64decode(logo["png"])), formats=("PNG",))
+        if max(im.size) > 480:
+            raise ValueError("unsupported logo")
+        im = im.convert("RGBA").resize((48, 48))
+    except ValueError:
+        raise
+    except Exception as e:
+        raise ValueError("unsupported logo") from e
+    back = tuple(int(paper[i:i + 2], 16) for i in (1, 3, 5))
+    px = np.asarray(im).astype(int)
+    return int(((px[..., 3] > 60) & (abs(px[..., :3] - back).max(axis=-1) > 48)).sum()) >= 0.04 * 48 * 48
+
+
 def claim_problems(text: str, kit: dict[str, Any]) -> list[str]:
     """Words this brand may not use, and number claims that need evidence."""
     low = text.lower()

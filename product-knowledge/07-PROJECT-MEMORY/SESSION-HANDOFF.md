@@ -1,13 +1,13 @@
-Last recorded change: 2027-01-01T23:33:27+00:00
+Last recorded change: 2027-01-02T01:13:43+00:00
 All listed local checks passed. Independent review is a separate step.
 Current builder report
 Actor: Claude
-Change: Keyboard focus stays in place after each redraw; founder handoff; acceptance matrix brought up to date
-Decision: One handoff page holds open items, older files point to it
-Goal: Prepare the release and hand over
-Limits: Not tried with a screen reader, Safari, a real phone or a real provider. Demos not watched at normal speed with sound
-Next: Owner decisions, then connect a first real provider
-Open: See founder/HANDOFF.md, sections Not finished and Owner decisions
-Resume: Read founder/HANDOFF.md
-Why: Real key presses showed focus jumping to the top of the page, and older founder files disagreed with the current state
-Latest file changes: README.md, apps/creative_studio/web/studio/app.js, founder/AUDIT_TRAIL.md, founder/CURRENT_STATUS.md, founder/HANDOFF.md, founder/NEXT_STEPS.md, founder/REMAINING_BLOCKERS.md, quality/ACCEPTANCE_MATRIX.md
+Change: Merged the GPU worker from pull request 15, wrote Popmiles shots for it, and corrected pages that described the old queue worker
+Decision: One run started by a person, no queue
+Goal: Prepare a first paid test of Wan 2.2 character motion
+Limits: Never run on a GPU. Nothing deployed
+Next: Improve the scripts the studio writes
+Open: Owner approval and limit for one run
+Resume: Read infra/aws/creative/README.md
+Why: The owner asked whether Wan 2.2 would give better character motion
+Latest file changes: .github/workflows/engine-tests.yml, CUsersAyoAppDataLocalTemptmp8cbtkvfz/opt/dlami/nvme/models.json, CUsersAyoAppDataLocalTemptmp_deabnbv/opt/dlami/nvme/models.json, CUsersAyoAppDataLocalTemptmp_deabnbv/opt/dlami/nvme/worker.tar, CUsersAyoAppDataLocalTemptmpe7d0j9ny/opt/dlami/nvme/models.json, CUsersAyoAppDataLocalTemptmpe7d0j9ny/opt/dlami/nvme/worker.tar, architecture/aws/AWS_MIGRATION_AND_GPU_MATRIX.md, economics/cost-models/UNIT_ECONOMICS.md, economics/spend/estimate.py, economics/spend/prices.json, economics/tests/test_spend.py, founder/CURRENT_STATUS.md, founder/HANDOFF.md, founder/HOW_IT_WORKS.md, founder/REMAINING_BLOCKERS.md, founder/VERIFIED_OUTCOMES.md, infra/aws/creative/README.md, infra/aws/creative/deploy_all.py, infra/aws/creative/gpu-worker.yaml, infra/aws/creative/gpu_worker/Dockerfile, infra/aws/creative/gpu_worker/jobs/first-test.json, infra/aws/creative/gpu_worker/jobs/popmiles-first.json, infra/aws/creative/gpu_worker/models.json, infra/aws/creative/gpu_worker/run_job.py, infra/aws/creative/gpu_worker/stage.sh, infra/aws/creative/gpu_worker/worker_daemon.py, infra/aws/creative/guardrails.yaml, infra/aws/creative/tests/test_gpu_worker.py, infra/aws/creative/tests/test_templates.py, infra/aws/creative/workflows/wan22_i2v_character.json

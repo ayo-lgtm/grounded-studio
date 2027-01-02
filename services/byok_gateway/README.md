@@ -16,7 +16,7 @@ It answers on http://127.0.0.1:8791. Test it with:
 | Provider | Use | Needs | Price comes from |
 | --- | --- | --- | --- |
 | `runway` | Video from words or a still | Key | Table in `adapters/runway.py`, read 2027-01-01 |
-| `fal` | Video from words (Kling 3.0) | Key | Read live from fal |
+| `fal` | Video from words (Kling 3.0), video from a picture (Wan 2.2) | Key | Kling read live from fal. Wan from its page, or fal's live price if higher |
 | `aws-bedrock` | Video (Luma Ray2, Oregon only) | AWS role, private bucket, accepted model terms | Entered by the owner with the date |
 | `openrouter` | Planning and scripts | Key | Read live from OpenRouter |
 | `openai`, `openai-compatible` | Planning and scripts | Key, or a server on this computer | Entered by the owner with the date |

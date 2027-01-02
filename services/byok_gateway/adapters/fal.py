@@ -1,5 +1,6 @@
-"""fal queue API with Kling 3.0. Pages read 2027-01-01 (stored copies from November 2026): fal.ai/docs queue,
-webhooks, media-expiration, platform pricing and payload deletion, and the Kling v3 pages."""
+"""fal queue API with Kling 3.0 and Wan 2.2. Pages read 2027-01-01 (stored copies from November 2026): fal.ai/docs queue,
+webhooks, media-expiration, platform pricing and payload deletion, and the Kling v3 pages. The Wan 2.2 page was read live on
+2027-01-01."""
 from __future__ import annotations
 
 import base64
@@ -7,14 +8,16 @@ import hashlib
 import json
 import re
 from datetime import date
+from decimal import Decimal
 from typing import Any
 from urllib.parse import urlencode
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from ..contract import (Adapter, Checks, Estimate, Fault, FaultCode, JobState, ModelSpec, Snapshot, Submission,
+from ..contract import (Adapter, Checks, Estimate, Fault, FaultCode, JobState, ModelSpec, Price, Snapshot, Submission,
                         VideoRequest)
+from ..spending import price_total
 from ..transport import Response, raise_for
 from .runway import fetch_asset, per_second
 
@@ -25,6 +28,13 @@ JWKS = "https://rest.fal.ai/.well-known/jwks.json"
 JOB_ID = re.compile(r"[A-Za-z0-9-]{8,80}")
 PRICE = "https://fal.ai/docs/platform-apis/v1/models/pricing"
 DOCS = "https://fal.ai/docs/model-api-reference/video-generation-api/kling-video-v3-"
+WAN = "fal-ai/wan/v2.2-a14b/image-to-video"
+WAN_DOCS = f"https://fal.ai/models/{WAN}/llms.txt"
+WAN_FPS = 16  # fal bills frames divided by 16, whatever speed the clip plays at
+WAN_USD = {"720p": "0.08", "580p": "0.06", "480p": "0.04"}
+WAN_AVOID = ("warped hands, extra fingers, extra limbs, changing face, changing clothes, sliding feet, jitter, flicker, "
+             "text, subtitles, logo, watermark")
+IMAGE_LIMIT = 8 * 1024 * 1024
 _NOTE = ("Uses text only. fal documents image input as a web address, and the studio does not put your files on the web.",
          "Sound is off unless asked for, and may cost more than the estimate.")
 
@@ -35,15 +45,35 @@ def _kling(tier: str, label: str) -> ModelSpec:
                      price_source=PRICE, notes=_NOTE + ("fal does not state a prompt limit. We stop at 2,500 characters.",))
 
 
+_WAN = ModelSpec(WAN, "Wan 2.2 (moves a picture)", ("image-to-video",), WAN_DOCS, "2027-01-01",
+                 ratios=("9:16", "16:9", "1:1"), durations=tuple(range(2, 11)), resolutions=tuple(WAN_USD),
+                 max_prompt=2500, usd_per_second=0.08, price_source=WAN_DOCS,
+                 notes=("Needs a starting picture, which goes to fal with your words.",
+                        "Makes silent video. Shots of about 5 seconds are what the model is set up for.",
+                        "fal does not state a prompt limit. We stop at 2,500 characters."))
+
+
 class Fal(Adapter):
-    provider, label, version = "fal", "fal", "1"
+    provider, label, version = "fal", "fal", "2"
     slots = ("video",)
     supports = frozenset({"cancel", "callback", "delete_artifacts"})
     key_help = "Create a key at https://fal.ai/dashboard/keys. Deleting fal's copies needs a key with full access."
-    data_handling = ("Your prompt goes to fal and the model's maker. fal keeps the request for 90 days "
+    data_handling = ("Your prompt, and the starting picture if there is one, go to fal and the model's maker. fal keeps the request for 90 days "
                      "unless you delete it. We ask it to remove the video after 7 days. Until then anyone with the "
                      "link can open it.")
-    models = (_kling("standard", "Kling 3.0 Standard"), _kling("pro", "Kling 3.0 Pro"))
+    models = (_kling("standard", "Kling 3.0 Standard"), _kling("pro", "Kling 3.0 Pro"), _WAN)
+
+    def validate(self, req: VideoRequest) -> ModelSpec:
+        spec = super().validate(req)
+        if req.model != WAN:
+            return spec
+        if req.audio:
+            raise Fault(FaultCode.INVALID_INPUT, "Wan 2.2 makes silent video. Add sound in the studio.")
+        if len(req.images) != 1 or req.images[0].role != "first":
+            raise Fault(FaultCode.INVALID_INPUT, "Wan 2.2 takes one starting picture.")
+        if len(req.images[0].data) > IMAGE_LIMIT:
+            raise Fault(FaultCode.INVALID_INPUT, "The picture is too large. Keep it under 8 MB.")
+        return spec
 
     def _call(self, method: str, url: str, body: Any = None, *, headers: dict[str, str] | None = None,
               submitting: bool = False, ok: tuple[int, ...] = ()) -> Response:
@@ -71,6 +101,8 @@ class Fal(Adapter):
     def estimate(self, req: VideoRequest) -> Estimate:
         self.validate(req)
         found = self._unit_price(req.model)
+        if req.model == WAN:
+            return self._wan_price(req, found)
         if not found or found[1] not in ("second", "seconds", "video second", "video seconds"):
             return Estimate(None, "unknown", "fal did not give a price per second for this model.", PRICE)
         if req.audio:
@@ -78,14 +110,37 @@ class Fal(Adapter):
         return per_second(f"{req.model}_second", str(found[0]), req.duration, date.today().isoformat(), PRICE,
                           "vendor-price-api", "From fal's price list just now")
 
+    def _wan_price(self, req: VideoRequest, found: tuple[float, str] | None) -> Estimate:
+        """The published price for the size, or fal's live price if that is higher. Never the lower of the two."""
+        size, frames = req.resolution or "720p", req.duration * WAN_FPS + 1
+        rate = Decimal(WAN_USD[size])
+        if found and "second" in found[1]:
+            rate = max(rate, Decimal(str(found[0])))
+        seconds = Decimal(frames) / WAN_FPS
+        price = Price(f"{WAN}_{size}_second", "Video generation", str(rate), "second", str(seconds), "2027-01-01", WAN_DOCS)
+        return Estimate(price_total((price,)), "published-price",
+                        f"{frames} frames count as {seconds} s at ${rate} a second for {size}. From fal's page for this model.",
+                        WAN_DOCS, (price,))
+
+    def _body(self, req: VideoRequest) -> dict[str, Any]:
+        if req.model != WAN:
+            return {"prompt": req.prompt, "duration": str(req.duration), "aspect_ratio": req.ratio,
+                    "generate_audio": req.audio}
+        img = req.images[0]
+        # The picture travels inside the request, so it is never put on a public address by us.
+        body = {"prompt": req.prompt, "negative_prompt": WAN_AVOID, "num_frames": req.duration * WAN_FPS + 1,
+                "frames_per_second": WAN_FPS, "resolution": req.resolution or "720p", "aspect_ratio": req.ratio,
+                "enable_safety_checker": True, "enable_output_safety_checker": True, "enable_prompt_expansion": False,
+                "image_url": f"data:{img.media_type};base64,{base64.b64encode(img.data).decode()}"}
+        return body if req.seed is None else {**body, "seed": req.seed}
+
     def submit(self, req: VideoRequest, *, idempotency_key: str, callback_url: str = "") -> Submission:
         self.validate(req)
         found = self._unit_price(req.model)  # before sending, so a failure here costs nothing
         url = f"{QUEUE}/{req.model}"
         if callback_url:
             url += "?" + urlencode({"fal_webhook": callback_url})
-        resp = self._call("POST", url, {"prompt": req.prompt, "duration": str(req.duration),
-                                        "aspect_ratio": req.ratio, "generate_audio": req.audio},
+        resp = self._call("POST", url, self._body(req),
                           # Request storage stays on: with it off, fal drops the result minutes after finishing,
                           # so closing the studio would lose a paid video.
                           headers={"X-Fal-No-Retry": "1",

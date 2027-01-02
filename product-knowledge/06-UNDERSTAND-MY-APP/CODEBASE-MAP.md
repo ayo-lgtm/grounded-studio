@@ -14,6 +14,11 @@
 .railway/railway.ts
 AGENTS.md
 CLAUDE.md
+CUsersAyoAppDataLocalTemptmp8cbtkvfz/opt/dlami/nvme/models.json
+CUsersAyoAppDataLocalTemptmp_deabnbv/opt/dlami/nvme/models.json
+CUsersAyoAppDataLocalTemptmp_deabnbv/opt/dlami/nvme/worker.tar
+CUsersAyoAppDataLocalTemptmpe7d0j9ny/opt/dlami/nvme/models.json
+CUsersAyoAppDataLocalTemptmpe7d0j9ny/opt/dlami/nvme/worker.tar
 Dockerfile
 GEMINI.md
 PRODUCT-FRAMEWORK.md
@@ -141,6 +146,7 @@ apps/engine/grounded/production/fonts/Archivo.ttf
 apps/engine/grounded/production/fonts/AtkinsonNext-OFL.txt
 apps/engine/grounded/production/fonts/AtkinsonNext.ttf
 apps/engine/grounded/production/gfx.py
+apps/engine/grounded/production/kokoro.py
 apps/engine/grounded/production/layers.py
 apps/engine/grounded/production/media/kitchen.mp4
 apps/engine/grounded/production/media/screen.mp4
@@ -191,6 +197,7 @@ apps/engine/tests/test_guard.py
 apps/engine/tests/test_infra_egress.py
 apps/engine/tests/test_ingest.py
 apps/engine/tests/test_ingest_workbook.py
+apps/engine/tests/test_kokoro.py
 apps/engine/tests/test_logsafe.py
 apps/engine/tests/test_motion_studio.py
 apps/engine/tests/test_network_policy.py
@@ -248,6 +255,7 @@ docs/ai-motion-studio/LICENSE
 docs/ai-motion-studio/README.md
 docs/guides/connect-a-provider.md
 docs/guides/make-my-first-ad.md
+docs/guides/natural-voices.md
 docs/guides/private-briefing.md
 economics/README.md
 economics/__init__.py
@@ -278,7 +286,11 @@ infra/aws/creative/director.yaml
 infra/aws/creative/foundation.yaml
 infra/aws/creative/gpu-worker.yaml
 infra/aws/creative/gpu_worker/Dockerfile
-infra/aws/creative/gpu_worker/worker_daemon.py
+infra/aws/creative/gpu_worker/jobs/first-test.json
+infra/aws/creative/gpu_worker/jobs/popmiles-first.json
+infra/aws/creative/gpu_worker/models.json
+infra/aws/creative/gpu_worker/run_job.py
+infra/aws/creative/gpu_worker/stage.sh
 infra/aws/creative/guardrails.yaml
 infra/aws/creative/handler.py
 infra/aws/creative/index.html
@@ -287,12 +299,12 @@ infra/aws/creative/orchestration.yaml
 infra/aws/creative/package_director.py
 infra/aws/creative/submit.py
 infra/aws/creative/tests/browser_test.py
+infra/aws/creative/tests/test_gpu_worker.py
 infra/aws/creative/tests/test_templates.py
 infra/aws/creative/worker.yaml
 infra/aws/creative/workflows/dwpose_motion_transfer.json
 infra/aws/creative/workflows/flux_schnell_reference.json
 infra/aws/creative/workflows/ltx_video_fast.json
-infra/aws/creative/workflows/wan22_i2v_character.json
 infra/aws/creative/workflows/wan22_t2v_draft.json
 infra/aws/terraform/.gitignore
 infra/aws/terraform/endpoints.tf
@@ -393,6 +405,7 @@ schema/migrations/0002_grounding_and_provenance.sql
 schema/migrations/0003_sharing.sql
 schema/schema.sql
 scripts/dev_studio.py
+scripts/prepare_kokoro.py
 scripts/verify_platform_governance.py
 security/GOVERNANCE_AND_IP.md
 services/byok_gateway/README.md
