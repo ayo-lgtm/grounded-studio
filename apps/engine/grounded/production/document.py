@@ -95,8 +95,14 @@ class Bar(Strict):
     value: float = Field(ge=0, le=1e12, allow_inf_nan=False)
 
 
+Prop = Literal["rack", "chair", "rice", "clock", "barbell", "bowl", "pot", "more"]
+
+
 class Scene(Strict):
-    type: Literal["kinetic", "character", "screen", "footage", "reveal", "endcard", "chart"]
+    type: Literal["kinetic", "character", "screen", "footage", "reveal", "endcard", "chart", "objects"]
+    objects: list[Prop] = Field(default_factory=list, max_length=3)
+    away: Prop | None = None
+    early: bool = False
     asset: Id | None = None
     action: Literal["squat", "walk", "stir", "carry"] | None = None
     label: Short = ""
@@ -118,6 +124,8 @@ class Scene(Strict):
     def needs_asset(self) -> "Scene":
         if self.type == "chart" and not (self.bars and self.text.strip()):
             raise ValueError("a chart needs its figures and where they come from")
+        if self.type == "objects" and not self.objects:
+            raise ValueError("choose at least one object for this shot")
         if self.type in {"screen", "footage"} and not self.asset:
             raise ValueError("choose a video for this shot")
         return self
@@ -154,6 +162,7 @@ class Brand(Strict):
     palette: Palette
     tagline: Short = ""
     descriptor: Short = ""
+    message: Line = ""
     promise: Line = ""
     logo: dict[str, Any] | None = None
     pronounce: dict[Short, Short] = Field(default_factory=dict, max_length=60)
@@ -161,6 +170,9 @@ class Brand(Strict):
     offer: Short = ""
     disclaimer: Short = ""
     pain: Line = ""
+    assumes: Line = ""
+    reality: Line = ""
+    openings: dict[Literal["demo", "human"], Line] = Field(default_factory=dict)
     audience: Short = ""
     banned: list[Short] = Field(default_factory=list, max_length=100)
     voice_note: Line = ""
@@ -193,6 +205,7 @@ class Hook(Strict):
     line: Line
     pace: Short = ""
     why: Short = ""
+    turn: Line = ""
     scene: Scene
 
 
@@ -223,7 +236,10 @@ class Brief(Strict):
     product: Short = ""
     audience: Short = ""
     pain: Line = ""
+    assumes: Line = ""
+    reality: Line = ""
     promise: Line = ""
+    message: Line = ""
     offer: Short = ""
     cta: Annotated[str, StringConstraints(max_length=40)] = ""
     channel: Annotated[str, StringConstraints(max_length=40)] = "instagram_reels"

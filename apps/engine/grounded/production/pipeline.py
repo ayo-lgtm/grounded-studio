@@ -19,7 +19,7 @@ from typing import Any, Callable
 
 import skia
 
-from . import planner, scenes, sound, verify, voice
+from . import planner, props, scenes, sound, verify, voice
 from .segment import SIZES
 from .store import Store
 
@@ -125,19 +125,54 @@ def mix_key(doc: dict[str, Any], tl: dict[str, Any]) -> str:
     """Changes when the sound would change, so a preview with old music is never called up to date."""
     parts = [[it["frames"], it["take_id"] if it["take"] else "", it["shot"]["enter"], it["shot"]["scene"]["type"],
               [it["shot"]["scene"].get(k) for k in ("asset", "trim_in", "speed")] if it["shot"]["scene"].get("volume") else 0,
-              it["shot"]["scene"].get("volume", 0)] for it in tl["items"]]
+              it["shot"]["scene"].get("volume", 0), [it["shot"]["scene"].get(k) for k in ("objects", "away", "early")]] for it in tl["items"]]
     return hashlib.sha256(json.dumps([tl["fps"], doc["music"], parts], sort_keys=True).encode()).hexdigest()[:24]
 
 
+EARLY = 9.0  # seconds within which a viewer should know what this is for
+COMMON = set("about after again also because been before being does down each even every from have here into it's just like made make more most much only other over "
+             "that that's their them then there these they this those what when where which will with without your you're yours today".split())
+
+
+def _stems(text: str) -> set[str]:
+    return {w[:5] for w in re.findall(r"[a-z']{4,}", text.lower().replace("\u2019", "'")) if w not in COMMON}
+
+
+def message_problems(doc: dict[str, Any], tl: dict[str, Any]) -> list[str]:
+    """Would someone who watched once know what this is for? Props and jokes may support the message, never replace it."""
+    from .planner import main_message
+    if not any(s["purpose"] in {"Hook", "Call to action"} for s in doc["shots"]):
+        return []  # a film or a briefing, not an ad
+    message = main_message(doc["brief"], doc["brand"])
+    if not message:
+        return ["This ad has no main message. Say the one thing people should remember."]
+    out, items = [], tl["items"]
+    name = _stems(doc["brand"]["name"])
+    said = [(it["start"] + w["start"], w["word"]) for it in items for w in it["words"]]
+    early = _stems(" ".join(w for at, w in said if at < EARLY))
+    wanted = _stems(message) - name
+    if wanted and len(wanted & early) < min(2, len(wanted)):
+        out.append(f"The main message is not clear in the first {EARLY:.0f} seconds. It is: {message}")
+    total = tl["duration"] or 1
+    share = lambda kinds: sum(it["duration"] for it in items if it["shot"]["scene"]["type"] in kinds) / total  # noqa: E731
+    props, product = share({"objects", "character"}), share({"screen", "footage"})
+    if props > 0.34 and props > product:
+        out.append(f"Props and characters fill {props:.0%} of this ad, and the product {product:.0%}. People may remember the props instead.")
+    return out
+
+
 def warnings(store: Store, doc: dict[str, Any], tl: dict[str, Any]) -> list[dict[str, str]]:
-    from .brands import claim_problems
+    from .brands import claim_problems, opening_problems, vague_words
     out = []
     target = float(doc["brief"].get("duration", 25))
     if abs(tl["duration"] - target) > 5:
         out.append({"shot": "", "text": f"Runs {tl['duration']:.0f} seconds. You asked for about {target:.0f}."})
+    out += [{"shot": "", "text": p} for p in message_problems(doc, tl)]
     for it in tl["items"]:
         s = it["shot"]
-        out += [{"shot": s["id"], "text": p} for p in claim_problems(s["line"], doc["brand"])]
+        out += [{"shot": s["id"], "text": p} for p in claim_problems(s["line"], doc["brand"]) + vague_words(s["line"])]
+        if s["purpose"] == "Hook":
+            out += [{"shot": s["id"], "text": p} for p in opening_problems(s["line"], doc["brand"])]
         if s.get("cues") and not it["timed"]:
             out.append({"shot": s["id"], "text": "The narration changed, so your caption timing for this shot is not being used."})
         for layer in s.get("layers", []):
@@ -269,6 +304,8 @@ def render(store: Store, pid: str, revision: int, quality: str, aspect: str, rep
                 cues.append((max(0, it["start"] - 0.17), "sweep"))
             if it["shot"]["scene"]["type"] in {"reveal", "endcard"}:
                 cues.append((it["start"] + 0.1, "land"))
+            if it["shot"]["scene"]["type"] == "objects":
+                cues += [(it["start"] + at, kind) for at, kind in props.sounds(it["shot"]["scene"], it["words"])]
         clips = [(it["start"], sound.clip(store.asset(sc["asset"])["file"], sc.get("trim_in", 0), sc.get("speed", 1), it["duration"]), sc["volume"])
                  for it in tl["items"] for sc in [it["shot"]["scene"]] if sc.get("volume") and store.asset(sc["asset"])["probe"]["audio"]]
         has_audio = bool(voices or clips or doc["music"]["mood"])

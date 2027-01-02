@@ -1,13 +1,13 @@
-Last recorded change: 2027-01-02T01:13:43+00:00
+Last recorded change: 2027-01-02T02:07:52+00:00
 All listed local checks passed. Independent review is a separate step.
 Current builder report
 Actor: Claude
-Change: Merged the GPU worker from pull request 15, wrote Popmiles shots for it, and corrected pages that described the old queue worker
-Decision: One run started by a person, no queue
-Goal: Prepare a first paid test of Wan 2.2 character motion
-Limits: Never run on a GPU. Nothing deployed
-Next: Improve the scripts the studio writes
-Open: Owner approval and limit for one run
-Resume: Read infra/aws/creative/README.md
-Why: The owner asked whether Wan 2.2 would give better character motion
-Latest file changes: .github/workflows/engine-tests.yml, CUsersAyoAppDataLocalTemptmp8cbtkvfz/opt/dlami/nvme/models.json, CUsersAyoAppDataLocalTemptmp_deabnbv/opt/dlami/nvme/models.json, CUsersAyoAppDataLocalTemptmp_deabnbv/opt/dlami/nvme/worker.tar, CUsersAyoAppDataLocalTemptmpe7d0j9ny/opt/dlami/nvme/models.json, CUsersAyoAppDataLocalTemptmpe7d0j9ny/opt/dlami/nvme/worker.tar, architecture/aws/AWS_MIGRATION_AND_GPU_MATRIX.md, economics/cost-models/UNIT_ECONOMICS.md, economics/spend/estimate.py, economics/spend/prices.json, economics/tests/test_spend.py, founder/CURRENT_STATUS.md, founder/HANDOFF.md, founder/HOW_IT_WORKS.md, founder/REMAINING_BLOCKERS.md, founder/VERIFIED_OUTCOMES.md, infra/aws/creative/README.md, infra/aws/creative/deploy_all.py, infra/aws/creative/gpu-worker.yaml, infra/aws/creative/gpu_worker/Dockerfile, infra/aws/creative/gpu_worker/jobs/first-test.json, infra/aws/creative/gpu_worker/jobs/popmiles-first.json, infra/aws/creative/gpu_worker/models.json, infra/aws/creative/gpu_worker/run_job.py, infra/aws/creative/gpu_worker/stage.sh, infra/aws/creative/gpu_worker/worker_daemon.py, infra/aws/creative/guardrails.yaml, infra/aws/creative/tests/test_gpu_worker.py, infra/aws/creative/tests/test_templates.py, infra/aws/creative/workflows/wan22_i2v_character.json
+Change: Added a required main message to the brief, planner and checks; warnings when an ad hides it behind props; belief-and-reply openings; built-in sounds for brand names; sound effects no longer clip; finished shots wait out brief Windows file locks. Replaced the Popmiles clip job with Made for you.
+Decision: The owner picked Kokoro af_heart and leans toward the Made for you concept
+Goal: Make every ad carry one clear message
+Limits: The checks are a guide and cannot prove an ad is good. The new object drawings were not reviewed by the owner.
+Next: Capture the real app with a no-equipment plan and build the ad
+Open: Made for you still needs real app pictures, a render and the owner's review. CaughtFirst and Lexura demos still use older scripts and voices.
+Resume: Read founder/HANDOFF.md, then quality/ACCEPTANCE_MATRIX.md row A3b
+Why: The owner rejected the chair and rice ad because it did not say what Popmiles does
+Latest file changes: apps/creative_studio/web/studio/app.brands.js, apps/creative_studio/web/studio/app.js, apps/engine/grounded/production/brands.py, apps/engine/grounded/production/demos.py, apps/engine/grounded/production/document.py, apps/engine/grounded/production/kokoro.py, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/production/planner.py, apps/engine/grounded/production/segment.py, apps/engine/grounded/production/sound.py, apps/engine/tests/test_demos.py, apps/engine/tests/test_production.py, founder/HANDOFF.md, infra/aws/creative/README.md, infra/aws/creative/gpu_worker/jobs/popmiles-first.json, infra/aws/creative/gpu_worker/jobs/popmiles-made-for-you.json, quality/ACCEPTANCE_MATRIX.md

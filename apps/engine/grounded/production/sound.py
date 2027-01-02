@@ -93,6 +93,13 @@ def effect(kind: str, seed: int = 3) -> np.ndarray:
         n = int(.5 * RATE)
         t = np.arange(n) / RATE
         return ((np.sin(2 * np.pi * (52 * t + 6 * (1 - np.exp(-t * 20)))) * np.exp(-t * 9)) * 0.45).astype(np.float32)
+    if kind in ("thud", "knock"):  # something heavy, or something wooden, touching down
+        heavy = kind == "thud"
+        n = int((.42 if heavy else .2) * RATE)
+        t = np.arange(n) / RATE
+        low = np.sin(2 * np.pi * ((58 if heavy else 180) * t + 5 * (1 - np.exp(-t * 30)))) * np.exp(-t * (11 if heavy else 32))
+        crack = np.convolve(rng.standard_normal(n), np.ones(5) / 5, "same") * np.exp(-t * (38 if heavy else 70))
+        return ((low * 0.62 + crack * 0.30) * (0.8 if heavy else 0.55)).astype(np.float32)
     if kind == "tap":
         n = int(.06 * RATE)
         t = np.arange(n) / RATE
@@ -150,7 +157,7 @@ def mix(duration: float, voices: list[tuple[float, np.ndarray]], cues: list[tupl
     first = loudness(raw, target=-14)
     chain = (f"loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:measured_I={first['input_i']}:measured_TP={first['input_tp']}:"
              f"measured_LRA={first['input_lra']}:measured_thresh={first['input_thresh']}:offset={first['target_offset']},"
-             f"alimiter=limit=0.84:level=false,aresample={RATE}")
+             f"aresample=192000,alimiter=limit=0.8:level=false,aresample={RATE}")
     subprocess.run(["ffmpeg", "-y", "-nostdin", "-v", "error", "-i", str(raw), "-af", chain, "-c:a", "pcm_s16le", str(dest)],
                    check=True, timeout=120)
     raw.unlink(missing_ok=True)

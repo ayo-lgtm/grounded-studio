@@ -17,6 +17,8 @@ import numpy as np
 
 RATE, FRAME = 24000, 600  # the model speaks at 24 kHz and counts sounds in steps of 600 samples
 MODEL = "model_full.onnx"
+#: Names used here that no word list has, in the model's sound alphabet.
+NAMES = {"lexura": "lɛksˈʊɹə", "ura": "ˈʊɹə", "tola": "tˈOlə"}
 LABELS = {"af_heart": "Heart, American woman", "am_michael": "Michael, American man", "bf_emma": "Emma, British woman"}
 ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
         "eighteen nineteen").split()
@@ -145,7 +147,7 @@ def _stems(word: str) -> list[tuple[str, str]]:
 def say_word(words: dict[str, Any], word: str) -> str:
     """One word in the model's own sound alphabet, or CannotSay."""
     word = word.replace("’", "'")
-    found = _look(words, word)
+    found = NAMES.get(word.lower()) or _look(words, word)
     if found:
         return found
     for stem, tail in _stems(word):

@@ -11,9 +11,10 @@ import skia
 
 from . import character as ch
 from . import gfx as g
+from . import props
 
 # Changing how anything draws must change this, or stale segments would be reused.
-RENDERER_VERSION = "1.8.1"
+RENDERER_VERSION = "1.9.0"
 
 
 class Frame:
@@ -118,13 +119,17 @@ def kinetic(f: Frame, p: dict[str, Any]) -> None:
         pt = g.stroke(col, r * 0.15, a)
         pt.setStrokeCap(skia.Paint.kButt_Cap)
         c.drawArc(skia.Rect.MakeXYWH(cx - radius, cy - radius, 2 * radius, 2 * radius), turn + 150, sweep, False, pt)
+    _say(f, p, fg, f.w * (0.62 if f.wide else 0.83), 6 if f.tall else 4, 176 if f.tall else 150, f.h * (0.50 if f.tall else 0.56))
+
+
+def _say(f: Frame, p: dict[str, Any], fg: str, max_w: float, rows: int, size: float, middle: float) -> None:
+    """Set the spoken line in large type, each word appearing as it is said."""
+    c, t = f.c, f.t
     words = [w["word"] for w in f.words] or str(p.get("text", "")).split()
     margin = f.w * 0.085
-    max_w = f.w * (0.62 if f.wide else 0.83)
-    size = 176 if f.tall else 150
-    fnt, lines = g.fit(" ".join(words), f.fam, max_w, 6 if f.tall else 4, size, weight=800, width=92)
+    fnt, lines = g.fit(" ".join(words), f.fam, max_w, rows, size, weight=800, width=92)
     lh = fnt.getSize() * 1.02
-    top = f.h * (0.50 if f.tall else 0.56) - lh * len(lines) / 2 + fnt.getSize() * 0.75
+    top = middle - lh * len(lines) / 2 + fnt.getSize() * 0.75
     emph = {e.lower().strip(".,?!") for e in p.get("emphasis", [])}
     i = 0
     space = fnt.measureText(" ")
@@ -148,6 +153,21 @@ def kinetic(f: Frame, p: dict[str, Any]) -> None:
                 c.restore()
             x += w + space
             i += 1
+
+
+def objects(f: Frame, p: dict[str, Any]) -> None:
+    """Things drop in as they are named, under the line in large type."""
+    c, dark = f.c, p.get("tone", "dark") == "dark"
+    bg, fg = (f.pal["ink"], f.pal["paper"]) if dark else (f.pal["paper"], f.pal["ink"])
+    floor = f.h * (0.80 if f.tall else 0.87)
+    c.clear(g.color(bg))
+    c.drawRect(skia.Rect.MakeXYWH(0, floor - f.h * 0.035, f.w, f.h), g.fill(g.mix(bg, fg, 0.10 if dark else 0.08)))
+    if f.wide:
+        props.draw(f, p, (f.w * 0.52, f.h * 0.10, f.w * 0.43, floor), dark)
+        _say(f, p, fg, f.w * 0.42, 5, 128, f.h * 0.46)
+    else:
+        props.draw(f, p, (f.w * 0.05, f.h * (0.41 if f.tall else 0.37), f.w * 0.90, floor), dark)
+        _say(f, p, fg, f.w * 0.83, 4, 130 if f.tall else 104, f.h * (0.245 if f.tall else 0.20))
 
 
 def _room(f: Frame, cam: float, pan: float) -> None:
@@ -549,9 +569,10 @@ def endcard(f: Frame, p: dict[str, Any]) -> None:
 
 SCENES: dict[str, Callable[[Frame, dict[str, Any]], None]] = {
     "kinetic": kinetic, "character": character, "screen": screen, "footage": footage, "reveal": reveal, "endcard": endcard, "chart": chart,
+    "objects": objects,
 }
 #: In these the spoken words are already set large on screen, so burned captions would repeat them.
-SELF_CAPTIONED = {"kinetic"}
+SELF_CAPTIONED = {"kinetic", "objects"}
 
 
 def _plain(s: str) -> set[str]:

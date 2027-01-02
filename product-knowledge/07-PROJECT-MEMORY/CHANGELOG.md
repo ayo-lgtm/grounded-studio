@@ -1,3 +1,44 @@
+2027-01-02T02:07:52+00:00 · test
+exit: 0
+id: REQ-1
+mismatch: false
+observed: {"different openings offered":3,"finished file passes inspection":true,"older window can overwrite newer work":false,"private footage accepted":false,"shots redrawn after one line changes":1}
+protocol: 4
+results: [{"exit":0,"path":"quality/tests/probe_studio.py","stderr":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"e2fc2073af3e7428af84d3bc34ae806865a93a4c09af0ab83c39006194d1c199"}]
+
+2027-01-02T02:07:09+00:00 · test
+exit: 0
+id: REQ-1
+mismatch: false
+observed: {"different openings offered":3,"finished file passes inspection":true,"older window can overwrite newer work":false,"private footage accepted":false,"shots redrawn after one line changes":1}
+protocol: 4
+results: [{"exit":0,"path":"quality/tests/probe_studio.py","stderr":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"e2fc2073af3e7428af84d3bc34ae806865a93a4c09af0ab83c39006194d1c199"}]
+
+2027-01-02T02:05:29+00:00 · test
+exit: 1
+id: REQ-1
+mismatch: true
+observed: {}
+protocol: 4
+results: [{"exit":1,"path":"quality/tests/probe_studio.py","stderr":"b44cfde941728f6ad6e4cee2f75aa19f4d9e15fd7614b7f0d1cb063eb3bcc151","stdout":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}]
+
+2027-01-02T02:04:16+00:00 · handoff
+actor: Claude
+change: Added a required main message to the brief, planner and checks; warnings when an ad hides it behind props; belief-and-reply openings; built-in sounds for brand names; sound effects no longer clip; finished shots wait out brief Windows file locks. Replaced the Popmiles clip job with Made for you.
+decision: The owner picked Kokoro af_heart and leans toward the Made for you concept
+goal: Make every ad carry one clear message
+limits: The checks are a guide and cannot prove an ad is good. The new object drawings were not reviewed by the owner.
+next: Capture the real app with a no-equipment plan and build the ad
+open: Made for you still needs real app pictures, a render and the owner's review. CaughtFirst and Lexura demos still use older scripts and voices.
+resume: Read founder/HANDOFF.md, then quality/ACCEPTANCE_MATRIX.md row A3b
+why: The owner rejected the chair and rice ad because it did not say what Popmiles does
+
+2027-01-02T02:04:15+00:00 · scan
+apps/creative_studio/web/studio/app.brands.js, apps/creative_studio/web/studio/app.js, apps/engine/grounded/production/brands.py, apps/engine/grounded/production/demos.py, apps/engine/grounded/production/document.py, apps/engine/grounded/production/kokoro.py, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/production/planner.py, apps/engine/grounded/production/segment.py, apps/engine/grounded/production/sound.py, apps/engine/tests/test_demos.py, apps/engine/tests/test_production.py, founder/HANDOFF.md, infra/aws/creative/README.md, infra/aws/creative/gpu_worker/jobs/popmiles-first.json, infra/aws/creative/gpu_worker/jobs/popmiles-made-for-you.json, quality/ACCEPTANCE_MATRIX.md
+
+2027-01-02T01:25:51+00:00 · scan
+apps/engine/grounded/production/demos.py, apps/engine/grounded/production/document.py, apps/engine/grounded/production/kokoro.py, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/production/props.py, apps/engine/grounded/production/scenes.py, apps/engine/grounded/production/sound.py, apps/engine/tests/test_kokoro.py, architecture/integrations/CREATIVE_RESOURCE_REGISTER.md, docs/guides/natural-voices.md, infra/aws/creative/gpu-worker.yaml, infra/aws/creative/tests/test_gpu_worker.py
+
 2027-01-02T01:13:43+00:00 · test
 exit: 0
 id: REQ-1

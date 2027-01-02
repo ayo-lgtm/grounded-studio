@@ -158,6 +158,35 @@ class ProductionTest(unittest.TestCase):
         rights = json.loads((folder / "rights.json").read_text(encoding="utf-8"))
         self.assertTrue(any(i["concept"] for i in rights["items"] if i["kind"] == "Footage"))
 
+    def test_an_ad_that_hides_its_message_is_flagged(self):
+        """The owner's verdict on 2027-01-01: an ad full of props got no message across."""
+        doc = self.ad()
+        kit = brands.get("popmiles")
+        doc["brief"]["message"] = kit["message"]
+        good = pipeline.message_problems(doc, pipeline.timeline(self.store, doc))
+        self.assertEqual(good, [])
+        for s, line in zip(doc["shots"][:-1], ("You own a chair.", "And a bag of rice.", "The rice goes on the chair.", "Then the rice goes in the pot.", "Yes, you can cook it.", "It is rice.")):
+            s.update(line=line, scene={"type": "objects", "objects": ["rice"]})
+        found = " ".join(pipeline.message_problems(doc, pipeline.timeline(self.store, doc)))
+        self.assertIn("not clear in the first", found)
+        self.assertIn("remember the props", found)
+        for field in ("message", "promise"):
+            doc["brief"].pop(field, None)
+            doc["brand"][field] = ""
+        self.assertIn("no main message", pipeline.message_problems(doc, pipeline.timeline(self.store, doc))[0])
+
+    def test_changing_the_opening_takes_its_reply_with_it(self):
+        doc = document.clean(planner.new_ad("x", {"channel": "instagram_reels"}, brands.get("caughtfirst")))
+        rest = [s["id"] for s in doc["shots"][2:]]
+        self.assertEqual(doc["shots"][1]["purpose"], "Turn")
+        planner.set_hook(doc, "h_human")
+        self.assertEqual([s["id"] for s in doc["shots"][1:]], rest)
+        planner.set_hook(doc, "h_tension")
+        self.assertEqual((doc["shots"][1]["purpose"], [s["id"] for s in doc["shots"][2:]]), ("Turn", rest))
+        doc["shots"][1]["line"] = "My own words."
+        planner.set_hook(doc, "h_human")
+        self.assertEqual(doc["shots"][1]["line"], "My own words.")
+
     def test_every_shape_passes_inspection(self):
         doc = self.ad()
         doc["shots"] = [doc["shots"][-1]]

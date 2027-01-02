@@ -8,8 +8,9 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 import skia
@@ -83,6 +84,18 @@ def draw_frame(c: skia.Canvas, job: dict[str, Any], t: float, media: Media) -> d
     return box
 
 
+def _settle(step: Callable[[], Any]) -> None:
+    """Windows can hold a file that was just written for a moment, for example while it is scanned."""
+    for wait in (0.1, 0.2, 0.4, 0.8, 1.6, 0):
+        try:
+            step()
+            return
+        except PermissionError:
+            if not wait:
+                raise
+            time.sleep(wait)
+
+
 def render(job: dict[str, Any]) -> None:
     vw, vh = SIZES[job["aspect"]]
     k = 1.0 if job["quality"] == "final" else 0.5
@@ -111,12 +124,15 @@ def render(job: dict[str, Any]) -> None:
         proc.stdin.close()
         if proc.wait(timeout=120):
             raise RuntimeError("the encoder failed")
-        part.replace(out)
+        _settle(lambda: part.replace(out))
     finally:
         media.close()
         if proc.poll() is None:
             proc.kill()
-        part.unlink(missing_ok=True)
+        try:
+            _settle(lambda: part.unlink(missing_ok=True))
+        except PermissionError:
+            pass  # a stray part file is ignored and cleared by the next render
 
 
 if __name__ == "__main__":

@@ -17,22 +17,24 @@ KITS: dict[str, dict[str, Any]] = {
         "palette": {"ink": "#15191c", "paper": "#f6f7f8", "muted": "#545c62", "accent": "#c4261b"},
         "tagline": "Your pace. Your promise.",
         "descriptor": "Workouts and meals that fit the day you have",
+        "message": "Popmiles gives you a personal workout plan from whatever you have.",
         "promise": "Popmiles plans workouts around your equipment and your time",
         "logo": {"width": 12, "strokes": [
             {"color": "#22282c", "ops": [["M", 21.5, 89], ["L", 21.5, 45.5], ["A", 50, 45.5, 28.5, 180, 270]]},
             {"color": "#c4261b", "ops": [["M", 38.5, 89], ["L", 38.5, 45.5], ["A", 50, 45.5, 11.5, 180, 270]]}]},
         "pronounce": {"Popmiles": "Pop miles"},
         "facts": [
-            {"id": "equipment", "say": "Tick what you have. A full rack, a chair, or a bag of rice.", "label": "Use what you have",
+            {"id": "equipment", "say": "It only plans lifts you can do, with the equipment and the time you have.", "label": "Use what you have",
              "show": "screen", "source": "Popmiles public FAQ: Do I need a gym?"},
-            {"id": "progress", "say": "Hit every rep, and the weight goes up next time.", "label": "A rule you can read",
-             "show": "squat", "source": "Popmiles public FAQ: How does Popmiles pick my weights?"},
-            {"id": "meals", "say": "Then get meal ideas from the kitchens you choose.", "label": "Meals you choose",
+            {"id": "progress", "say": "Hit every rep, and the weight goes up next time. That's the rule, in writing.", "label": "A rule you can read",
+             "show": "kinetic", "source": "Popmiles public FAQ: How does Popmiles pick my weights?"},
+            {"id": "meals", "say": "And it suggests meals from the kitchens you cook in.", "label": "Meals you choose",
              "show": "stir", "source": "Popmiles public FAQ: Are the meals medical or diet advice?"},
         ],
         "offer": "Free to start",
         "disclaimer": "Meal ideas only. Not medical or diet advice.",
-        "pain": "Your week changed. Your workout plan should change too.",
+        "pain": "You don't need a gym membership to start. You need a plan.",
+        "openings": {"demo": "No gym. No equipment. You still get a workout.", "human": "That workout wasn't made for you. This one is."},
         "audience": "People who train around work and family",
         "banned": ["AI-powered", "crush", "unlock", "journey", "no excuses", "cheat", "lazy", "earn miles", "#1", "best app", "guaranteed"],
         "voice_note": "Calm, plain and on your side. No exclamation marks, no guilt.",
@@ -48,11 +50,13 @@ KITS: dict[str, dict[str, Any]] = {
             {"color": "#12172b", "ops": [["M", 53, 50], ["L", 73, 50]]}]},
         "pronounce": {"Lexura": "Lex ura"},
         "facts": [
-            {"id": "story", "say": "Tell it what happened, in your own words.", "label": "Your words", "show": "screen", "source": "Lexura public home page, 2027-01-01"},
-            {"id": "gaps", "say": "Every section is marked solid, missing or unknown.", "label": "Gaps are shown", "show": "screen", "source": "Lexura public home page, 2027-01-01"},
-            {"id": "handover", "say": "Print it, share it, or hand it to a lawyer.", "label": "Yours to hand over", "show": "screen", "source": "Lexura public home page, 2027-01-01"},
+            {"id": "story", "say": "Say what happened, in your own words.", "label": "Your words", "show": "screen", "source": "Lexura public home page, 2027-01-01"},
+            {"id": "gaps", "say": "Every part is marked solid, missing or unknown. So you can see the gaps.", "label": "Gaps are shown", "show": "screen", "source": "Lexura public home page, 2027-01-01"},
+            {"id": "handover", "say": "Then print it, share it, or hand it to a lawyer.", "label": "Yours to hand over", "show": "screen", "source": "Lexura public home page, 2027-01-01"},
         ],
         "offer": "Tell Lexura what happened", "disclaimer": "Not a law firm. Not legal advice.",
+        "assumes": "They'll remember it their way.", "reality": "Write it down your way, while you still can.",
+        "openings": {"demo": "This is what happened, in order, with the gaps marked.", "human": "It's two in the morning, and you're still going over it."},
         "pain": "Something went wrong. What should you write down?", "audience": "People facing a legal problem on their own",
         "banned": ["guaranteed", "win your case", "replace your lawyer", "legal advice you can trust"],
         "voice_note": "Calm and plain. Never say whether someone has a case, will win, or should act by a date.",
@@ -64,12 +68,14 @@ KITS: dict[str, dict[str, Any]] = {
         "promise": "CaughtFirst checks your code or live site before you launch", "logo": None,
         "pronounce": {"CaughtFirst": "Caught First"},
         "facts": [
-            {"id": "evidence", "say": "Each finding shows its evidence.", "label": "Evidence, not a score", "show": "kinetic",
+            {"id": "evidence", "say": "Every problem comes with its evidence. Not a score.", "label": "Evidence, not a score", "show": "kinetic",
              "source": "CaughtFirst product vision"},
-            {"id": "gaps", "say": "And it shows what was not checked.", "label": "Gaps stay visible", "show": "kinetic",
+            {"id": "gaps", "say": "And it tells you what it didn't check.", "label": "Gaps stay visible", "show": "kinetic",
              "source": "CaughtFirst product vision"},
         ],
         "offer": "Start with a free check", "disclaimer": "Finds common launch risks in the scope it shows. Not a certification.",
+        "assumes": "Your app works when you're signed in.", "reality": "Has anyone tried it signed out?",
+        "openings": {"demo": "This page opens for anyone. It shouldn't.", "human": "You built it in a weekend. Now real people are about to use it."},
         "pain": "You built it with AI. Do you know what is unfinished?", "audience": "Founders who build with AI",
         "banned": ["certified", "compliant", "secure", "finds everything", "barcode", "guaranteed", "most accurate"],
         "voice_note": "Plain words. Never claim certification or complete coverage.",
@@ -87,9 +93,9 @@ def custom(name: str, accent: str = "#2456a6") -> dict[str, Any]:
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", accent):
         raise ValueError("accent must be a colour like #2456a6")
     # Built from nothing, never from another brand: a new brand must not inherit someone else's logo, facts or offer.
-    kit: dict[str, Any] = dict.fromkeys(("tagline", "descriptor", "promise", "offer", "disclaimer", "pain", "audience"), "")
+    kit: dict[str, Any] = dict.fromkeys(("tagline", "descriptor", "message", "promise", "offer", "disclaimer", "pain", "assumes", "reality", "audience"), "")
     kit.update({"id": "custom", "name": name, "font": "archivo", "logo": None, "facts": [], "pronounce": {}, "banned": ["guaranteed"],
-                "palette": {"ink": "#15191c", "paper": "#f6f7f8", "muted": "#545c62", "accent": accent.lower()}, "voice_note": ""})
+                "palette": {"ink": "#15191c", "paper": "#f6f7f8", "muted": "#545c62", "accent": accent.lower()}, "voice_note": "", "openings": {}})
     return kit
 
 
@@ -146,6 +152,27 @@ def logo_shows(logo: dict[str, Any] | None, paper: str) -> bool:
     back = tuple(int(paper[i:i + 2], 16) for i in (1, 3, 5))
     px = np.asarray(im).astype(int)
     return int(((px[..., 3] > 60) & (abs(px[..., :3] - back).max(axis=-1) > 48)).sum()) >= 0.04 * 48 * 48
+
+
+VAGUE = ("seamless", "seamlessly", "empower", "elevate", "revolutionary", "game-changer", "game changer", "cutting-edge", "next-level", "supercharge",
+         "solution", "solutions", "leverage", "effortless", "effortlessly", "all-in-one", "take control", "say goodbye", "look no further", "transform")
+
+
+def opening_problems(text: str, kit: dict[str, Any]) -> list[str]:
+    """Reasons a viewer would scroll past this first line."""
+    low, words = text.lower().strip(), text.split()
+    out = []
+    if len(words) > 16:
+        out.append(f"This opening is {len(words)} words. Under 16 is easier to follow.")
+    if kit.get("name") and low.startswith(kit["name"].lower()):
+        out.append("This opens with your name. Open with the viewer's day, then say who you are.")
+    if re.match(r"(are you tired of|do you struggle|introducing|meet |this is for |welcome to|in today's)", low):
+        out.append("Many ads open this way. Try one real thing from your customer's day.")
+    return out
+
+
+def vague_words(text: str) -> list[str]:
+    return [f"“{w}” could be said about anything. Say what happens instead." for w in VAGUE if re.search(rf"(?<!\w){re.escape(w)}(?!\w)", text.lower())]
 
 
 def claim_problems(text: str, kit: dict[str, Any]) -> list[str]:

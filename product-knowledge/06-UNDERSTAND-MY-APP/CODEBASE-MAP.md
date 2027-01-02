@@ -152,6 +152,7 @@ apps/engine/grounded/production/media/kitchen.mp4
 apps/engine/grounded/production/media/screen.mp4
 apps/engine/grounded/production/pipeline.py
 apps/engine/grounded/production/planner.py
+apps/engine/grounded/production/props.py
 apps/engine/grounded/production/samples.py
 apps/engine/grounded/production/sapi.ps1
 apps/engine/grounded/production/scenes.py
@@ -287,7 +288,7 @@ infra/aws/creative/foundation.yaml
 infra/aws/creative/gpu-worker.yaml
 infra/aws/creative/gpu_worker/Dockerfile
 infra/aws/creative/gpu_worker/jobs/first-test.json
-infra/aws/creative/gpu_worker/jobs/popmiles-first.json
+infra/aws/creative/gpu_worker/jobs/popmiles-made-for-you.json
 infra/aws/creative/gpu_worker/models.json
 infra/aws/creative/gpu_worker/run_job.py
 infra/aws/creative/gpu_worker/stage.sh

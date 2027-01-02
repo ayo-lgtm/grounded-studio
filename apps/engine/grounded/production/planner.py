@@ -34,6 +34,19 @@ def _emphasis(line: str) -> list[str]:
     return [max(words, key=len)] if words else []
 
 
+def words(line: str, tone: str) -> dict[str, Any]:
+    return {"type": "kinetic", "tone": tone, "emphasis": _emphasis(line)}
+
+
+def turn_shot(hook: dict[str, Any]) -> dict[str, Any]:
+    return shot("Turn", hook["turn"], words(hook["turn"], "light" if hook["scene"].get("tone") == "dark" else "dark"), 2.0)
+
+
+def main_message(brief: dict[str, Any], kit: dict[str, Any]) -> str:
+    """The one thing people should remember. It is said right after the opening, in every ad."""
+    return sentence(brief.get("message") or brief.get("promise") or kit.get("message") or kit.get("promise") or "")
+
+
 def hooks(brief: dict[str, Any], kit: dict[str, Any]) -> list[dict[str, Any]]:
     """Three openings that differ in argument, picture and pace, not only in wording."""
     name = kit["name"]
@@ -41,22 +54,24 @@ def hooks(brief: dict[str, Any], kit: dict[str, Any]) -> list[dict[str, Any]]:
     facts = brief.get("facts") or kit.get("facts") or []
     first = facts[0]["say"] if facts else sentence(brief.get("promise") or kit.get("promise") or f"Here is {name}")
     asset = brief.get("asset_id")
-    demo_scene = ({"type": "screen", "asset": asset} if asset else
-                  {"type": "character", "action": "squat"} if kit["id"] == "popmiles" else {"type": "kinetic", "tone": "light"})
-    if kit["id"] == "popmiles":
-        demo = "Fifteen minutes and a bag of rice. That is today's workout."
-        human = "Some weeks you do a lot. Some weeks you do one thing. Both count."
-    else:
-        demo = sentence("Watch this. " + first)
-        who = (brief.get("audience") or kit.get("audience") or "you").strip().rstrip(".")
-        human = sentence(f"This is for {who[0].lower() + who[1:] if who else 'you'}")
+    written = kit.get("openings") or {}
+    who = (brief.get("audience") or kit.get("audience") or "you").strip().rstrip(".")
+    demo = sentence(written.get("demo") or first)
+    human = sentence(written.get("human") or f"Made for {who[0].lower() + who[1:] if who else 'you'}")
+    demo_scene = {"type": "screen", "asset": asset} if asset else words(demo, "light")
+    # What the usual answer gets wrong, then what is true. Someone who typed their own problem gets their own words.
+    own = brief.get("assumes") or (kit.get("assumes") if brief.get("pain") in (None, "", kit.get("pain")) else "")
+    turn = (brief.get("reality") or kit.get("reality") or "") if own else ""
+    opening = ({"id": "h_tension", "angle": "What everyone assumes", "line": sentence(own), "turn": sentence(turn), "pace": "Fast, then a turn",
+                "why": "Says what the usual answer gets wrong, then what is true.", "scene": words(own, "dark")} if own else
+               {"id": "h_tension", "angle": "Name the problem", "line": pain, "pace": "Fast, type on screen",
+                "why": "Opens on something the viewer already feels.", "scene": words(pain, "dark")})
     return [
-        {"id": "h_tension", "angle": "Name the problem", "line": pain, "pace": "Fast, type on screen",
-         "why": "Opens on something the viewer already feels.", "scene": {"type": "kinetic", "tone": "dark", "emphasis": _emphasis(pain)}},
+        opening,
         {"id": "h_demo", "angle": "Show it first", "line": demo, "pace": "Medium, action from the first frame",
          "why": "Starts with the product doing something, before any explanation.", "scene": demo_scene},
-        {"id": "h_human", "angle": "Speak to the person", "line": human, "pace": "Calm, one person in motion",
-         "why": "Leads with recognition instead of a problem.", "scene": {"type": "character", "action": "walk"}},
+        {"id": "h_human", "angle": "Speak to the person", "line": human, "pace": "Calm, one thought at a time",
+         "why": "Leads with recognition instead of a problem.", "scene": words(human, "light")},
     ]
 
 
@@ -77,11 +92,11 @@ def _fact_scene(fact: dict[str, Any], asset: str | None, clip: str | None, used:
         return {"type": "screen", "asset": asset, "label": label}
     if show == "stir" and clip:
         return {"type": "footage", "asset": clip, "label": label}
-    if show in {"squat", "stir", "walk"}:
+    if show in {"squat", "stir", "walk", "carry"}:
         return {"type": "character", "action": show, "label": label}
     if asset and "screen" not in used:
         return {"type": "screen", "asset": asset, "label": label}
-    return {"type": "kinetic", "tone": "light" if "dark" in used else "dark", "emphasis": _emphasis(fact["say"])}
+    return words(fact["say"], "light" if "dark" in used else "dark")
 
 
 def plan_shots(brief: dict[str, Any], kit: dict[str, Any], hook: dict[str, Any]) -> list[dict[str, Any]]:
@@ -89,15 +104,19 @@ def plan_shots(brief: dict[str, Any], kit: dict[str, Any], hook: dict[str, Any])
     facts = list(brief.get("facts") or kit.get("facts") or [])
     target = float(brief.get("duration", 25))
     opening = dict(hook["scene"])
-    shots = [shot("Hook", hook["line"], opening, 2.2, leave="wipe")]
-    promise = sentence(brief.get("promise") or kit.get("promise") or kit["name"])
-    shots.append(shot("Introduce", promise, {"type": "reveal", "text": kit.get("descriptor", "")}, 2.4, enter="wipe"))
+    shots = [shot("Hook", hook["line"], opening, 2.2, leave="cut" if hook.get("turn") else "wipe")]
+    if hook.get("turn"):
+        shots.append(turn_shot(hook) | {"leave": "wipe"})
+    message = main_message(brief, kit) or sentence(kit["name"])
+    # Show the product while saying it. Without a recording, the name and logo carry it.
+    scene = {"type": "screen", "asset": asset, "label": ""} if asset else {"type": "reveal", "text": kit.get("descriptor", "")}
+    shots.append(shot("Main message", message, scene, 2.6, enter="wipe"))
     close = " ".join(x for x in (f"{kit['name']}.", kit.get("tagline", ""), sentence(brief.get("cta") or kit.get("offer") or "")) if x and x != ".")
     budget = target - read_seconds(close) - 1.6 - sum(read_seconds(s["line"]) + 0.5 for s in shots)
     used: set[str] = set()
     for fact in facts:
         cost = read_seconds(fact["say"]) + 0.5
-        if budget < cost - 4 and len(shots) > 2:
+        if budget < cost - 4 and any(s["purpose"] == "Show" for s in shots):
             break
         budget -= cost
         scene = _fact_scene(fact, asset, clip, used)
@@ -111,12 +130,21 @@ def plan_shots(brief: dict[str, Any], kit: dict[str, Any], hook: dict[str, Any])
 
 
 def set_hook(doc: dict[str, Any], hook_id: str) -> None:
-    """Swap the opening and leave every other shot exactly as it is."""
+    """Swap the opening, and the reply that belongs to it. Every other shot, and a reply someone has edited, stays as it is."""
+    before = next((h for h in doc["hooks"] if h["id"] == doc["hook_id"]), {})
     hook = next((h for h in doc["hooks"] if h["id"] == hook_id), None)
     if hook is None:
         raise KeyError("unknown opening")
     doc["hook_id"] = hook_id
-    doc["shots"][0].update({"line": hook["line"], "scene": dict(hook["scene"])})
+    shots = doc["shots"]
+    shots[0].update({"line": hook["line"], "scene": dict(hook["scene"])})
+    reply = shots[1] if len(shots) > 1 and shots[1]["purpose"] == "Turn" and not shots[1].get("locked") and shots[1]["line"] == before.get("turn") else None
+    if reply and not hook.get("turn"):
+        shots[0]["leave"] = reply["leave"]
+        shots.remove(reply)
+    elif hook.get("turn") and not any(s["purpose"] == "Turn" for s in shots):
+        shots.insert(1, turn_shot(hook) | {"leave": shots[0].get("leave", "cut")})
+        shots[0]["leave"] = "cut"
 
 
 TAGS = {"popmiles": ["#homeworkout", "#strengthtraining", "#mealideas"], "caughtfirst": ["#buildinpublic", "#softwarelaunch"]}

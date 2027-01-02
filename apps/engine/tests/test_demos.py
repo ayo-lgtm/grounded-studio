@@ -17,7 +17,7 @@ class DemoTest(unittest.TestCase):
         kit = brands.custom("Somebody New")
         self.assertIsNone(kit["logo"])
         self.assertEqual(kit["facts"], [])
-        for field in ("tagline", "descriptor", "promise", "offer", "disclaimer", "pain", "audience"):
+        for field in ("tagline", "descriptor", "promise", "offer", "disclaimer", "message", "pain", "assumes", "reality", "audience"):
             self.assertEqual(kit[field], "", field)
         words = str(kit).lower()
         for other in brands.KITS.values():

@@ -1,2 +1,2 @@
 All listed local checks passed. Independent review is a separate step.
-Owner approval and limit for one run
+Made for you still needs real app pictures, a render and the owner's review. CaughtFirst and Lexura demos still use older scripts and voices.

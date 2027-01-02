@@ -1,8 +1,8 @@
 Potential effects of the latest change
 REQ-1 · Your first major deliverable must be a working application that can produce a complete advertisement with actual motion, narration, synchronized captions and downloadable video without requiring a paid generation API.
 Try this: Run python studio.py, choose Create an ad, export, then change one line and export again
-Other files that may be affected: economics/spend/guard.py, services/byok_gateway/__main__.py, services/byok_gateway/adapters/__init__.py, services/byok_gateway/adapters/bedrock.py, services/byok_gateway/adapters/fal.py, services/byok_gateway/adapters/mapped.py, services/byok_gateway/adapters/runway.py, services/byok_gateway/adapters/text.py, services/byok_gateway/center.py, services/byok_gateway/routes.py, services/byok_gateway/server.py, services/byok_gateway/simulator.py, services/byok_gateway/spending.py, services/byok_gateway/tests/test_mapped.py, studio.py
-Check first: economics/tests/test_spend.py, infra/aws/creative/tests/test_gpu_worker.py, infra/aws/creative/tests/test_templates.py, quality/tests/probe_studio.py, services/byok_gateway/tests/test_mapped.py
+Other files that may be affected: apps/creative_studio/tests/test_studio_api.py, apps/engine/grounded/briefing_demo.py, apps/engine/grounded/production/samples.py, apps/engine/grounded/production/verify.py, apps/engine/grounded/production/voice.py, quality/tests/probe_studio.py
+Check first: apps/creative_studio/tests/test_studio_api.py, apps/engine/tests/test_demos.py, apps/engine/tests/test_production.py, quality/tests/probe_studio.py
 This estimate uses imports and declared links. It never waives a test.
 REQ-1 relies on no declared features · may be affected
 .railway/railway.ts imports railway/iac
@@ -777,6 +777,7 @@ apps/engine/grounded/production/pipeline.py imports from __future__
 apps/engine/grounded/production/pipeline.py imports from brands
 apps/engine/grounded/production/pipeline.py imports from concurrent.futures
 apps/engine/grounded/production/pipeline.py imports from pathlib
+apps/engine/grounded/production/pipeline.py imports from planner
 apps/engine/grounded/production/pipeline.py imports from segment
 apps/engine/grounded/production/pipeline.py imports from store
 apps/engine/grounded/production/pipeline.py imports from typing
@@ -796,6 +797,11 @@ apps/engine/grounded/production/planner.py imports from __future__
 apps/engine/grounded/production/planner.py imports from typing
 apps/engine/grounded/production/planner.py imports re
 apps/engine/grounded/production/planner.py imports uuid
+apps/engine/grounded/production/props.py imports from None
+apps/engine/grounded/production/props.py imports from __future__
+apps/engine/grounded/production/props.py imports from typing
+apps/engine/grounded/production/props.py imports math
+apps/engine/grounded/production/props.py imports skia
 apps/engine/grounded/production/samples.py imports from None
 apps/engine/grounded/production/samples.py imports from None
 apps/engine/grounded/production/samples.py imports from None
@@ -806,6 +812,7 @@ apps/engine/grounded/production/samples.py imports from store
 apps/engine/grounded/production/samples.py imports skia
 apps/engine/grounded/production/samples.py imports subprocess
 apps/engine/grounded/production/scenes.py imports base64
+apps/engine/grounded/production/scenes.py imports from None
 apps/engine/grounded/production/scenes.py imports from None
 apps/engine/grounded/production/scenes.py imports from None
 apps/engine/grounded/production/scenes.py imports from __future__
@@ -826,6 +833,7 @@ apps/engine/grounded/production/segment.py imports os
 apps/engine/grounded/production/segment.py imports skia
 apps/engine/grounded/production/segment.py imports subprocess
 apps/engine/grounded/production/segment.py imports sys
+apps/engine/grounded/production/segment.py imports time
 apps/engine/grounded/production/sound.py imports from __future__
 apps/engine/grounded/production/sound.py imports from pathlib
 apps/engine/grounded/production/sound.py imports from typing
@@ -1202,6 +1210,7 @@ apps/engine/tests/test_kokoro.py imports from unittest
 apps/engine/tests/test_kokoro.py imports json
 apps/engine/tests/test_kokoro.py imports numpy
 apps/engine/tests/test_kokoro.py imports os
+apps/engine/tests/test_kokoro.py imports shutil
 apps/engine/tests/test_kokoro.py imports tempfile
 apps/engine/tests/test_kokoro.py imports unittest
 apps/engine/tests/test_logsafe.py imports from grounded
