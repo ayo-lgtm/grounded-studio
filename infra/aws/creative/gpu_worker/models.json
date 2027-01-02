@@ -1,8 +1,11 @@
 {
-  "note": "Exact model files for the Wan 2.2 worker. stage.sh refuses a file whose checksum differs. License on both model pages: Apache-2.0. Checksums read from the Hugging Face file pages on 2027-01-02.",
+  "note": "Exact model files for the Wan 2.2 worker. stage.sh refuses a file whose checksum differs. License on the model pages: Apache-2.0, except the audio encoder, which is MIT. Checksums read from the Hugging Face file pages on 2027-01-02. The InfiniteTalk file is pinned by the commit that added it.",
   "repos": {
     "wan22": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/",
-    "wan21": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/d6258323e18f14c60d37899da97ca555f3118259/split_files/"
+    "wan21": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/d6258323e18f14c60d37899da97ca555f3118259/split_files/",
+    "talk": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/06e001fc51048fb03433a6fb25334de7836704a5/split_files/",
+    "ear": "https://huggingface.co/Kijai/wav2vec2_safetensors/resolve/87847d3bc53702afda44078249e7c33e867827c4/",
+    "fast21": "https://huggingface.co/lightx2v/Wan2.1-I2V-14B-480P-StepDistill-CfgDistill-Lightx2v/resolve/9bedb7ceaf40d43b47d892382612ff157ca15c52/"
   },
   "files": [
     {"repo": "wan22", "gb": 14.3, "path": "diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors", "sha256": "6122e79d55e0f235698d11d657f3b196c5273c830da00b2b013c5a048d5e6a42"},
@@ -12,6 +15,10 @@
     {"repo": "wan22", "gb": 1.23, "path": "loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors", "sha256": "d176c808d6fc461999b68e321efcb7501b20b8c3797523ed0df14f7d1deff11e"},
     {"repo": "wan22", "gb": 1.23, "path": "loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors", "sha256": "024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9"},
     {"repo": "wan22", "gb": 0.254, "path": "vae/wan_2.1_vae.safetensors", "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b"},
-    {"repo": "wan21", "gb": 6.74, "path": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors", "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68"}
+    {"repo": "wan21", "gb": 6.74, "path": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors", "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68"},
+    {"repo": "wan21", "gb": 16.4, "path": "diffusion_models/wan2.1_i2v_480p_14B_fp8_scaled.safetensors", "sha256": "b2de21b99b2e72cb0ff15253b07e926f26e7cf1b7e229efc32f94ad1f1ed9395"},
+    {"repo": "talk", "gb": 5.13, "path": "model_patches/wan2.1_infiniteTalk_single_fp16.safetensors", "sha256": "bf212c5c647eaf1c019b2158d2edf4a360d97e38b746c4bac994fee485e09fc3"},
+    {"repo": "ear", "gb": 0.19, "path": "audio_encoders/wav2vec2-chinese-base_fp16.safetensors", "source": "wav2vec2-chinese-base_fp16.safetensors", "sha256": "000813e441020f18cff844c969d2d5d4adc2a5ce46b2db1f23950b05d88805b4"},
+    {"repo": "fast21", "gb": 0.739, "path": "loras/Wan21_I2V_14B_lightx2v_cfg_step_distill_lora_rank64.safetensors", "sha256": "8833bd4fd7c8eabebf0bc8ee5cfaf47f4f310ce116928a02c1adf8941dd4b0f1"}
   ]
 }

@@ -188,7 +188,10 @@ Resources:
             aws s3 cp --only-show-errors "$STORE/code/models.json" $WORK/models.json
             aws s3 cp --only-show-errors "$STORE/image/worker.tar" $WORK/worker.tar &
             image=$!
-            python3 -c "import json; [print(f['path']) for f in json.load(open('$WORK/models.json'))['files']]" |
+            need() { python3 $WORK/job/run_job.py --job-dir $WORK/job --models $WORK/models.json --list "$1"; }
+            need files | xargs -r -I{} aws s3 cp --only-show-errors "$STORE/jobs/$JOB/{}" "$WORK/job/{}"
+            # Only what this job opens. Waiting for the rest would cost GPU time.
+            need models |
               xargs -P 4 -I{} aws s3 cp --only-show-errors "$STORE/models/{}" "$WORK/models/{}"
             wait $image
             docker load -q -i $WORK/worker.tar

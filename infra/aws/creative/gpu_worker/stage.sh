@@ -7,7 +7,7 @@ cat > list.py <<'P'
 import json
 d = json.load(open("models.json"))
 for f in d["files"]:
-    print(f["path"], f["sha256"], d["repos"][f["repo"]] + f["path"])
+    print(f["path"], f["sha256"], d["repos"][f["repo"]] + f.get("source", f["path"]))
 P
 python3 list.py > list.txt
 while read -r path sum url; do
@@ -19,6 +19,7 @@ while read -r path sum url; do
   aws s3 cp --only-show-errors --metadata "sha256=$sum" file "s3://$STORE/models/$path"
   rm file
 done < list.txt
+if [ -n "${MODELS_ONLY:-}" ]; then echo "staged models only"; exit 0; fi  # the stored image is kept
 docker build -t grounded-gpu .
 docker save grounded-gpu | aws s3 cp --only-show-errors --expected-size 20000000000 - "s3://$STORE/image/worker.tar"
 echo "staged"
