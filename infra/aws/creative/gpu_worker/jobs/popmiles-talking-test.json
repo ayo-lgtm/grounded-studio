@@ -1,0 +1,48 @@
+{
+  "about": "Talking test for the Popmiles ad \"Made for somebody else\". The same invented person as popmiles-made-for-you, cropped chest-up from its gets-started clip and redrawn. Put her-chest-up.png and line.wav in jobs/popmiles-talking-test/ in the Store bucket. Any ad made from this needs a readable \"AI-generated person\" label.",
+  "still": {
+    "file": "her-chest-up.png",
+    "redraw": [
+      {
+        "seed": 61,
+        "strength": 0.4,
+        "prompt": "Vertical phone video still, natural light. Chest-up view of a woman in her early forties with warm brown skin and dark curly hair tied back, wearing a plain dark green t-shirt, standing in her small living room with a plain light wall behind her. She looks straight into the camera, friendly and direct, mouth slightly open as if about to speak. Visible skin texture, sharp eyes, realistic proportions, no writing anywhere."
+      },
+      {
+        "seed": 62,
+        "strength": 0.55,
+        "prompt": "Vertical phone video still, natural light. Chest-up view of a woman in her early forties with warm brown skin and dark curly hair tied back, wearing a plain dark green t-shirt, standing in her small living room with a plain light wall behind her. She looks straight into the camera, friendly and direct, mouth slightly open as if about to speak. Visible skin texture, sharp eyes, realistic proportions, no writing anywhere."
+      },
+      {
+        "seed": 63,
+        "strength": 0.8,
+        "prompt": "Vertical phone video still, natural light. Chest-up view of a woman in her early forties with warm brown skin and dark curly hair tied back, wearing a plain dark green t-shirt, standing in her small living room with a plain light wall behind her. Both of her empty hands are raised in front of her chest in a natural talking gesture, fingers relaxed and clearly visible. She looks straight into the camera, friendly and direct, mouth slightly open as if about to speak. Visible skin texture, sharp eyes, realistic proportions, no writing anywhere."
+      },
+      {
+        "seed": 64,
+        "strength": 0.85,
+        "prompt": "Vertical phone video still, natural light. Chest-up view of a woman in her early forties with warm brown skin and dark curly hair tied back, wearing a plain dark green t-shirt, standing in her small living room with a plain light wall behind her. Both of her empty hands are raised in front of her chest in a natural talking gesture, fingers relaxed and clearly visible. She looks straight into the camera, friendly and direct, mouth slightly open as if about to speak. Visible skin texture, sharp eyes, realistic proportions, no writing anywhere."
+      }
+    ]
+  },
+  "clips": [
+    {
+      "name": "talks-small",
+      "mode": "talk",
+      "width": 480,
+      "height": 832,
+      "seed": 71,
+      "audio": "line.wav",
+      "prompt": "A woman talks directly to the camera like a friend giving honest advice. She speaks clearly with natural mouth movement, warm expressive eyes and small head movements, and uses relaxed hand gestures in front of her chest. Steady phone camera, chest-up, natural window light."
+    },
+    {
+      "name": "talks",
+      "mode": "talk",
+      "width": 720,
+      "height": 1280,
+      "seed": 71,
+      "audio": "line.wav",
+      "prompt": "A woman talks directly to the camera like a friend giving honest advice. She speaks clearly with natural mouth movement, warm expressive eyes and small head movements, and uses relaxed hand gestures in front of her chest. Steady phone camera, chest-up, natural window light."
+    }
+  ]
+}

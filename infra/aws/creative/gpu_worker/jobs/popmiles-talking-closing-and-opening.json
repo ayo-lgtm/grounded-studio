@@ -1,0 +1,44 @@
+{
+  "about": "Closing line of the Popmiles ad \"Made for somebody else\", then lines 1 to 3 again with more hand movement. Same invented person as popmiles-talking-test: her.png is its still-1. Put the picture and recordings named here in the job's folder in the Store bucket. The small versions are a fallback, because the first run gestured more at that size. Any ad made from this needs a readable \"AI-generated person\" label.",
+  "still": {
+    "file": "her.png"
+  },
+  "clips": [
+    {
+      "name": "closing",
+      "mode": "talk",
+      "width": 720,
+      "height": 1280,
+      "seed": 81,
+      "audio": "closing.wav",
+      "prompt": "A woman talks directly to the camera, warm and encouraging, like a friend sharing good news. She counts two points off on her fingers, then opens both hands toward the viewer. Lively hands the whole time: both hands lift into view in front of her chest and she gestures openly with her palms as she speaks. Clear natural mouth movement, warm expressive eyes, small head movements. Steady phone camera, chest-up, natural window light. After her last word she closes her mouth into a warm smile, looks into the camera and holds it."
+    },
+    {
+      "name": "closing-small",
+      "mode": "talk",
+      "width": 480,
+      "height": 832,
+      "seed": 81,
+      "audio": "closing.wav",
+      "prompt": "A woman talks directly to the camera, warm and encouraging, like a friend sharing good news. She counts two points off on her fingers, then opens both hands toward the viewer. Lively hands the whole time: both hands lift into view in front of her chest and she gestures openly with her palms as she speaks. Clear natural mouth movement, warm expressive eyes, small head movements. Steady phone camera, chest-up, natural window light. After her last word she closes her mouth into a warm smile, looks into the camera and holds it."
+    },
+    {
+      "name": "opening",
+      "mode": "talk",
+      "width": 720,
+      "height": 1280,
+      "seed": 82,
+      "audio": "opening.wav",
+      "prompt": "A woman talks directly to the camera like a friend giving honest advice. Lively hands the whole time: both hands lift into view in front of her chest and she gestures openly with her palms as she speaks. Clear natural mouth movement, warm expressive eyes, small head movements. Steady phone camera, chest-up, natural window light."
+    },
+    {
+      "name": "opening-small",
+      "mode": "talk",
+      "width": 480,
+      "height": 832,
+      "seed": 82,
+      "audio": "opening.wav",
+      "prompt": "A woman talks directly to the camera like a friend giving honest advice. Lively hands the whole time: both hands lift into view in front of her chest and she gestures openly with her palms as she speaks. Clear natural mouth movement, warm expressive eyes, small head movements. Steady phone camera, chest-up, natural window light."
+    }
+  ]
+}

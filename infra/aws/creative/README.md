@@ -176,6 +176,28 @@ How a run stops is described at the top of gpu-worker.yaml. The budget alone
 would not stop a running GPU: its figures arrive hours late and its action only
 blocks new runs. The time limit is what caps the cost.
 
+### A person who talks
+
+A clip with mode "talk" makes the still speak a recorded line, using InfiniteTalk
+on Wan 2.1. It moves the lips, face and body at 25 frames a second, in joined
+pieces of about 3 seconds. The line is a wav of 1 to 20 seconds. The still can be
+a small picture of a person: "redraw" makes up to 6 sharper versions to choose
+from. A low strength keeps the person, a high one follows the prompt more.
+
+jobs/popmiles-talking-test.json is the example. Store its picture and recording in
+jobs/popmiles-talking-test/ in the Store bucket. Before the first talking run, start
+the Stage build again with MODELS_ONLY=1 to add about 22 GB of models without
+rebuilding the image. A run downloads only the models its job opens.
+
+Licences on the model pages: Apache-2.0 for InfiniteTalk, Wan 2.1 and the speed
+file, MIT for the audio encoder. An ad that shows an AI-made person needs a
+readable label saying so.
+
+Measured on one g6e.xlarge run for a 9.7 second line: about 16 minutes at 720x1280
+and about 6 minutes at 480x832, after about 6 minutes of startup. The first still
+took 70 seconds and the others 17. The whole run, four stills and both clips, took
+36 minutes. Lip match was checked from still frames only, not watched with sound.
+
 Estimates come from gpu_run and gpu_models in economics/spend/estimate.py.
 AWS runs are not yet reserved in economics/spend/guard.py.
 
