@@ -56,7 +56,11 @@ class Media:
         while st["n"] < want:
             raw = st["proc"].stdout.read(size)
             if len(raw) < size:
-                break  # past the end: hold the last frame; the planner warns when a clip is too short
+                # Past the end: hold the last frame; the planner warns when a clip is too short.
+                # A reader that failed looks the same from here, and would freeze the person mid-shot.
+                if st["proc"].wait(timeout=30):
+                    raise RuntimeError("The footage for this shot stopped being read partway.")
+                break
             last, st["n"] = raw, st["n"] + 1
         if last is not None:
             st["img"] = skia.Image.fromarray(np.frombuffer(last, np.uint8).reshape(st["h"], st["w"], 4),

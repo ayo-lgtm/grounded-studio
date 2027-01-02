@@ -1,13 +1,13 @@
-Last recorded change: 2027-01-02T02:18:01+00:00
+Last recorded change: 2027-01-02T02:58:25+00:00
 All listed local checks passed. Independent review is a separate step.
 Current builder report
 Actor: Claude
-Change: An empty reply on an opening is no longer saved, so released skill samples match again. Running out of memory while recording the voice now gives a plain message.
-Decision: Released skill versions stay untouched
-Goal: Keep released skills and saved projects unchanged
-Limits: The full skills test could not finish on this computer because memory was short; GitHub runs it
-Next: Record the voice and build the ad once memory is free
-Open: Made for you still needs voice recording, real app pictures, a render and the owner's review
+Change: The logo and end-card scenes leave room for captions. Footage that stops being read partway is now an error instead of a frozen picture. The voice needs less memory.
+Decision: Captions stay at 58 percent of a tall frame because Reels covers the part below 65 percent
+Goal: Make a clean first cut of Made for you
+Limits: The full production tests cannot finish on this computer while memory is short; GitHub runs them. The first cut is half size.
+Next: Add the app pictures to project prj_91eb165e2911 and render at full size
+Open: Real app pictures with a no-equipment plan, a full-size render, and the owner's review of the voice, person and message
 Resume: Read founder/HANDOFF.md
-Why: GitHub's creative skills check failed on 9c91645, and this computer ran out of memory on 2027-01-01
-Latest file changes: apps/engine/grounded/production/document.py, apps/engine/grounded/production/kokoro.py, apps/engine/tests/test_kokoro.py
+Why: Frames of the first cut showed captions over the button, and a person frozen mid-shot in a file that had passed inspection
+Latest file changes: apps/engine/grounded/production/kokoro.py, apps/engine/grounded/production/scenes.py, apps/engine/grounded/production/segment.py, apps/engine/tests/test_production.py

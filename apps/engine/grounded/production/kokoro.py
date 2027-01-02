@@ -75,7 +75,10 @@ def _lexicon(at: Path, accent: str) -> dict[str, Any]:
 @lru_cache(maxsize=1)
 def _session(path: Path) -> Any:
     import onnxruntime
-    return onnxruntime.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    options = onnxruntime.SessionOptions()
+    options.enable_cpu_mem_arena = options.enable_mem_pattern = False  # slower to grow, but works on a nearly full computer
+    options.intra_op_num_threads = 2
+    return onnxruntime.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
 
 
 def _under_thousand(n: int) -> list[str]:

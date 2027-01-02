@@ -187,6 +187,19 @@ class ProductionTest(unittest.TestCase):
         planner.set_hook(doc, "h_human")
         self.assertEqual(doc["shots"][1]["line"], "My own words.")
 
+    def test_logo_and_end_card_leave_the_caption_band_empty(self):
+        """Seen 2027-01-01: captions covered the button on the end card."""
+        from grounded.production import gfx as g, scenes
+        words = [{"word": w, "start": i * .2, "end": i * .2 + .2} for i, w in enumerate("Words that are not on the card at all".split())]
+        brand = {**brands.get("popmiles"), "logo": None}
+        for scene in ({"type": "reveal", "text": "Workouts and meals that fit the day you have"},
+                      {"type": "endcard", "headline": "Your plan, not someone else's at all.", "cta": "Free to start", "disclaimer": ""}):
+            surface, pixels = g.canvas(1080, 1920)
+            with surface as c:
+                scenes.SCENES[scene["type"]](scenes.Frame(c, 1080, 1920, 2.5, 3, brand, words, None), scene)
+            band = pixels[int(1920 * .55):int(1920 * .62), 300:780, :3].astype(int)
+            self.assertLess(band.std(), 12, scene["type"])
+
     def test_every_shape_passes_inspection(self):
         doc = self.ad()
         doc["shots"] = [doc["shots"][-1]]
@@ -345,6 +358,24 @@ class ProductionTest(unittest.TestCase):
         now = pipeline.preflight(self.store, doc, "draft")
         self.assertEqual(now["shots"][0]["words"][0]["word"], "A")
         self.assertTrue(any("caption timing" in w["text"] for w in now["warnings"]))
+
+    def test_footage_that_stops_being_read_is_an_error_not_a_frozen_picture(self):
+        """Seen 2027-01-01 on a computer short of memory: the person froze and the file passed inspection."""
+        from unittest import mock
+        from grounded.production import segment
+        whole = bytes(40 * 40 * 4)
+        for code in (0, 1):
+            proc = mock.Mock()
+            proc.stdout.read.side_effect = [whole, b""]
+            proc.wait.return_value = code
+            media = segment.Media({"a": {"path": "x", "width": 40, "height": 40}}, 30)
+            with mock.patch.object(segment.subprocess, "Popen", return_value=proc):
+                media.frame("a", 0.0, 40, 40)
+                if code:
+                    with self.assertRaisesRegex(RuntimeError, "partway"):
+                        media.frame("a", 0.5, 40, 40)
+                else:
+                    media.frame("a", 0.5, 40, 40)  # a clip that simply ended holds its last picture
 
     def test_footage_sound_is_mixed_without_redrawing(self):
         import subprocess

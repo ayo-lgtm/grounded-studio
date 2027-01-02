@@ -14,7 +14,7 @@ from . import gfx as g
 from . import props
 
 # Changing how anything draws must change this, or stale segments would be reused.
-RENDERER_VERSION = "1.9.0"
+RENDERER_VERSION = "1.9.2"
 
 
 class Frame:
@@ -491,9 +491,9 @@ def reveal(f: Frame, p: dict[str, Any]) -> None:
     c, t = f.c, f.t
     bg = f.pal["paper"]
     c.clear(g.color(bg))
-    size = 430 if f.tall else 330
+    size = 380 if f.tall else 330
     cx = f.w / 2 if not f.wide else f.w * 0.26
-    cy = f.h * ((0.25 if f.tall else 0.32) if not f.wide else 0.46)
+    cy = f.h * ((0.215 if f.tall else 0.32) if not f.wide else 0.46)
     breathe = 1 + 0.02 * math.sin(t * 2.2)
     marked = bool(f.brand.get("logo"))
     if marked:
@@ -525,8 +525,10 @@ def endcard(f: Frame, p: dict[str, Any]) -> None:
         pt = g.stroke(col, r * 0.13)
         pt.setStrokeCap(skia.Paint.kButt_Cap)
         c.drawArc(skia.Rect.MakeXYWH(cx - rad, cy - rad, 2 * rad, 2 * rad), t * (14 - 6 * i) + 40 * i, 265, False, pt)
-    size = 300 if not f.wide else 250
-    ly = f.h * (0.24 if f.tall else 0.25)
+    # Captions sit at 58% of a tall frame, above the apps' own buttons, so everything else moves up to clear them.
+    clear = f.tall and needs_captions(p, f.words, f.brand)
+    size = 220 if clear else 300 if not f.wide else 250
+    ly = f.h * (0.17 if clear else 0.24 if f.tall else 0.25)
     pop = g.out_back(g.prog(t, 0.0, 0.5))
     plate = size * 1.18 * pop
     marked = bool(f.brand.get("logo"))
@@ -535,7 +537,7 @@ def endcard(f: Frame, p: dict[str, Any]) -> None:
     if marked and pop > 0.3:
         draw_logo(f, cx, ly, size * 0.9 * pop, g.prog(t, 0.15, 0.7))
     head = str(p.get("headline") or f.brand.get("tagline") or f.brand["name"])
-    hf, lines = g.fit(head, f.fam, f.w * 0.84, 3 if f.tall else 2, 124 if f.tall else 96, weight=800, width=100)
+    hf, lines = g.fit(head, f.fam, f.w * 0.84, 3 if f.tall else 2, 96 if clear or not f.tall else 124, weight=800, width=100)
     parts = [s.strip() for s in re.findall(r"[^.!?]+[.!?]*", head) if s.strip()]
     if len(lines) == len(parts) == 2 and all(hf.measureText(s) <= f.w * 0.84 for s in parts):
         lines = parts  # two short sentences read as two lines, never as one and a half
@@ -564,7 +566,7 @@ def endcard(f: Frame, p: dict[str, Any]) -> None:
     if small:
         sf, sl = g.fit(small, "atkinson", f.w * 0.80, 2, 34, weight=500, floor=28)
         for i, line in enumerate(sl):
-            g.text(c, line, cx, by + 190 + i * 42, sf, g.fill("#ffffff", 0.78 * g.prog(t, 1.0, 0.4)), "center")
+            g.text(c, line, cx, (f.h * 0.66 if clear else by + 190) + i * 42, sf, g.fill("#ffffff", 0.78 * g.prog(t, 1.0, 0.4)), "center")
 
 
 SCENES: dict[str, Callable[[Frame, dict[str, Any]], None]] = {

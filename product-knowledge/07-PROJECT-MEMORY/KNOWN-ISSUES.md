@@ -1,2 +1,2 @@
 All listed local checks passed. Independent review is a separate step.
-Made for you still needs voice recording, real app pictures, a render and the owner's review
+Real app pictures with a no-equipment plan, a full-size render, and the owner's review of the voice, person and message
