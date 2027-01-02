@@ -1,3 +1,25 @@
+2027-01-02T02:18:01+00:00 · test
+exit: 0
+id: REQ-1
+mismatch: false
+observed: {"different openings offered":3,"finished file passes inspection":true,"older window can overwrite newer work":false,"private footage accepted":false,"shots redrawn after one line changes":1}
+protocol: 4
+results: [{"exit":0,"path":"quality/tests/probe_studio.py","stderr":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"e2fc2073af3e7428af84d3bc34ae806865a93a4c09af0ab83c39006194d1c199"}]
+
+2027-01-02T02:17:13+00:00 · handoff
+actor: Claude
+change: An empty reply on an opening is no longer saved, so released skill samples match again. Running out of memory while recording the voice now gives a plain message.
+decision: Released skill versions stay untouched
+goal: Keep released skills and saved projects unchanged
+limits: The full skills test could not finish on this computer because memory was short; GitHub runs it
+next: Record the voice and build the ad once memory is free
+open: Made for you still needs voice recording, real app pictures, a render and the owner's review
+resume: Read founder/HANDOFF.md
+why: GitHub's creative skills check failed on 9c91645, and this computer ran out of memory on 2027-01-01
+
+2027-01-02T02:17:13+00:00 · scan
+apps/engine/grounded/production/document.py, apps/engine/grounded/production/kokoro.py, apps/engine/tests/test_kokoro.py
+
 2027-01-02T02:07:52+00:00 · test
 exit: 0
 id: REQ-1

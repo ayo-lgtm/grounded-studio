@@ -295,6 +295,9 @@ def clean(raw: dict[str, Any]) -> dict[str, Any]:
     for part, model in ((out["shots"], doc.shots), (out["hooks"], doc.hooks)):
         for d, m in zip(part, model):
             d["scene"] = m.scene.compact()
+    for d in out["hooks"]:
+        if not d["turn"]:
+            d.pop("turn")  # most openings have no reply, and projects saved before replies stay the same
     for d, s in zip(out["shots"], doc.shots):
         for name in ("layers", "cues"):
             d.pop(name, None)

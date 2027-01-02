@@ -212,6 +212,16 @@ def _chunks(parts: list[tuple[str, int]], limit: int = 420) -> list[list[tuple[s
 
 def speak(text: str, voice: str, rate: int, wav: Path) -> list[dict[str, float]]:
     """Write the line to ``wav`` and return when each word starts."""
+    try:
+        return _speak(text, voice, rate, wav)
+    except Exception as exc:
+        # onnxruntime has no error type of its own for this, only the message
+        if isinstance(exc, MemoryError) or "allocate memory" in str(exc) or "bad allocation" in str(exc):
+            raise CannotSay("This computer ran out of memory while recording the voice. Close other apps and try again.") from None
+        raise
+
+
+def _speak(text: str, voice: str, rate: int, wav: Path) -> list[dict[str, float]]:
     at = home()
     vocab = json.loads((at / "tokenizer.json").read_text(encoding="utf-8"))["model"]["vocab"]
     styles = np.fromfile(at / "voices" / f"{voice}.bin", dtype=np.float32).reshape(-1, 1, 256)

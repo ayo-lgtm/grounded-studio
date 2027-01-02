@@ -114,6 +114,12 @@ class Speaking(unittest.TestCase):
         with self.assertRaisesRegex(voice.VoiceUnavailable, "broken sound"):
             voice.speak(["You cook."], "kokoro:af_heart", 0, {}, self.cache)
 
+    def test_running_out_of_memory_says_so(self):
+        self.lists()
+        with mock.patch.object(self.model, "run", side_effect=RuntimeError("Failed to allocate memory for requested buffer")):
+            with self.assertRaisesRegex(voice.VoiceUnavailable, "out of memory"):
+                voice.speak(["You cook."], "kokoro:af_heart", 0, {}, self.cache)
+
 
 if __name__ == "__main__":
     unittest.main()
