@@ -191,7 +191,12 @@ rebuilding the image. A run downloads only the models its job opens.
 
 Licences on the model pages: Apache-2.0 for InfiniteTalk, Wan 2.1 and the speed
 file, MIT for the audio encoder. An ad that shows an AI-made person needs a
-readable label saying so. Quality and timing on the GPU are not measured yet.
+readable label saying so.
+
+Measured on one g6e.xlarge run for a 9.7 second line: about 16 minutes at 720x1280
+and about 6 minutes at 480x832, after about 6 minutes of startup. The first still
+took 70 seconds and the others 17. The whole run, four stills and both clips, took
+36 minutes. Lip match was checked from still frames only, not watched with sound.
 
 Estimates come from gpu_run and gpu_models in economics/spend/estimate.py.
 AWS runs are not yet reserved in economics/spend/guard.py.
