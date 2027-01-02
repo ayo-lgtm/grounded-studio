@@ -178,9 +178,10 @@ Resources:
               disk=$(lsblk -dno NAME,MODEL | awk '/Instance Storage/{print $1; exit}')
               mkdir -p $WORK; mkfs.ext4 -q "/dev/$disk"; mount "/dev/$disk" $WORK
             fi
-            mkdir -p $WORK/models $WORK/job
+            mkdir -p $WORK/models $WORK/job/pick
             aws configure set default.s3.max_concurrent_requests 32
             aws s3 cp --only-show-errors "$STORE/jobs/$JOB.json" $WORK/job/job.json
+            aws s3 cp --only-show-errors "$STORE/code/run_job.py" $WORK/job/run_job.py
             aws s3 cp --only-show-errors "$STORE/code/models.json" $WORK/models.json
             aws s3 cp --only-show-errors "$STORE/image/worker.tar" $WORK/worker.tar &
             image=$!
@@ -192,9 +193,15 @@ Resources:
             chmod -R a+rX $WORK/models $WORK/job
             chown 1000 $OUT
             echo "ready after $SECONDS seconds"
-            (while sleep 15; do upload; done) &
+            # A person can choose between stills by storing the name at jobs/<run name>.pick
+            pick() {
+              aws s3 cp --only-show-errors "$STORE/jobs/$RUN.pick" /opt/grounded/pick 2>/dev/null &&
+                install -m 644 /opt/grounded/pick $WORK/job/pick/.new && mv $WORK/job/pick/.new $WORK/job/pick/pick.txt
+            }
+            (while sleep 10; do upload || true; [ -e $WORK/job/pick/pick.txt ] || pick || true; done) &
             docker run --rm --gpus all --network none --cap-drop ALL --security-opt no-new-privileges \
               -v $WORK/models:/comfy/models:ro -v $WORK/job:/job:ro -v $OUT:/out \
+              -v $WORK/job/run_job.py:/comfy/run_job.py:ro \
               grounded-gpu --minutes $(( ${MaxRunMinutes} - SECONDS / 60 - 3 ))
   StageLog:
     Type: AWS::Logs::LogGroup

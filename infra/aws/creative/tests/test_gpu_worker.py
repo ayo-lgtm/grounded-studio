@@ -65,6 +65,34 @@ class Job(unittest.TestCase):
         self.assertEqual(status["state"], "partly done")
         self.assertEqual(files, {"still.png", "looks-up.mp4", "explains.mp4", "looks-up-full.mp4", "status.json"})
 
+    def test_a_person_can_choose_the_still(self):
+        job = {**JOB, "still": {"prompt": "x", "seeds": [1, 2, 3]}}
+        run_job.check_job(job)
+        for answer, expected, clips in (("still-2", b"still-2", 4), ("none", None, 0), (None, b"still-1", 4)):
+            with self.subTest(answer), tempfile.TemporaryDirectory() as tmp:
+                root, now = Path(tmp), [0]
+                for name in ("input", "output", "out", "pick"):
+                    (root / name).mkdir()
+
+                def make(workflow, comfy, deadline):
+                    name = workflow["save"]["inputs"]["filename_prefix"]
+                    path = comfy / "output" / name
+                    path.write_bytes(name.encode())
+                    return path
+
+                def sleep(seconds):
+                    now[0] += seconds
+                    if answer and now[0] == 5:
+                        (root / "pick/pick.txt").write_text(answer + "\n")
+                status = run_job.run(job, root, root, root / "out", 3000, make=make, clock=lambda: now[0], sleep=sleep)
+                self.assertEqual(now[0], 5 if answer else run_job.PICK_MINUTES * 60)
+                self.assertEqual(len([i for i in status["items"] if not i["name"].startswith("still")]), clips)
+                picture = root / "input/still.png"
+                self.assertEqual(picture.read_bytes() if picture.exists() else None, expected)
+        for bad in ([1] * 7, ["1"], [-1]):
+            with self.assertRaises(ValueError):
+                run_job.check_job({**JOB, "still": {"prompt": "x", "seeds": bad}})
+
     def test_no_clip_starts_after_the_deadline(self):
         now = [0]
 
@@ -178,7 +206,7 @@ class Stop(unittest.TestCase):
 
     def test_nothing_is_null(self):
         """CloudFormation refuses a template with a null anywhere, and cfn-lint does not say so."""
-        self.assertNotIn("null", json.dumps(TEMPLATE, default=str))
+        self.assertNotRegex(json.dumps(TEMPLATE, default=str), r'(: |\[|, )null[],}]')
 
     def test_normal_run(self):
         r = walk(self.states, lambda t, x: 0 if t is None else "terminated" if t > 2400 else "running")
