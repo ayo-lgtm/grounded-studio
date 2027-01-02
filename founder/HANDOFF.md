@@ -44,7 +44,7 @@ Videos were checked as still frames, by loudness (-14 LUFS for the ads) and by f
 
 ## Costs and limits
 
-Making every video so far cost $0 in services. Paid work starts at a limit of zero. The owner set a $10 monthly limit for AWS, which does not cover video services. No AWS resource was created by this work.
+Every video except "Made for you" cost $0 in services. Its four person clips came from one approved GPU run on AWS on 2027-01-02, about 23 minutes long. This page does not have the billed cost yet. Paid work starts at a limit of zero. The owner set a $10 monthly limit for AWS, which does not cover video services.
 
 ## If something goes wrong
 
@@ -55,7 +55,7 @@ Making every video so far cost $0 in services. Paid work starts at a limit of ze
 ## Not finished
 
 - No real provider, Safari, Mac, Linux, real phone or screen reader has been tried.
-- The GPU worker for Wan 2.2 is written and tested without a GPU. It has never run on one, has no approved budget, and nothing was deployed. Its first Popmiles shots are in `infra/aws/creative/gpu_worker/jobs/popmiles-made-for-you.json`.
+- The GPU worker for Wan 2.2 has made one run. It is switched off, and each new run needs the owner's yes. Its job is in `infra/aws/creative/gpu_worker/jobs/popmiles-made-for-you.json`. Full quality at 720x1280 is untested.
 - Editor: adding a logo on the Brands screen, footage sound and word timing have tests but were not tried by hand.
 - The older CaughtFirst, Lexura and Popmiles demos still use Windows voices and older scripts. See [the voice guide](../docs/guides/natural-voices.md).
 - Wan 2.2, which makes real character motion from a picture, is in the fal connection. It has only been tested against a stand-in.

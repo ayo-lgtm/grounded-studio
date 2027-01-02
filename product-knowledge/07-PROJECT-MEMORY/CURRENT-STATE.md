@@ -1,4 +1,4 @@
-Last recorded change: 2027-01-02T02:59:18+00:00
+Last recorded change: 2027-01-02T03:08:30+00:00
 The builder needs to explain the current changes.
 REQ-1 · Unverified or outdated 
 Earlier report • reconfirm before relying on it
@@ -11,4 +11,4 @@ Next: Add the app pictures to project prj_91eb165e2911 and render at full size
 Open: Real app pictures with a no-equipment plan, a full-size render, and the owner's review of the voice, person and message
 Resume: Read founder/HANDOFF.md
 Why: Frames of the first cut showed captions over the button, and a person frozen mid-shot in a file that had passed inspection
-Latest file changes: infra/aws/creative/README.md, infra/aws/creative/gpu-worker.yaml, infra/aws/creative/gpu_worker/jobs/popmiles-made-for-you.json, infra/aws/creative/gpu_worker/run_job.py, infra/aws/creative/tests/test_gpu_worker.py
+Latest file changes: founder/HANDOFF.md, infra/aws/creative/README.md, infra/aws/creative/gpu-worker.yaml, infra/aws/creative/tests/test_gpu_worker.py

@@ -1,3 +1,6 @@
+2027-01-02T03:08:30+00:00 · scan
+founder/HANDOFF.md, infra/aws/creative/README.md, infra/aws/creative/gpu-worker.yaml, infra/aws/creative/tests/test_gpu_worker.py
+
 2027-01-02T02:59:18+00:00 · scan
 infra/aws/creative/README.md, infra/aws/creative/gpu-worker.yaml, infra/aws/creative/gpu_worker/jobs/popmiles-made-for-you.json, infra/aws/creative/gpu_worker/run_job.py, infra/aws/creative/tests/test_gpu_worker.py
 
