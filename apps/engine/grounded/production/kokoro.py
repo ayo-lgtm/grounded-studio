@@ -34,6 +34,11 @@ def home() -> Path:
     return Path(own) if own else Path(__file__).resolve().parents[4] / "data" / "models" / "kokoro-dd4401a"
 
 
+def word_lists() -> Path:
+    """The lists may sit with the model or in their own folder beside it."""
+    return home() if (home() / "us_gold.json").is_file() else home().parent / "misaki-fba1236"
+
+
 def voices() -> list[dict[str, str]]:
     """Voices that can speak now. Empty unless the model, the word lists and the speech runtime are all here."""
     at = home()
@@ -41,7 +46,7 @@ def voices() -> list[dict[str, str]]:
         return []
     found = []
     for name in sorted((p.stem for p in (at / "voices").glob("*.bin")), key=lambda n: (n not in LABELS, n)):
-        if (at / f"{_accent(name)}_gold.json").is_file():
+        if (word_lists() / f"{_accent(name)}_gold.json").is_file():
             found.append({"id": f"kokoro:{name}", "label": LABELS.get(name, name), "engine": "kokoro",
                           "lang": "en-GB" if name[0] == "b" else "en-US", "timing": "exact",
                           "rights": "Kokoro-82M, Apache-2.0. Synthetic voice"})
@@ -174,14 +179,19 @@ def sounds(words: dict[str, Any], text: str) -> list[tuple[str, int]]:
         elif t[0] == "$" or t[0].isdigit():
             parts.append((" ".join(say_word(words, w) for w in number_words(t)), m.start()))
         else:
-            parts.append(({"a": "ɐ"}.get(t) or say_word(words, t), m.start()))
+            parts.append((say_word(words, t), m.start()))
     for i, m in enumerate(found):
         small = m.group().lower()
+        last = i + 1 == len(found) or found[i + 1].group() in ".,!?;:…—"
+        if small == "a" and not last and (m.group() == "a" or not found[i + 1].group().isupper()):
+            parts[i] = ("ɐ", m.start())  # the word, not the letter
+        strong = words.get(small) if last else None
+        if isinstance(strong, dict) and (strong.get("None") or strong.get("DT")):  # "the day you actually have."
+            parts[i] = (strong.get("None") or strong["DT"], m.start())
         if small in ("the", "to"):
             after = parts[i + 1] if i + 1 < len(parts) else ("", -1)
             vowel = after[0].lstrip("ˈˌ")[:1] in VOWELS and after[1] >= 0 and bool(after[0])
-            end = after[1] < 0
-            parts[i] = (("ði" if vowel else "ðə") if small == "the" else "tˈu" if end else "tʊ" if vowel else "tə", m.start())
+            parts[i] = (("ði" if vowel else "ðə") if small == "the" else "tˈu" if last else "tʊ" if vowel else "tə", m.start())
     return [(s.replace("T", "ɾ").replace("ʔ", "t"), at) for s, at in parts]
 
 
@@ -204,7 +214,7 @@ def speak(text: str, voice: str, rate: int, wav: Path) -> list[dict[str, float]]
     vocab = json.loads((at / "tokenizer.json").read_text(encoding="utf-8"))["model"]["vocab"]
     styles = np.fromfile(at / "voices" / f"{voice}.bin", dtype=np.float32).reshape(-1, 1, 256)
     session, audio, marks, before = _session(at / MODEL), [], [], 0
-    for chunk in _chunks(sounds(_lexicon(at, _accent(voice)), text)):
+    for chunk in _chunks(sounds(_lexicon(word_lists(), _accent(voice)), text)):
         ids, starts = [], []
         for sound, pos in chunk:
             if ids and pos >= 0:

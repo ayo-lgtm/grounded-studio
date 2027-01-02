@@ -1,6 +1,7 @@
 """Kokoro: words to sounds with a tiny word list, and word times from a stand-in model. No model file is needed."""
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,7 +13,8 @@ from grounded.production import kokoro, voice
 
 WORDS = {"pop": "pˈɑp", "mile": "mˈIl", "rice": "ɹˈIs", "cook": "kˈʊk", "plan": "plˈæn", "idea": "Idˈiə", "the": "ðə",
          "to": "tə", "a": "ɐ", "you": "ju", "fifteen": "fˌɪftˈin", "minute": "mˈɪnət", "A": "ˈA", "W": "dˈʌbəlju",
-         "S": "ˈɛs", "read": {"DEFAULT": "ɹˈid", "VBD": "ɹˈɛd"}, "want": "wˈɑnt"}
+         "S": "ˈɛs", "read": {"DEFAULT": "ɹˈid", "VBD": "ɹˈɛd"}, "want": "wˈɑnt",
+         "have": {"DEFAULT": "hæv", "None": "hˈæv"}}
 
 
 class Sounds(unittest.TestCase):
@@ -29,6 +31,7 @@ class Sounds(unittest.TestCase):
         self.assertEqual(self.say("AWS"), "ˌAdˌʌbəljuˈɛs")
         self.assertEqual(self.say("the rice the idea"), "ðə ɹˈIs ði Idˈiə")
         self.assertEqual(self.say("you want to."), "ju wˈɑnt tˈu .")
+        self.assertEqual(self.say("A plan you have. You have a plan"), "ɐ plˈæn ju hˈæv . ju hæv ɐ plˈæn")
 
     def test_an_unknown_word_says_what_to_do(self):
         with self.assertRaisesRegex(kokoro.CannotSay, "pronunciation list"):
@@ -91,6 +94,7 @@ class Speaking(unittest.TestCase):
         self.assertEqual([v["id"] for v in kokoro.voices()], ["kokoro:af_heart"])
         self.assertEqual(voice.resolve("auto")["id"], "kokoro:af_heart")
 
+    @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
     def test_word_times_come_from_the_model(self):
         self.lists()
         take = voice.speak(["You cook the rice."], "kokoro:af_heart", 0, {}, self.cache)[0]
