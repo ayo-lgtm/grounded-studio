@@ -174,6 +174,10 @@ class Stop(unittest.TestCase):
     def test_names_survive_yaml(self):
         self.assertTrue(all(isinstance(k, str) for k in self.states))  # a state called Off turns into False
 
+    def test_nothing_is_null(self):
+        """CloudFormation refuses a template with a null anywhere, and cfn-lint does not say so."""
+        self.assertNotIn("null", json.dumps(TEMPLATE, default=str))
+
     def test_normal_run(self):
         r = walk(self.states, lambda t, x: 0 if t is None else "terminated" if t > 2400 else "running")
         self.assertEqual((r["end"], r["launched"], r["terminate_at"]), ("Finished", 1, None))

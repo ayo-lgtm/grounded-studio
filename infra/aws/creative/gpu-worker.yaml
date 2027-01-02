@@ -400,7 +400,7 @@ Resources:
             Type: Task
             Resource: arn:aws:states:::aws-sdk:ec2:terminateInstances
             Parameters: {'InstanceIds.$': $.gpu.ids}
-            ResultPath: null
+            ResultPath: $.stopped
             Retry:
               - {ErrorEquals: [States.ALL], IntervalSeconds: 10, MaxAttempts: 20, BackoffRate: 1.3, MaxDelaySeconds: 60}
             Next: HalfMinute
