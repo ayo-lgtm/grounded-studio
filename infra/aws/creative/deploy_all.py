@@ -28,23 +28,21 @@ def check_environment(region: str) -> dict:
     return {"account": ident["Account"], "arn": ident["Arn"], "g_vt_on_demand_vcpu": quotas}
 
 
-def build_deploy_commands(region: str, *, bucket: str, model_cache_bucket: str, monthly_budget_usd: int, alert_email: str) -> list[str]:
+def build_deploy_commands(region: str, *, monthly_budget_usd: int, alert_email: str) -> list[str]:
     here = Path(__file__).resolve().parent
     return [
         f"# Owner-approved monthly limit first, before any other change:",
         f"aws cloudformation deploy --region {region} --stack-name grounded-studio-creative-guardrails --template-file {here / 'guardrails.yaml'} --capabilities CAPABILITY_IAM --parameter-overrides MonthlyUsd={monthly_budget_usd or '<OWNER_APPROVED_LIMIT>'} AlertEmail='{alert_email or '<ALERT_EMAIL>'}' DirectorRole=<DIRECTOR_ROLE_NAME> --tags Project=GroundedStudio",
         f"aws cloudformation deploy --region {region} --stack-name grounded-studio-creative-foundation --template-file {here / 'foundation.yaml'} --tags Project=GroundedStudio",
         f"aws cloudformation deploy --region {region} --stack-name grounded-studio-creative-orchestration --template-file {here / 'orchestration.yaml'} --tags Project=GroundedStudio",
-        f"# GPU worker is not ready to run. Enabled=false makes a launch impossible:",
-        f"aws cloudformation deploy --region {region} --stack-name grounded-studio-creative-gpu --template-file {here / 'gpu-worker.yaml'} --capabilities CAPABILITY_IAM --parameter-overrides Network=<VPC_ID> Subnet=<SUBNET_ID> MediaBucket={bucket or '<MEDIA_BUCKET>'} ModelCacheBucket={model_cache_bucket or '<MODEL_CACHE_BUCKET>'} JobQueueArn=<QUEUE_ARN> JobQueueName=grounded-studio-generation.fifo InstanceType=g6.xlarge PurchaseOption=on-demand Enabled=false --tags Project=GroundedStudio",
+        f"# GPU worker. Enabled=false makes a launch impossible. Use true only for an approved run:",
+        f"aws cloudformation deploy --region {region} --stack-name grounded-studio-creative-gpu --template-file {here / 'gpu-worker.yaml'} --capabilities CAPABILITY_IAM --parameter-overrides Network=<VPC_ID> Enabled=false --tags Project=GroundedStudio",
     ]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--region", default="us-east-2")
-    parser.add_argument("--bucket", default="")
-    parser.add_argument("--model-cache-bucket", default="")
     parser.add_argument("--monthly-budget-usd", type=int, default=0, help="Limit the owner approved. Left blank in the output until given.")
     parser.add_argument("--alert-email", default="")
     parser.add_argument("--check-aws", action="store_true", help="Call STS and Service Quotas read-only")
@@ -55,8 +53,6 @@ def main() -> int:
         "mode": "dry-run",
         "commands": build_deploy_commands(
             args.region,
-            bucket=args.bucket,
-            model_cache_bucket=args.model_cache_bucket,
             monthly_budget_usd=args.monthly_budget_usd,
             alert_email=args.alert_email,
         ),

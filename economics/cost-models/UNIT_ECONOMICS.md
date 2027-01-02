@@ -4,8 +4,8 @@
 
 **Use [`economics/spend`](../spend) for estimates and limits.** It works out costs from dated AWS prices and refuses work that would pass a limit. Corrections to this page on 2027-01-01:
 
-- The GPU quota request is no longer pending, so it is not the blocker. The GPU worker itself is unfinished. Spot prices below cannot be used in Ohio today. No GPU has been launched and no GPU cost has been measured.
-- `MaxInstanceLifetime=3600` was never a working limit. AWS accepts 0 or at least 86,400 seconds. `gpu-worker.yaml` now uses an alarm instead.
+- The GPU quota request is no longer pending, so it is not the blocker. The GPU worker is written and tested without a GPU, and not deployed. Spot prices below cannot be used in Ohio today. No GPU has been launched and no GPU cost has been measured.
+- `MaxInstanceLifetime=3600` was never a working limit. AWS accepts 0 or at least 86,400 seconds. `gpu-worker.yaml` now uses two timers instead, one inside the worker and one outside it.
 - The old budget rule watched the whole AWS account, and the emergency rule only wrote a log line. Both were removed. `guardrails.yaml` replaces them.
 - `budget.py` does not hold its cap when requests arrive together. In a test with a 5 dollar cap, up to eight 5 dollar jobs were accepted at once. `economics/spend/guard.py` fixes this.
 - `orchestration.yaml` would add a 1 dollar a month key, so its idle cost is not zero. It is not deployed.
@@ -45,7 +45,7 @@ All idle GPU time, cold-start overhead, and failed generation attempts are attri
 2. Atomic budget reservation in SQLite (`economics/spend/guard.py`). Not yet connected to the app.
 3. Idempotency key enforcement — duplicate requests never double-charge.
 4. Max retries per stage/scene (default 2) — prevents runaway retry loops.
-5. GPU launches off by default, at most one, with a run-time alarm (`gpu-worker.yaml`, not deployed).
-6. Idle GPU auto-shutdown after 10 minutes of empty queue.
+5. GPU launches off by default, at most one, started by a person, with two time limits (`gpu-worker.yaml`, not deployed).
+6. The GPU powers off when its batch ends, so there is no idle time to pay for.
 7. Emergency stop (`economics/spend/guard.py`). Not yet connected to the app.
 8. Draft-first pipeline: script -> storyboard -> low-res preview -> QA -> final high-res render.

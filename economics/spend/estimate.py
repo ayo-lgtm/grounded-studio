@@ -68,6 +68,25 @@ def cloud_voice(text: str, *, scene: str | None = None, max_attempts: int = 1) -
     return [line("Cloud narration", "aws.polly_standard_character", 2 * len(text), scene=scene, max_attempts=max_attempts)]
 
 
+def gpu_run(minutes, *, scene: str | None = None) -> list[dict]:
+    """One run of infra/aws/creative/gpu-worker.yaml. Minutes run from launch to terminated."""
+    hours = Decimal(str(minutes)) / 60
+    return [
+        line("GPU worker", "aws.gpu_g6e_xlarge_hour", hours, scene=scene),
+        line("GPU worker disk", "aws.gp3_gb_month", 120 * hours / 730, scene=scene),
+        line("GPU worker disk speed", "aws.gp3_mibps_month", 375 * hours / 730, scene=scene),
+        line("GPU run supervisor", "aws.step_change", 4 * Decimal(str(minutes)) + 20, scene=scene),
+    ]
+
+
+def gpu_models(build_minutes, *, stored_gb=85, days=14) -> list[dict]:
+    """Storing the models and worker image once. They delete themselves after 14 days."""
+    return [
+        line("Prepare models", "aws.codebuild_medium_minute", build_minutes),
+        line("Store models", "aws.s3_gb_month", Decimal(stored_gb) * days / 30),
+    ]
+
+
 def quote(lines: list[dict], *, provider: str, model: str, prices: dict | None = None,
           only_scenes: set[str] | None = None, today: date | None = None) -> dict:
     """Price a list of lines. only_scenes prices a revision: just the scenes that changed.

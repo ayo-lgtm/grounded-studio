@@ -1,0 +1,13 @@
+{
+  "about": "First quality test. An invented person, no real likeness, no brand. Fast clips first, then the slower full-quality setting for comparison.",
+  "still": {
+    "seed": 41,
+    "prompt": "Vertical photo, natural phone-camera look. A woman in her early thirties with curly dark brown hair and a mustard knit sweater sits at a wooden kitchen table with an open laptop and a mug. Soft morning window light from the left, lived-in kitchen out of focus behind her. Relaxed, slightly tired expression, looking at the laptop. Visible skin texture, realistic proportions, both hands resting on the table."
+  },
+  "clips": [
+    {"name": "looks-up", "mode": "fast", "width": 720, "height": 1280, "seconds": 5, "seed": 11, "prompt": "She stops reading the laptop, looks up into the camera and breaks into a small, genuine smile, tilting her head a little. She blinks naturally and her shoulders relax. Slow handheld push in. Natural skin, soft window light."},
+    {"name": "closes-laptop", "mode": "fast", "width": 720, "height": 1280, "seconds": 5, "seed": 12, "prompt": "She closes the laptop with both hands, picks up the mug, leans back in the chair and takes a slow sip while looking out of the window. Steady camera, slight handheld movement."},
+    {"name": "explains", "mode": "fast", "width": 720, "height": 1280, "seconds": 5, "seed": 13, "prompt": "She looks into the camera and speaks casually to a friend, raising one hand in an open gesture, then lowering it to the table. Natural blinking and small head movements. Locked camera."},
+    {"name": "looks-up-full", "mode": "full", "width": 480, "height": 832, "seconds": 5, "seed": 11, "prompt": "She stops reading the laptop, looks up into the camera and breaks into a small, genuine smile, tilting her head a little. She blinks naturally and her shoulders relax. Slow handheld push in. Natural skin, soft window light."}
+  ]
+}

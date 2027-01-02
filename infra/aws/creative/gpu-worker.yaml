@@ -1,64 +1,106 @@
 AWSTemplateFormatVersion: '2010-09-09'
-# Not ready to run and never deployed. Missing: a worker image with a working model,
-# a startup script that launches it, and private network routes to SQS, ECR and logs.
-# Nothing here starts a GPU by itself. An approved operator must set Enabled to true
-# put a job in the queue, wait for QueueIdleAlarm to read OK, and then raise the
-# group from 0 to 1. QueueIdleAlarm and RunTimeAlarm bring it back to 0.
-Description: Grounded Studio scale-to-zero private EC2 GPU worker ASG (us-east-2)
+# One approved test run at a time: start the state machine, it turns on one GPU, the
+# GPU makes the clips and turns itself off. Nothing starts on a schedule or a queue.
+#
+# Three separate things end a run:
+#   1. The worker powers off when the job ends, fails or cannot start.
+#   2. A timer set in the first line of its startup script powers it off.
+#   3. The state machine terminates it from outside after MaxRunMinutes + 3.
+# Powering off terminates it, and its disk is deleted.
+#
+# The worker has no internet route, no inbound access and no public address. It can
+# only reach this stack's bucket. Models are stored there first by the Stage project.
+Description: Grounded Studio Wan 2.2 GPU worker, off unless a person starts a run
 Parameters:
   Network:
+    Description: Network output of the foundation stack
     Type: AWS::EC2::VPC::Id
-  Subnet:
-    Type: AWS::EC2::Subnet::Id
-  MediaBucket:
+  SubnetRange:
+    Description: Unused addresses inside the foundation network
     Type: String
-  ModelCacheBucket:
-    Type: String
-  JobQueueArn:
-    Type: String
-  JobQueueName:
-    Type: String
+    Default: 10.86.0.128/27
+  Zone:
+    Type: AWS::EC2::AvailabilityZone::Name
+    Default: us-east-2b
   AmiId:
     Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
-    Default: /aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-ubuntu-22.04/latest/ami-id
-  InstanceType:
-    Type: String
-    Default: g6.xlarge
-    AllowedValues: [g4dn.xlarge, g5.xlarge, g6.xlarge, g6e.xlarge]
-  PurchaseOption:
-    Type: String
-    Default: on-demand
-    AllowedValues: [on-demand, spot]
+    Default: /aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-ubuntu-24.04/latest/ami-id
   Enabled:
-    Description: Keep false until the owner approves a GPU budget. False makes a launch impossible.
+    Description: Keep false until the owner approves a GPU budget. False means nothing in this stack is able to start a GPU.
     Type: String
     Default: 'false'
     AllowedValues: ['true', 'false']
   MaxRunMinutes:
-    Description: The group returns to 0 after about this long, at most a third longer, even if a job is running.
-    Type: String
-    Default: '60'
-    AllowedValues: ['15', '30', '60', '120']
-Mappings:
-  RunTime:
-    '15': {Period: 300}
-    '30': {Period: 600}
-    '60': {Period: 1200}
-    '120': {Period: 2400}
+    Type: Number
+    Default: 60
+    MinValue: 15
+    MaxValue: 120
 Conditions:
   GpuAllowed: !Equals [!Ref Enabled, 'true']
-  UseSpot: !Equals [!Ref PurchaseOption, spot]
 Resources:
+  Store:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration: {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      LifecycleConfiguration:
+        Rules:
+          - {Id: Models, Prefix: models/, Status: Enabled, ExpirationInDays: 14}
+          - {Id: Image, Prefix: image/, Status: Enabled, ExpirationInDays: 14}
+          - {Id: Results, Prefix: results/, Status: Enabled, ExpirationInDays: 30}
+          - Id: AbandonedUploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload: {DaysAfterInitiation: 1}
+  StorePolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Store
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource: [!GetAtt Store.Arn, !Sub '${Store.Arn}/*']
+            Condition: {Bool: {'aws:SecureTransport': 'false'}}
+  Subnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      CidrBlock: !Ref SubnetRange
+      AvailabilityZone: !Ref Zone
+      MapPublicIpOnLaunch: false
+  Routes:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Network
+  Association:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref Routes
+      SubnetId: !Ref Subnet
+  StorageEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref Network
+      ServiceName: !Sub 'com.amazonaws.${AWS::Region}.s3'
+      RouteTableIds: [!Ref Routes]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: '*'
+            Action: [s3:GetObject, s3:PutObject]
+            Resource: !Sub '${Store.Arn}/*'
   WorkerSG:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: Private GPU worker (no inbound, VPC endpoints only)
+      GroupDescription: GPU worker. Nothing in. Out to storage only, because the subnet has no other route.
       VpcId: !Ref Network
       SecurityGroupEgress:
-        - IpProtocol: tcp
-          FromPort: 443
-          ToPort: 443
-          CidrIp: 10.86.0.0/16
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: S3 through the gateway endpoint}
   WorkerRole:
     Type: AWS::IAM::Role
     Properties:
@@ -69,164 +111,327 @@ Resources:
             Principal: {Service: ec2.amazonaws.com}
             Action: sts:AssumeRole
       Policies:
-        - PolicyName: grounded-gpu-worker-least-priv
+        - PolicyName: read-job-write-results
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
               - Effect: Allow
-                Action: [s3:GetObject, s3:PutObject]
-                Resource:
-                  - !Sub 'arn:aws:s3:::${MediaBucket}/inputs/*'
-                  - !Sub 'arn:aws:s3:::${MediaBucket}/generated/*'
-                  - !Sub 'arn:aws:s3:::${MediaBucket}/status/*'
+                Action: s3:GetObject
+                Resource: [!Sub '${Store.Arn}/models/*', !Sub '${Store.Arn}/image/*', !Sub '${Store.Arn}/code/*', !Sub '${Store.Arn}/jobs/*']
               - Effect: Allow
-                Action: [s3:GetObject, s3:ListBucket]
-                Resource:
-                  - !Sub 'arn:aws:s3:::${ModelCacheBucket}'
-                  - !Sub 'arn:aws:s3:::${ModelCacheBucket}/*'
-              - Effect: Allow
-                Action: [sqs:ReceiveMessage, sqs:DeleteMessage, sqs:ChangeMessageVisibility, sqs:GetQueueAttributes]
-                Resource: !Ref JobQueueArn
-              - Effect: Allow
-                Action: [autoscaling:CompleteLifecycleAction, autoscaling:SetDesiredCapacity]
-                Resource: !Sub 'arn:aws:autoscaling:${AWS::Region}:${AWS::AccountId}:autoScalingGroup:*:autoScalingGroupName/grounded-studio-gpu-*'
-              - Effect: Allow
-                Action: [logs:CreateLogStream, logs:PutLogEvents]
-                Resource: !GetAtt WorkerLogs.Arn
+                Action: s3:PutObject
+                Resource: !Sub '${Store.Arn}/results/*'
   WorkerProfile:
     Type: AWS::IAM::InstanceProfile
     Properties:
       Roles: [!Ref WorkerRole]
-  WorkerLogs:
-    Type: AWS::Logs::LogGroup
-    Properties:
-      LogGroupName: /grounded-studio/gpu-worker
-      RetentionInDays: 7
   LaunchTemplate:
     Type: AWS::EC2::LaunchTemplate
     Properties:
-      LaunchTemplateName: !Sub 'grounded-studio-gpu-${AWS::StackName}'
       LaunchTemplateData:
         ImageId: !Ref AmiId
-        InstanceType: !Ref InstanceType
-        IamInstanceProfile:
-          Arn: !GetAtt WorkerProfile.Arn
-        MetadataOptions:
-          HttpTokens: required
-          HttpPutResponseHopLimit: 1
-        Monitoring:
-          Enabled: true
-        InstanceMarketOptions: !If
-          - UseSpot
-          - MarketType: spot
-            SpotOptions:
-              SpotInstanceType: one-time
-              InstanceInterruptionBehavior: terminate
-          - !Ref AWS::NoValue
+        InstanceType: g6e.xlarge
+        InstanceInitiatedShutdownBehavior: terminate
+        IamInstanceProfile: {Arn: !GetAtt WorkerProfile.Arn}
+        MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1, InstanceMetadataTags: enabled}
         NetworkInterfaces:
           - DeviceIndex: 0
             AssociatePublicIpAddress: false
+            DeleteOnTermination: true
             SubnetId: !Ref Subnet
             Groups: [!Ref WorkerSG]
         BlockDeviceMappings:
           - DeviceName: /dev/sda1
-            Ebs:
-              VolumeSize: 120
-              VolumeType: gp3
-              Encrypted: true
-              DeleteOnTermination: true
+            Ebs: {VolumeSize: 120, VolumeType: gp3, Throughput: 500, Encrypted: true, DeleteOnTermination: true}
         UserData:
           Fn::Base64: !Sub |
             #!/bin/bash
+            shutdown -P +${MaxRunMinutes}
+            exec > /var/log/grounded.log 2>&1
+            export AWS_DEFAULT_REGION=${AWS::Region} HOME=/root
+            STORE=s3://${Store}
+            token=$(curl -sf -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 600' http://169.254.169.254/latest/api/token)
+            tag() { curl -sf -H "X-aws-ec2-metadata-token: $token" "http://169.254.169.254/latest/meta-data/tags/instance/$1"; }
+            JOB=$(tag Job); RUN=$(tag Run)
+            [[ $RUN =~ ^[A-Za-z0-9_-]{1,80}$ ]] || RUN=unnamed
+            OUT=/opt/grounded/out
+            mkdir -p $OUT
+            upload() {
+              for f in $OUT/*; do
+                [ -f "$f" ] || continue
+                [ "$f" -nt "/opt/grounded/sent-$(basename "$f")" ] || continue
+                touch -r "$f" "/opt/grounded/seen"
+                aws s3 cp --only-show-errors "$f" "$STORE/results/$RUN/$(basename "$f")" && touch -r /opt/grounded/seen "/opt/grounded/sent-$(basename "$f")"
+              done
+            }
+            finish() {
+              upload
+              aws s3 cp --only-show-errors /var/log/grounded.log "$STORE/results/$RUN/worker.log"
+              shutdown -P now
+            }
+            trap finish EXIT
             set -euo pipefail
-            export AWS_DEFAULT_REGION="${AWS::Region}"
-            export MEDIA_BUCKET="${MediaBucket}"
-            export MODEL_CACHE_BUCKET="${ModelCacheBucket}"
-            export JOB_QUEUE_NAME="${JobQueueName}"
-            export IDLE_SHUTDOWN_SECONDS=600
-            export MAX_JOB_SECONDS=900
-            # Pull pinned worker container from private ECR and start daemon.
-            # Container enforces ComfyUI loopback-only, idle shutdown, and max job cap.
-            echo "Grounded Studio GPU worker bootstrapped at $(date -u)"
-  GpuAsg:
-    Type: AWS::AutoScaling::AutoScalingGroup
+            [[ $JOB =~ ^[a-z0-9-]{1,40}$ ]]
+            nvidia-smi --query-gpu=name,memory.total --format=csv
+            WORK=/opt/dlami/nvme
+            if ! mountpoint -q $WORK; then
+              disk=$(lsblk -dno NAME,MODEL | awk '/Instance Storage/{print $1; exit}')
+              mkdir -p $WORK; mkfs.ext4 -q "/dev/$disk"; mount "/dev/$disk" $WORK
+            fi
+            mkdir -p $WORK/models $WORK/job
+            aws configure set default.s3.max_concurrent_requests 32
+            aws s3 cp --only-show-errors "$STORE/jobs/$JOB.json" $WORK/job/job.json
+            aws s3 cp --only-show-errors "$STORE/code/models.json" $WORK/models.json
+            aws s3 cp --only-show-errors "$STORE/image/worker.tar" $WORK/worker.tar &
+            image=$!
+            python3 -c "import json; [print(f['path']) for f in json.load(open('$WORK/models.json'))['files']]" |
+              xargs -P 4 -I{} aws s3 cp --only-show-errors "$STORE/models/{}" "$WORK/models/{}"
+            wait $image
+            docker load -q -i $WORK/worker.tar
+            rm $WORK/worker.tar
+            chmod -R a+rX $WORK/models $WORK/job
+            chown 1000 $OUT
+            echo "ready after $SECONDS seconds"
+            (while sleep 15; do upload; done) &
+            docker run --rm --gpus all --network none --cap-drop ALL --security-opt no-new-privileges \
+              -v $WORK/models:/comfy/models:ro -v $WORK/job:/job:ro -v $OUT:/out \
+              grounded-gpu --minutes $(( ${MaxRunMinutes} - SECONDS / 60 - 3 ))
+  StageLog:
+    Type: AWS::Logs::LogGroup
     Properties:
-      AutoScalingGroupName: !Sub 'grounded-studio-gpu-${AWS::StackName}'
-      VPCZoneIdentifier: [!Ref Subnet]
-      MinSize: '0'
-      DesiredCapacity: '0'
-      MaxSize: !If [GpuAllowed, '1', '0']
-      MetricsCollection:
-        - Granularity: 1Minute
-          Metrics: [GroupInServiceInstances]
-      Cooldown: '300'
-      LaunchTemplate:
-        LaunchTemplateId: !Ref LaunchTemplate
+      RetentionInDays: 7
+  StageRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: codebuild.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: store-models
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt StageLog.Arn
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: [!Sub '${Store.Arn}/code/*', !Sub '${Store.Arn}/models/*']
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: [!Sub '${Store.Arn}/models/*', !Sub '${Store.Arn}/image/*']
+  Stage:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Description: Downloads and checks the models, builds the worker image. No GPU. Started by hand.
+      ServiceRole: !GetAtt StageRole.Arn
+      TimeoutInMinutes: 90
+      QueuedTimeoutInMinutes: 10
+      ConcurrentBuildLimit: 1
+      Artifacts: {Type: NO_ARTIFACTS}
+      LogsConfig:
+        CloudWatchLogs: {Status: ENABLED, GroupName: !Ref StageLog}
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_MEDIUM
+        Image: aws/codebuild/standard:7.0
+        PrivilegedMode: true
+        EnvironmentVariables:
+          - {Name: STORE, Value: !Ref Store}
+      Source:
+        Type: NO_SOURCE
+        BuildSpec: |
+          version: 0.2
+          phases:
+            build:
+              commands:
+                - for f in Dockerfile run_job.py models.json stage.sh; do aws s3 cp --only-show-errors "s3://$STORE/code/$f" "$f"; done
+                - bash stage.sh
+  LaunchRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: states.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {'aws:SourceAccount': !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: stop-this-worker
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ec2:DescribeInstances
+                Resource: '*'
+              - Effect: Allow
+                Action: ec2:TerminateInstances
+                Resource: !Sub 'arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:instance/*'
+                Condition:
+                  StringEquals: {'ec2:ResourceTag/GpuWorker': !Ref AWS::StackName}
+  LaunchPermission:
+    Type: AWS::IAM::Policy
+    Condition: GpuAllowed
+    Properties:
+      PolicyName: start-one-worker
+      Roles: [!Ref LaunchRole]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: ec2:RunInstances
+            Resource: !Sub 'arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:instance/*'
+            Condition:
+              StringEquals:
+                ec2:InstanceType: g6e.xlarge
+                aws:RequestTag/GpuWorker: !Ref AWS::StackName
+                aws:RequestTag/Project: GroundedStudio
+          - Effect: Allow
+            Action: ec2:RunInstances
+            Resource:
+              - !Sub 'arn:aws:ec2:${AWS::Region}::image/*'
+              - !Sub 'arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:subnet/${Subnet}'
+              - !Sub 'arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:security-group/${WorkerSG}'
+              - !Sub 'arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:launch-template/${LaunchTemplate}'
+              - !Sub 'arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:network-interface/*'
+              - !Sub 'arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:volume/*'
+          - Effect: Allow
+            Action: ec2:CreateTags
+            Resource:
+              - !Sub 'arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:instance/*'
+              - !Sub 'arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:volume/*'
+            Condition:
+              StringEquals: {ec2:CreateAction: RunInstances}
+          - Effect: Allow
+            Action: iam:PassRole
+            Resource: !GetAtt WorkerRole.Arn
+            Condition:
+              StringEquals: {iam:PassedToService: ec2.amazonaws.com}
+  Run:
+    Type: AWS::StepFunctions::StateMachine
+    Condition: GpuAllowed
+    DependsOn: LaunchPermission
+    Properties:
+      RoleArn: !GetAtt LaunchRole.Arn
+      DefinitionSubstitutions:
+        Template: !Ref LaunchTemplate
         Version: !GetAtt LaunchTemplate.LatestVersionNumber
-      Tags:
-        - Key: Project
-          Value: grounded-studio
-          PropagateAtLaunch: true
-        - Key: CostGuard
-          Value: scale-to-zero
-          PropagateAtLaunch: true
-  ScaleInPolicy:
-    Type: AWS::AutoScaling::ScalingPolicy
-    Properties:
-      AutoScalingGroupName: !Ref GpuAsg
-      PolicyType: SimpleScaling
-      AdjustmentType: ExactCapacity
-      ScalingAdjustment: 0
-      Cooldown: 300
-  QueueIdleAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: Back to 0 after 10 minutes with nothing waiting and nothing in progress
-      Metrics:
-        - Id: open
-          Expression: waiting + working
-          Label: Jobs waiting or in progress
-        - Id: waiting
-          ReturnData: false
-          MetricStat:
-            Metric:
-              Namespace: AWS/SQS
-              MetricName: ApproximateNumberOfMessagesVisible
-              Dimensions: [{Name: QueueName, Value: !Ref JobQueueName}]
-            Period: 300
-            Stat: Maximum
-        - Id: working
-          ReturnData: false
-          MetricStat:
-            Metric:
-              Namespace: AWS/SQS
-              MetricName: ApproximateNumberOfMessagesNotVisible
-              Dimensions: [{Name: QueueName, Value: !Ref JobQueueName}]
-            Period: 300
-            Stat: Maximum
-      EvaluationPeriods: 2
-      Threshold: 0
-      ComparisonOperator: LessThanOrEqualToThreshold
-      TreatMissingData: breaching
-      AlarmActions: [!Ref ScaleInPolicy]
-  RunTimeAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: Back to 0 when a GPU has been on for the longest allowed time
-      Namespace: AWS/AutoScaling
-      MetricName: GroupInServiceInstances
-      Dimensions: [{Name: AutoScalingGroupName, Value: !Ref GpuAsg}]
-      Statistic: Minimum
-      Period: !FindInMap [RunTime, !Ref MaxRunMinutes, Period]
-      EvaluationPeriods: 3
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-      AlarmActions: [!Ref ScaleInPolicy]
+        Worker: !Ref AWS::StackName
+        MaxMinutes: !Ref MaxRunMinutes
+      Definition:
+        Comment: 'Input: {"job": "first-test"}. Checks once a minute and always ends with the GPU gone.'
+        StartAt: AnyRunning
+        States:
+          AnyRunning:
+            Type: Task
+            Resource: arn:aws:states:::aws-sdk:ec2:describeInstances
+            Parameters:
+              Filters:
+                - {Name: 'tag:GpuWorker', Values: ['${Worker}']}
+                - {Name: instance-state-name, Values: [pending, running, stopping, shutting-down]}
+            ResultSelector: {'found.$': 'States.ArrayLength($.Reservations)'}
+            ResultPath: $.before
+            Next: OneAtATime
+          OneAtATime:
+            Type: Choice
+            Choices:
+              - {Variable: $.before.found, NumericGreaterThan: 0, Next: Busy}
+            Default: Launch
+          Busy:
+            Type: Fail
+            Error: AlreadyRunning
+            Cause: A GPU run is still going. Nothing was started.
+          Launch:
+            Type: Task
+            Resource: arn:aws:states:::aws-sdk:ec2:runInstances
+            Parameters:
+              MinCount: 1
+              MaxCount: 1
+              ClientToken.$: States.Hash($$.Execution.Id, 'SHA-1')
+              LaunchTemplate: {LaunchTemplateId: '${Template}', Version: '${Version}'}
+              TagSpecifications:
+                - ResourceType: instance
+                  Tags:
+                    - {Key: Name, Value: grounded-studio-gpu}
+                    - {Key: Project, Value: GroundedStudio}
+                    - {Key: GpuWorker, Value: '${Worker}'}
+                    - {Key: Job, 'Value.$': $.job}
+                    - {Key: Run, 'Value.$': $$.Execution.Name}
+                - ResourceType: volume
+                  Tags:
+                    - {Key: Project, Value: GroundedStudio}
+            ResultSelector:
+              ids.$: $.Instances[*].InstanceId
+              checks: 0
+            ResultPath: $.gpu
+            Next: Minute
+          Minute: {Type: Wait, Seconds: 60, Next: Look}
+          Look:
+            Type: Task
+            Resource: arn:aws:states:::aws-sdk:ec2:describeInstances
+            Parameters: {'InstanceIds.$': $.gpu.ids}
+            ResultSelector: {'state.$': '$.Reservations[0].Instances[0].State.Name'}
+            ResultPath: $.now
+            Retry:
+              - {ErrorEquals: [States.ALL], IntervalSeconds: 5, MaxAttempts: 4, BackoffRate: 2}
+            Catch:
+              - {ErrorEquals: [States.ALL], ResultPath: $.problem, Next: Terminate}
+            Next: Count
+          Count:
+            Type: Pass
+            Parameters:
+              ids.$: $.gpu.ids
+              checks.$: States.MathAdd($.gpu.checks, 1)
+              limit.$: States.MathAdd(${MaxMinutes}, 2)
+            ResultPath: $.gpu
+            Next: Over
+          Over:
+            Type: Choice
+            Choices:
+              - {Variable: $.now.state, StringEquals: terminated, Next: Finished}
+              - {Variable: $.gpu.checks, NumericGreaterThanEqualsPath: $.gpu.limit, Next: Terminate}
+            Default: Minute
+          Terminate:
+            Type: Task
+            Resource: arn:aws:states:::aws-sdk:ec2:terminateInstances
+            Parameters: {'InstanceIds.$': $.gpu.ids}
+            ResultPath: null
+            Retry:
+              - {ErrorEquals: [States.ALL], IntervalSeconds: 10, MaxAttempts: 20, BackoffRate: 1.3, MaxDelaySeconds: 60}
+            Next: HalfMinute
+          HalfMinute: {Type: Wait, Seconds: 30, Next: Gone}
+          Gone:
+            Type: Task
+            Resource: arn:aws:states:::aws-sdk:ec2:describeInstances
+            Parameters: {'InstanceIds.$': $.gpu.ids}
+            ResultSelector: {'state.$': '$.Reservations[0].Instances[0].State.Name'}
+            ResultPath: $.now
+            Retry:
+              - {ErrorEquals: [States.ALL], IntervalSeconds: 10, MaxAttempts: 20, BackoffRate: 1.3, MaxDelaySeconds: 60}
+            Next: ReallyOff
+          ReallyOff:
+            Type: Choice
+            Choices:
+              - {Variable: $.now.state, StringEquals: terminated, Next: StoppedFromOutside}
+            Default: Terminate
+          StoppedFromOutside:
+            Type: Fail
+            Error: TimeLimit
+            Cause: The worker did not finish in time, so it was terminated. Clips finished before that are saved.
+          Finished: {Type: Succeed}
 Outputs:
-  AutoScalingGroupName:
-    Value: !Ref GpuAsg
-  WorkerRoleArn:
-    Value: !GetAtt WorkerRole.Arn
-  WorkerSecurityGroupId:
-    Value: !Ref WorkerSG
+  Store:
+    Value: !Ref Store
+  Stage:
+    Value: !Ref Stage
+  LaunchRole:
+    Description: Pass to guardrails.yaml as GpuRole so the monthly limit also blocks new GPU runs
+    Value: !Ref LaunchRole
+  Run:
+    Condition: GpuAllowed
+    Value: !Ref Run
