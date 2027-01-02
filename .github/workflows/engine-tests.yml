@@ -63,12 +63,13 @@ jobs:
         env:
           PYTHONPATH: apps/engine:.
         run: |
-          python -m unittest apps.engine.tests.test_production apps.engine.tests.test_campaigns apps.engine.tests.test_demos apps.engine.tests.test_backup -v
+          python -m unittest apps.engine.tests.test_kokoro apps.engine.tests.test_production apps.engine.tests.test_campaigns apps.engine.tests.test_demos apps.engine.tests.test_backup -v
           python -m unittest apps.creative_studio.tests.test_studio_api apps.creative_studio.tests.test_creative_studio_app apps.creative_studio.tests.test_providers_api apps.creative_studio.tests.test_campaigns_api -v
       - name: Spending limits and AWS templates
         run: |
           python -m unittest discover -s economics/tests -t .
           python infra/aws/creative/tests/test_templates.py
+          python infra/aws/creative/tests/test_gpu_worker.py
       - name: Creative skills
         env:
           PYTHONPATH: apps/engine:.

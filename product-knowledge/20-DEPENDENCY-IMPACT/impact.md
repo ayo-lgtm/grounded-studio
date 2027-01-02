@@ -1,8 +1,8 @@
 Potential effects of the latest change
 REQ-1 · Your first major deliverable must be a working application that can produce a complete advertisement with actual motion, narration, synchronized captions and downloadable video without requiring a paid generation API.
 Try this: Run python studio.py, choose Create an ad, export, then change one line and export again
-Other files that may be affected: apps/engine/grounded/briefing_demo.py, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/production/sound.py, apps/engine/grounded/production/verify.py, services/byok_gateway/__main__.py, services/byok_gateway/adapters/__init__.py, services/byok_gateway/center.py, services/byok_gateway/routes.py, services/byok_gateway/server.py
-Check first: apps/engine/tests/test_kokoro.py, quality/tests/probe_studio.py, services/byok_gateway/tests/test_provider_center.py
+Other files that may be affected: economics/spend/guard.py, services/byok_gateway/__main__.py, services/byok_gateway/adapters/__init__.py, services/byok_gateway/adapters/bedrock.py, services/byok_gateway/adapters/fal.py, services/byok_gateway/adapters/mapped.py, services/byok_gateway/adapters/runway.py, services/byok_gateway/adapters/text.py, services/byok_gateway/center.py, services/byok_gateway/routes.py, services/byok_gateway/server.py, services/byok_gateway/simulator.py, services/byok_gateway/spending.py, services/byok_gateway/tests/test_mapped.py, studio.py
+Check first: economics/tests/test_spend.py, infra/aws/creative/tests/test_gpu_worker.py, infra/aws/creative/tests/test_templates.py, quality/tests/probe_studio.py, services/byok_gateway/tests/test_mapped.py
 This estimate uses imports and declared links. It never waives a test.
 REQ-1 relies on no declared features · may be affected
 .railway/railway.ts imports railway/iac
@@ -1403,19 +1403,16 @@ infra/aws/creative/director.py imports os
 infra/aws/creative/director.py imports re
 infra/aws/creative/director.py imports uuid
 infra/aws/creative/director.py imports wave
-infra/aws/creative/gpu_worker/worker_daemon.py imports boto3
-infra/aws/creative/gpu_worker/worker_daemon.py imports boto3
-infra/aws/creative/gpu_worker/worker_daemon.py imports from __future__
-infra/aws/creative/gpu_worker/worker_daemon.py imports from dataclasses
-infra/aws/creative/gpu_worker/worker_daemon.py imports from pathlib
-infra/aws/creative/gpu_worker/worker_daemon.py imports from typing
-infra/aws/creative/gpu_worker/worker_daemon.py imports from urllib.parse
-infra/aws/creative/gpu_worker/worker_daemon.py imports json
-infra/aws/creative/gpu_worker/worker_daemon.py imports logging
-infra/aws/creative/gpu_worker/worker_daemon.py imports os
-infra/aws/creative/gpu_worker/worker_daemon.py imports re
-infra/aws/creative/gpu_worker/worker_daemon.py imports time
-infra/aws/creative/gpu_worker/worker_daemon.py imports uuid
+infra/aws/creative/gpu_worker/run_job.py imports argparse
+infra/aws/creative/gpu_worker/run_job.py imports from __future__
+infra/aws/creative/gpu_worker/run_job.py imports from pathlib
+infra/aws/creative/gpu_worker/run_job.py imports json
+infra/aws/creative/gpu_worker/run_job.py imports re
+infra/aws/creative/gpu_worker/run_job.py imports shutil
+infra/aws/creative/gpu_worker/run_job.py imports subprocess
+infra/aws/creative/gpu_worker/run_job.py imports sys
+infra/aws/creative/gpu_worker/run_job.py imports time
+infra/aws/creative/gpu_worker/run_job.py imports urllib.request
 infra/aws/creative/handler.py imports argparse
 infra/aws/creative/handler.py imports boto3
 infra/aws/creative/handler.py imports from grounded.motion_studio
@@ -1442,6 +1439,16 @@ infra/aws/creative/submit.py imports shutil
 infra/aws/creative/submit.py imports uuid
 infra/aws/creative/tests/browser_test.py imports from pathlib
 infra/aws/creative/tests/browser_test.py imports from playwright.sync_api
+infra/aws/creative/tests/test_gpu_worker.py imports from pathlib
+infra/aws/creative/tests/test_gpu_worker.py imports from test_templates
+infra/aws/creative/tests/test_gpu_worker.py imports importlib.util
+infra/aws/creative/tests/test_gpu_worker.py imports json
+infra/aws/creative/tests/test_gpu_worker.py imports os
+infra/aws/creative/tests/test_gpu_worker.py imports re
+infra/aws/creative/tests/test_gpu_worker.py imports stat
+infra/aws/creative/tests/test_gpu_worker.py imports subprocess
+infra/aws/creative/tests/test_gpu_worker.py imports tempfile
+infra/aws/creative/tests/test_gpu_worker.py imports unittest
 infra/aws/creative/tests/test_templates.py imports from pathlib
 infra/aws/creative/tests/test_templates.py imports re
 infra/aws/creative/tests/test_templates.py imports unittest

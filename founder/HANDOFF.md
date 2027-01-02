@@ -55,7 +55,7 @@ Making every video so far cost $0 in services. Paid work starts at a limit of ze
 ## Not finished
 
 - No real provider, Safari, Mac, Linux, real phone or screen reader has been tried.
-- The GPU worker is not built and has no budget. Nothing was deployed.
+- The GPU worker for Wan 2.2 is written and tested without a GPU. It has never run on one, has no approved budget, and nothing was deployed. Its first Popmiles shots are in `infra/aws/creative/gpu_worker/jobs/popmiles-first.json`.
 - Editor: adding a logo on the Brands screen, footage sound and word timing have tests but were not tried by hand.
 - Natural voices: built, waiting for Kokoro's word lists. See [the guide](../docs/guides/natural-voices.md).
 - Wan 2.2, which makes real character motion from a picture, is in the fal connection. It has only been tested against a stand-in.
@@ -71,4 +71,4 @@ Making every video so far cost $0 in services. Paid work starts at a limit of ze
 1. Choose a Kokoro voice and a Popmiles opening, and approve downloading Kokoro's word lists (12.6 MB).
 2. Choose a video service and a monthly limit, then add the key under Providers.
 3. Decide whether to merge this branch.
-4. Decide whether a GPU worker is worth funding.
+4. Decide whether to fund one GPU test of Wan 2.2.

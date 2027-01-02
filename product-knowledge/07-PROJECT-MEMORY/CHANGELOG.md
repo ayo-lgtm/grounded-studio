@@ -1,3 +1,25 @@
+2027-01-02T01:13:43+00:00 · test
+exit: 0
+id: REQ-1
+mismatch: false
+observed: {"different openings offered":3,"finished file passes inspection":true,"older window can overwrite newer work":false,"private footage accepted":false,"shots redrawn after one line changes":1}
+protocol: 4
+results: [{"exit":0,"path":"quality/tests/probe_studio.py","stderr":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"e2fc2073af3e7428af84d3bc34ae806865a93a4c09af0ab83c39006194d1c199"}]
+
+2027-01-02T01:13:12+00:00 · handoff
+actor: Claude
+change: Merged the GPU worker from pull request 15, wrote Popmiles shots for it, and corrected pages that described the old queue worker
+decision: One run started by a person, no queue
+goal: Prepare a first paid test of Wan 2.2 character motion
+limits: Never run on a GPU. Nothing deployed
+next: Improve the scripts the studio writes
+open: Owner approval and limit for one run
+resume: Read infra/aws/creative/README.md
+why: The owner asked whether Wan 2.2 would give better character motion
+
+2027-01-02T01:13:12+00:00 · scan
+.github/workflows/engine-tests.yml, CUsersAyoAppDataLocalTemptmp8cbtkvfz/opt/dlami/nvme/models.json, CUsersAyoAppDataLocalTemptmp_deabnbv/opt/dlami/nvme/models.json, CUsersAyoAppDataLocalTemptmp_deabnbv/opt/dlami/nvme/worker.tar, CUsersAyoAppDataLocalTemptmpe7d0j9ny/opt/dlami/nvme/models.json, CUsersAyoAppDataLocalTemptmpe7d0j9ny/opt/dlami/nvme/worker.tar, architecture/aws/AWS_MIGRATION_AND_GPU_MATRIX.md, economics/cost-models/UNIT_ECONOMICS.md, economics/spend/estimate.py, economics/spend/prices.json, economics/tests/test_spend.py, founder/CURRENT_STATUS.md, founder/HANDOFF.md, founder/HOW_IT_WORKS.md, founder/REMAINING_BLOCKERS.md, founder/VERIFIED_OUTCOMES.md, infra/aws/creative/README.md, infra/aws/creative/deploy_all.py, infra/aws/creative/gpu-worker.yaml, infra/aws/creative/gpu_worker/Dockerfile, infra/aws/creative/gpu_worker/jobs/first-test.json, infra/aws/creative/gpu_worker/jobs/popmiles-first.json, infra/aws/creative/gpu_worker/models.json, infra/aws/creative/gpu_worker/run_job.py, infra/aws/creative/gpu_worker/stage.sh, infra/aws/creative/gpu_worker/worker_daemon.py, infra/aws/creative/guardrails.yaml, infra/aws/creative/tests/test_gpu_worker.py, infra/aws/creative/tests/test_templates.py, infra/aws/creative/workflows/wan22_i2v_character.json
+
 2027-01-02T01:10:18+00:00 · test
 exit: 0
 id: REQ-1
