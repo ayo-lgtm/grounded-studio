@@ -21,6 +21,7 @@ FPS = 16  # the speed Wan 2.2 14B was made for
 AVOID = ("static, still image, blurry, low quality, jpeg artifacts, subtitles, text, watermark, overexposed, "
          "extra fingers, fused fingers, deformed hands, deformed face, extra limbs, three legs, walking backwards")
 MODES = {"fast": {"steps": 4, "cfg": 1.0}, "full": {"steps": 20, "cfg": 3.5}}
+PICK_MINUTES = 6  # how long a paid GPU may wait for a person to choose a still
 SIZES = {(720, 1280), (1280, 720), (480, 832), (832, 480)}
 
 
@@ -31,13 +32,16 @@ def check_job(job: dict) -> dict:
         raise ValueError("still needs either a prompt or a file")
     if still.get("file") and not re.fullmatch(r"[\w-]{1,60}\.(png|jpg)", still["file"]):
         raise ValueError("still file must be a plain png or jpg name")
+    seeds = still.get("seeds", [])
+    if not isinstance(seeds, list) or len(seeds) > 6 or any(type(s) is not int or not 0 <= s < 2**63 for s in seeds) or (seeds and still.get("file")):
+        raise ValueError("seeds must be up to 6 whole numbers, and only for a still made from a prompt")
     clips = job.get("clips")
     if not isinstance(clips, list) or not 1 <= len(clips) <= 12:
         raise ValueError("a job has 1 to 12 clips")
     names = set()
     for clip in clips:
         name = clip.get("name", "")
-        if not re.fullmatch(r"[a-z0-9-]{1,40}", name) or name in names | {"still", "status"}:
+        if not re.fullmatch(r"[a-z0-9-]{1,40}", name) or name in names | {"still", "status"} or re.fullmatch(r"still-\d+", name):
             raise ValueError("each clip needs its own short name in lowercase letters, numbers and dashes")
         names.add(name)
         if clip.get("mode") not in MODES or (clip.get("width"), clip.get("height")) not in SIZES:
@@ -128,7 +132,20 @@ def publish(source: Path, target: Path) -> None:
     part.replace(target)
 
 
-def run(job: dict, comfy: Path, job_dir: Path, out: Path, deadline: float, make=make, clock=time.monotonic) -> dict:
+def choose(pick: Path, options: dict, until: float, clock=time.monotonic, sleep=time.sleep) -> Path | None:
+    """Wait for a still's name in the pick file. "none" ends the run. No answer means the first still."""
+    while clock() < until:
+        answer = pick.read_text().strip() if pick.exists() else ""
+        if answer == "none":
+            return None
+        if answer in options:
+            return options[answer]
+        sleep(1)
+    return next(iter(options.values()))
+
+
+def run(job: dict, comfy: Path, job_dir: Path, out: Path, deadline: float, make=make, clock=time.monotonic,
+        sleep=time.sleep) -> dict:
     status = {"started": time.time(), "state": "running", "items": []}
 
     def save():
@@ -155,8 +172,20 @@ def run(job: dict, comfy: Path, job_dir: Path, out: Path, deadline: float, make=
     if still.get("file"):
         shutil.copyfile(job_dir / still["file"], picture)
     else:
-        made = one("still", graph(still["prompt"], still.get("seed", 1), first["width"], first["height"],
-                                  mode="full", frames=1, name="still"), ".png")
+        seeds = still.get("seeds") or [still.get("seed", 1)]
+        options = {}
+        for n, seed in enumerate(seeds, 1):
+            name = f"still-{n}" if len(seeds) > 1 else "still"
+            made = one(name, graph(still["prompt"], seed, first["width"], first["height"], mode="full", frames=1, name=name), ".png")
+            if made:
+                options[name] = made
+        made = next(iter(options.values()), None)
+        if len(options) > 1:
+            status["state"] = "waiting for a choice of still"
+            save()
+            made = choose(job_dir / "pick" / "pick.txt", options, min(deadline, clock() + PICK_MINUTES * 60), clock, sleep)
+            status.update(state="running", still=next((n for n, p in options.items() if p == made), "none"))
+            save()
         if made:
             shutil.copyfile(made, picture)
     for clip in job["clips"] if picture.exists() else []:
@@ -165,7 +194,7 @@ def run(job: dict, comfy: Path, job_dir: Path, out: Path, deadline: float, make=
             continue
         one(clip["name"], graph(clip["prompt"], clip.get("seed", 1), clip["width"], clip["height"], mode=clip["mode"],
                                 frames=clip["seconds"] * FPS + 1, name=clip["name"], image="still.png"), ".mp4")
-    good = sum(i["state"] == "done" and i["name"] != "still" for i in status["items"])
+    good = sum(i["state"] == "done" and not i["name"].startswith("still") for i in status["items"])
     status.update(state="done" if good == len(job["clips"]) else "partly done" if good else "failed", finished=time.time())
     save()
     return status

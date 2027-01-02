@@ -163,6 +163,9 @@ Order of work after approval:
 4. Start the Run state machine with {"job": "first-test"}. Results appear in
    results/<run name>/ as each clip finishes, with status.json and worker.log.
    jobs/popmiles-made-for-you.json is a second job, with shots written for the Popmiles ad.
+   A job with several still seeds pauses for up to 6 minutes after making them. To
+   choose, store the name, such as still-2, at jobs/<run name>.pick in the Store
+   bucket. "none" ends the run. No answer means still-1.
 5. Redeploy with Enabled=false. This removes the only permission to start a GPU.
 
 How a run stops is described at the top of gpu-worker.yaml. The budget alone

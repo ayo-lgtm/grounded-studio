@@ -1,7 +1,7 @@
 {
   "about": "Person shots for the Popmiles ad \"Made for you\". An invented person, no real likeness, no logo. Every clip starts from the same still, so the person, clothes and room match.",
   "still": {
-    "seed": 41,
+    "seeds": [41, 42, 43, 44],
     "prompt": "Vertical photo, natural phone-camera look, full body in frame from head to feet with space above the head. A woman in her early forties with warm brown skin, an ordinary healthy build and dark curly hair tied back stands barefoot on a wooden floor in the middle of a small lived-in living room. She wears a plain dark green t-shirt and plain black leggings. She faces the camera and holds a phone at chest height in her right hand, looking down at it; only the plain dark back of the phone is visible, never the screen. Her expression is tired and unconvinced. Behind her are a soft grey sofa pushed against the wall, a folded blanket and a houseplant. There is clear open floor around her and no exercise equipment anywhere. Soft morning light from a window on the left. Visible skin texture, realistic proportions, plain walls, no writing anywhere."
   },
   "clips": [
