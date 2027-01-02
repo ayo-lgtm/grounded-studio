@@ -82,6 +82,8 @@ class Job(unittest.TestCase):
 
                 def sleep(seconds):
                     now[0] += seconds
+                    if answer and now[0] == 2:
+                        (root / "pick/pick.txt").write_text("stil-2")  # a typo is ignored until it is corrected
                     if answer and now[0] == 5:
                         (root / "pick/pick.txt").write_text(answer + "\n")
                 status = run_job.run(job, root, root, root / "out", 3000, make=make, clock=lambda: now[0], sleep=sleep)
@@ -122,8 +124,13 @@ class Startup(unittest.TestCase):
                 "curl": 'case "$*" in *tags/instance/Job) echo -n "$JOBNAME";; *tags/instance/Run) echo -n run-1;; *) echo -n token;; esac',
                 "nvidia-smi": "exit ${NO_GPU:-0}", "mountpoint": "exit 0", "chown": "exit 0",
                 "aws": 'echo "aws $*" >> $CALLS\n'
-                       'case "$*" in *code/models.json*) cp "$MODELS" "${@: -1}";; *image/worker.tar*) [ -z "$NO_IMAGE" ] && touch "${@: -1}";; esac',
-                "docker": 'echo "docker $*" >> $CALLS\n[ "$1" = run ] && { echo v > "$OUTDIR/clip.mp4"; exit ${BAD_JOB:-0}; }; exit 0'}
+                       'case "$*" in *code/models.json*) cp "$MODELS" "${@: -1}";; *worker.log*) exit ${NO_LOG:-0};; *jobs/run-1.pick*) [ -n "$PICKS" ] || exit 1; '
+                       '[ -e "$CALLS.typo" ] && echo still-2 > "${@: -1}" || { touch "$CALLS.typo"; echo stil-2 > "${@: -1}"; };; *image/worker.tar*) [ -z "$NO_IMAGE" ] && touch "${@: -1}";; esac',
+                "sleep": "exec /bin/sleep 0.1",
+                "docker": 'echo "docker $*" >> $CALLS\n'
+                          'if [ "$1" = run ] && [ -n "$PICKS" ]; then for _ in {1..50}; do /bin/sleep 0.1; '
+                          'grep -qx still-2 "$PICKFILE" 2>/dev/null && echo "saw still-2" >> $CALLS && break; done; fi\n'
+                          '[ "$1" = run ] && { echo v > "$OUTDIR/clip.mp4"; exit ${BAD_JOB:-0}; }; exit 0'}
             for name, body in tools.items():
                 tool = Path(tmp) / "bin" / name
                 tool.write_text("#!/bin/bash\n" + body + "\n")
@@ -131,7 +138,8 @@ class Startup(unittest.TestCase):
             calls = Path(tmp) / "calls"
             subprocess.run(["bash", "-c", text], timeout=60, env={
                 **os.environ, "PATH": f"{tmp}/bin:{os.environ['PATH']}", "CALLS": str(calls), "JOBNAME": job,
-                "MODELS": str(ROOT / "gpu_worker/models.json"), "OUTDIR": tmp + "/opt/grounded/out", **fail})
+                "MODELS": str(ROOT / "gpu_worker/models.json"), "OUTDIR": tmp + "/opt/grounded/out",
+                "PICKFILE": tmp + "/opt/dlami/nvme/job/pick/pick.txt", **fail})
             return calls.read_text().replace(tmp, "").splitlines()
 
     def check_ends(self, calls):
@@ -148,8 +156,13 @@ class Startup(unittest.TestCase):
         self.assertIn("--network none", docker)
         self.assertIn("--minutes 57", docker)
 
+    def test_a_mistyped_still_can_be_corrected_during_the_run(self):
+        calls = self.boot(PICKS="1")
+        self.check_ends(calls)
+        self.assertIn("saw still-2", calls)
+
     def test_it_powers_off_after_every_kind_of_failure(self):
-        for fail in ({"BAD_JOB": "1"}, {"NO_GPU": "1"}, {"NO_IMAGE": "1"}):
+        for fail in ({"BAD_JOB": "1"}, {"NO_GPU": "1"}, {"NO_IMAGE": "1"}, {"NO_LOG": "1"}):
             with self.subTest(fail):
                 self.check_ends(self.boot(**fail))
         calls = self.boot(job="$(reboot)")
