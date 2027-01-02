@@ -145,13 +145,17 @@ guardrails stack. If the stop was applied, reset the budget action first.
 
 ## Wan 2.2 clips on a GPU
 
-Not deployed and never run on a GPU. It needs the owner's approval of the cost.
+Each run needs the owner's approval of the cost. One approved run was made on
+2027-01-02. The stack is deployed with Enabled=false, so nothing can start a GPU.
 
 gpu-worker.yaml makes one batch of clips per run on a g6e.xlarge: one L40S with
 48 GB, and 4 vCPU, which is all the current quota allows. Wan's own 14B command
 asks for 80 GB. This uses ComfyUI's smaller fp8 files of the same 14B models,
-which ComfyUI lists as fitting a 24 GB card at 640x640. 720x1280 on this machine,
-and its 32 GB of memory, are untested.
+which ComfyUI lists as fitting a 24 GB card at 640x640.
+
+Measured in that run, 23 minutes in all: 7 minutes to load, then about 105 seconds
+for a fast 4-second 720x1280 clip and 333 seconds for a full-quality 5-second
+480x832 clip. Memory was enough for both. Full quality at 720x1280 is untested.
 
 Order of work after approval:
 
@@ -165,7 +169,7 @@ Order of work after approval:
    jobs/popmiles-made-for-you.json is a second job, with shots written for the Popmiles ad.
    A job with several still seeds pauses for up to 6 minutes after making them. To
    choose, store the name, such as still-2, at jobs/<run name>.pick in the Store
-   bucket. "none" ends the run. No answer means still-1.
+   bucket. A mistyped name is ignored until you correct it. "none" ends the run. No answer means still-1.
 5. Redeploy with Enabled=false. This removes the only permission to start a GPU.
 
 How a run stops is described at the top of gpu-worker.yaml. The budget alone
