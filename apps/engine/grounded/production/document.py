@@ -40,7 +40,9 @@ class Move(Strict):
 class Layer(Strict):
     """Something placed on top of a shot. Sizes and positions are fractions of the picture."""
     id: Id
-    kind: Literal["text", "arrow", "box", "logo", "blur"]
+    kind: Literal["text", "arrow", "box", "logo", "blur", "screen"]
+    asset: Id | None = None  # the recording a screen layer plays
+    trim_in: float = Field(default=0, ge=0, le=36000)
     text: Short = ""
     style: Literal["plate", "plain", "accent"] = "plate"
     color: Hex | None = None
@@ -61,6 +63,8 @@ class Layer(Strict):
     def in_order(self) -> "Layer":
         if (self.shape == "free") != (len(self.points) >= 3) or (self.shape != "rect" and self.kind not in ("box", "blur")):
             raise ValueError("a drawn shape needs at least three points, and only boxes and blurs have shapes")
+        if (self.kind == "screen") != bool(self.asset):
+            raise ValueError("an app screen layer needs a video, and no other layer takes one")
         if self.end is not None and self.end <= self.start:
             raise ValueError("a layer must end after it starts")
         times = [k.at for k in self.keys]
@@ -115,6 +119,7 @@ class Scene(Strict):
     trim_in: float = Field(default=0, ge=0, le=36000)
     speed: float = Field(default=1, ge=0.25, le=4)
     focus: tuple[Unit, Unit] = (0.5, 0.5)
+    closer: float = Field(default=1, ge=1, le=3)  # crops footage in around the focus, to make room beside a person
     zooms: list[Zoom] = Field(default_factory=list, max_length=12)
     volume: Unit = 0
     bars: list[Bar] = Field(default_factory=list, max_length=5)
@@ -146,6 +151,13 @@ class Shot(Strict):
     layers: list[Layer] = Field(default_factory=list, max_length=20)
     cues: CueEdit | None = None
     source: Annotated[str, StringConstraints(max_length=300)] = ""
+
+    @model_validator(mode="after")
+    def one_reader_each(self) -> "Shot":
+        used = [a for a in (self.scene.asset, *(x.asset for x in self.layers)) if a]
+        if len(set(used)) != len(used):
+            raise ValueError("a shot can show each video once")
+        return self
 
 
 class Palette(Strict):
@@ -274,6 +286,7 @@ class Document(Strict):
     captions: Captions
     format: Format
     motion_kind: Short
+    notice: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] = ""  # on screen for the whole film
     helpers: list[HelperUse] = Field(default_factory=list, max_length=200)
 
     @model_validator(mode="after")
@@ -285,7 +298,7 @@ class Document(Strict):
         return self
 
     def assets(self) -> set[str]:
-        return {s.scene.asset for s in self.shots if s.scene.asset}
+        return {a for s in self.shots for a in (s.scene.asset, *(x.asset for x in s.layers)) if a}
 
 
 def clean(raw: dict[str, Any]) -> dict[str, Any]:
@@ -307,6 +320,8 @@ def clean(raw: dict[str, Any]) -> dict[str, Any]:
             d["layers"] = [x.model_dump(exclude_none=True, exclude_defaults=True) | {"id": x.id, "kind": x.kind} for x in s.layers]
         if s.cues:
             d["cues"] = s.cues.model_dump()
+    if not doc.notice:
+        out.pop("notice")
     if not doc.helpers:
         out.pop("helpers")
     if doc.brand.logo is None:

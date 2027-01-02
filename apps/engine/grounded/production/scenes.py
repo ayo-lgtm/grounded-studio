@@ -25,6 +25,12 @@ class Frame:
         self.fam = brand.get("font", "archivo")
         self.wide = w > h * 1.2
         self.tall = h > w * 1.5
+        self.notice = ""  # a label that stays on screen, such as "AI-generated person"
+
+    @property
+    def drop(self) -> float:
+        """How far headlines move down to leave room for the label."""
+        return (76 if self.tall else 66) if self.notice else 0
 
     @property
     def floor(self) -> float:
@@ -365,7 +371,7 @@ def _headline(f: Frame, s: str, drop: float = 0) -> None:
     fnt, lines = g.fit(s, f.fam, f.w * (0.84 if not f.wide else 0.5), 2, 84 if f.tall else 66, weight=800, width=96)
     lh = fnt.getSize() * 1.08
     k = g.out_cubic(g.prog(f.t, 0.12, 0.45))
-    top = f.h * (0.15 if f.tall else 0.08) + drop
+    top = f.h * (0.15 if f.tall else 0.08) + drop + f.drop
     wmax = max(fnt.measureText(x) for x in lines)
     x = f.w * 0.075
     c.save()
@@ -374,6 +380,17 @@ def _headline(f: Frame, s: str, drop: float = 0) -> None:
     for i, line in enumerate(lines):
         c.drawString(line, x, top + fnt.getSize() * 0.88 + i * lh, fnt, g.fill(f.pal["ink"]))
     c.restore()
+
+
+def draw_notice(f: Frame, scene: str) -> None:
+    """Large enough to read on a phone, and inside the part of the picture that apps leave clear."""
+    if f.notice:
+        fnt = g.font("atkinson", 40, 700)
+        w = fnt.measureText(f.notice) + 48
+        # The logo sits high on the brand cards, so the label goes above it there.
+        y = f.h * (0.07 if scene in {"reveal", "endcard"} else 0.143) if f.tall else f.h * 0.025
+        f.c.drawRRect(g.rrect(f.w / 2 - w / 2, y, w, 62, 31), g.fill("#101416", 0.86))
+        g.text(f.c, f.notice, f.w / 2, y + 44, fnt, g.fill("#ffffff"), "center")
 
 
 def _tag(f: Frame, s: str, x: float, y: float, align: str = "center") -> None:
@@ -391,7 +408,7 @@ def screen(f: Frame, p: dict[str, Any]) -> None:
     label = p.get("label")
     concept = f.media.is_concept(p["asset"])
     drop = (66 if f.tall else 34) if concept else 0  # the disclosure sits above the headline, clear of the app's own buttons
-    avail_top = f.h * (0.15 if f.tall else 0.08) + drop
+    avail_top = f.h * (0.15 if f.tall else 0.08) + drop + f.drop
     if label:
         avail_top += 190 if f.tall else 0 if f.wide and aspect < 1 else 124
     if aspect < 1:
@@ -435,12 +452,12 @@ def screen(f: Frame, p: dict[str, Any]) -> None:
     if label:  # last, so a zoom can never cover it
         _headline(f, str(label), drop)
     if concept:
-        _tag(f, "Concept screen, made for this ad", f.w / 2 if not f.wide else f.w * 0.74, f.h * 0.143 if f.tall else f.h * 0.03)
+        _tag(f, "Concept screen, made for this ad", f.w / 2 if not f.wide else f.w * 0.74, (f.h * 0.143 if f.tall else f.h * 0.03) + f.drop)
 
 
 def footage(f: Frame, p: dict[str, Any]) -> None:
     """Uploaded footage filled to frame, cropped around a focus point."""
-    img = f.media.frame(p["asset"], f.t * p.get("speed", 1.0) + p.get("trim_in", 0.0), f.w, f.h, p.get("focus", (0.5, 0.5)))
+    img = f.media.frame(p["asset"], f.t * p.get("speed", 1.0) + p.get("trim_in", 0.0), f.w, f.h, p.get("focus", (0.5, 0.5)), p.get("closer", 1.0))
     f.c.save()
     f.c.scale(1 / f.media.scale, 1 / f.media.scale)
     f.c.drawImage(img, 0, 0)
@@ -455,7 +472,7 @@ def chart(f: Frame, p: dict[str, Any]) -> None:
     c.clear(g.color(pal["paper"]))
     left, width = f.w * 0.075, f.w * 0.85
     title, lines = g.fit(str(p.get("label") or ""), f.fam, width, 3 if f.tall else 2, 84 if f.tall else 68, weight=800, width=96)
-    y = f.h * (0.15 if f.tall else 0.08)
+    y = f.h * (0.15 if f.tall else 0.08) + f.drop
     for line in lines if p.get("label") else []:
         g.text(c, line, left, y + title.getSize() * 0.88, title, g.fill(pal["ink"]))
         y += title.getSize() * 1.08

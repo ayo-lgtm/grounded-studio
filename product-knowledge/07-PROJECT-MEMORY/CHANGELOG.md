@@ -1,3 +1,28 @@
+2027-01-02T12:44:19+00:00 · scan
+quality/ACCEPTANCE_MATRIX.md
+
+2027-01-02T12:43:27+00:00 · test
+exit: 0
+id: REQ-1
+mismatch: false
+observed: {"different openings offered":3,"finished file passes inspection":true,"older window can overwrite newer work":false,"private footage accepted":false,"shots redrawn after one line changes":1}
+protocol: 4
+results: [{"exit":0,"path":"quality/tests/probe_studio.py","stderr":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"e2fc2073af3e7428af84d3bc34ae806865a93a4c09af0ab83c39006194d1c199"}]
+
+2027-01-02T12:42:23+00:00 · handoff
+actor: Claude
+change: A shot can show an app recording beside a person. Footage can be cropped closer. A label can stay on screen for the whole video. New warnings cover an unlabelled AI-made person, an AI-made person speaking from experience, ads that are mostly words and logos, and ads that never ask for anything.
+decision: Script 1, Made for somebody else, chosen by the owner on 2027-01-02
+goal: Let an ad have a person talking to the viewer
+limits: The label warning relies on the video being marked AI-made with the word person in its name or note. The editor controls for these were not tried by hand in the browser.
+next: Add the last talking shot to the script 1 project and render at full size
+open: The owner's view of the talking test clip, and the last talking shot
+resume: Read founder/HANDOFF.md
+why: The owner said the first cut did not advertise anything, and the ad study on 2027-01-02 showed what was missing
+
+2027-01-02T12:42:23+00:00 · scan
+apps/creative_studio/studio_api.py, apps/creative_studio/web/studio/app.js, apps/engine/grounded/production/brands.py, apps/engine/grounded/production/document.py, apps/engine/grounded/production/layers.py, apps/engine/grounded/production/pipeline.py, apps/engine/grounded/production/planner.py, apps/engine/grounded/production/scenes.py, apps/engine/grounded/production/segment.py, apps/engine/tests/test_production.py
+
 2027-01-02T03:08:30+00:00 · scan
 founder/HANDOFF.md, infra/aws/creative/README.md, infra/aws/creative/gpu-worker.yaml, infra/aws/creative/tests/test_gpu_worker.py
 

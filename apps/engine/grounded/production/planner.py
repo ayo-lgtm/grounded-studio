@@ -42,6 +42,11 @@ def turn_shot(hook: dict[str, Any]) -> dict[str, Any]:
     return shot("Turn", hook["turn"], words(hook["turn"], "light" if hook["scene"].get("tone") == "dark" else "dark"), 2.0)
 
 
+# An instruction to the viewer, at the start of a sentence or joined to one. "Free to start" is an offer, not an ask.
+ASK = re.compile(r"(?:^|[.!?,;:]\s+|\b(?:and|then)\s+)(?:tap|try|start|get|join|see|tell|open|visit|book|download|sign up|check|find|ask|write|"
+                 r"send|watch|learn|paste|run|scan|go to|swipe|order|buy|call|comment|follow|save|share)\b", re.I)
+
+
 def main_message(brief: dict[str, Any], kit: dict[str, Any]) -> str:
     """The one thing people should remember. It is said right after the opening, in every ad."""
     return sentence(brief.get("message") or brief.get("promise") or kit.get("message") or kit.get("promise") or "")
@@ -111,7 +116,9 @@ def plan_shots(brief: dict[str, Any], kit: dict[str, Any], hook: dict[str, Any])
     # Show the product while saying it. Without a recording, the name and logo carry it.
     scene = {"type": "screen", "asset": asset, "label": ""} if asset else {"type": "reveal", "text": kit.get("descriptor", "")}
     shots.append(shot("Main message", message, scene, 2.6, enter="wipe"))
-    close = " ".join(x for x in (f"{kit['name']}.", kit.get("tagline", ""), sentence(brief.get("cta") or kit.get("offer") or "")) if x and x != ".")
+    offer = sentence(brief.get("cta") or kit.get("offer") or "")
+    ask = offer if ASK.search(offer) else f"Try {kit['name']} today. {offer}".strip()
+    close = " ".join(x for x in ("" if kit["name"] in ask else f"{kit['name']}.", sentence(kit.get("tagline") or ""), ask) if x and x != ".")
     budget = target - read_seconds(close) - 1.6 - sum(read_seconds(s["line"]) + 0.5 for s in shots)
     used: set[str] = set()
     for fact in facts:

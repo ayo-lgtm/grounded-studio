@@ -103,6 +103,24 @@ def draw(f: Any, layers: list[dict[str, Any]], logo: Any) -> list[dict[str, Any]
         elif kind == "logo":
             logo(f, 0, 0, width, 1.0, alpha)
             height = width
+        elif kind == "screen":  # a phone beside whoever is talking
+            full = f.w * max([layer.get("size", DEFAULTS["size"])] + [k["size"] for k in layer.get("keys", []) if k.get("size")])
+            aspect = f.media.aspect(layer["asset"])
+            img = f.media.frame(layer["asset"], f.t - start + layer.get("trim_in", 0.0), full, full / aspect)
+            height, bez, rad = width / aspect, width * 0.022, width * 0.085
+            outer = g.rrect(-width / 2 - bez, -height / 2 - bez, width + 2 * bez, height + 2 * bez, rad + bez)
+            if alpha > 0.99:
+                g.shadow(c, outer, 22, 26, 0.34)
+            c.drawRRect(outer, g.fill("#14181b", alpha))
+            c.save()
+            c.clipRRect(g.rrect(-width / 2, -height / 2, width, height, rad), True)
+            c.drawImageRect(img, skia.Rect.MakeXYWH(-width / 2, -height / 2, width, height), skia.SamplingOptions(skia.FilterMode.kLinear), skia.Paint(Alphaf=alpha))
+            c.restore()
+            if f.media.is_concept(layer["asset"]):
+                fnt = g.font("atkinson", 30, 600)
+                wide = fnt.measureText("Concept screen") + 36
+                c.drawRRect(g.rrect(-wide / 2, height / 2 - 64, wide, 48, 24), g.fill("#101416"))
+                g.text(c, "Concept screen", 0, height / 2 - 30, fnt, g.fill("#ffffff"), "center")
         elif kind == "blur":  # never fades: hidden things stay hidden from the first frame
             _blur(c, outline(layer, width, height, 14), max(18.0, min(width, height) * 0.3))
         c.restore()

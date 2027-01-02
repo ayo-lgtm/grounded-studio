@@ -85,11 +85,16 @@ def timeline(store: Store, doc: dict[str, Any]) -> dict[str, Any]:
     return {"items": out, "duration": at / fps, "fps": fps}
 
 
+def shot_assets(shot: dict[str, Any]) -> list[str]:
+    """Every video a shot shows: its own, and any app screen placed on top."""
+    return [a for a in (shot["scene"].get("asset"), *(x.get("asset") for x in shot.get("layers", []))) if a]
+
+
 def segment_job(store: Store, doc: dict[str, Any], item: dict[str, Any], aspect: str, quality: str) -> dict[str, Any]:
     s = item["shot"]
     assets, identity = {}, {}
-    if s["scene"].get("asset"):
-        a = store.asset(s["scene"]["asset"])
+    for aid in shot_assets(s):
+        a = store.asset(aid)
         if a["workspace"] != "creative":
             raise PermissionError("Private briefing material cannot be used in Creative Studio.")
         assets[a["id"]] = {"path": a["file"], "width": a["probe"]["width"], "height": a["probe"]["height"], "concept": bool(a["concept"])}
@@ -98,6 +103,8 @@ def segment_job(store: Store, doc: dict[str, Any], item: dict[str, Any], aspect:
     brand = {k: kit.get(k) for k in ("name", "font", "palette", "logo", "tagline", "descriptor")}
     job = {"scene": {k: v for k, v in s["scene"].items() if k != "volume"}, "layers": s.get("layers", []), "words": item["words"], "duration": item["duration"], "frames": item["frames"], "fps": doc["format"]["fps"],
            "aspect": aspect, "quality": quality, "captions": doc["captions"], "brand": brand, "enter": s["enter"], "leave": s["leave"]}
+    if doc.get("notice"):
+        job["notice"] = doc["notice"]
     key = hashlib.sha256(json.dumps([scenes.RENDERER_VERSION, skia.__version__, job, identity], sort_keys=True).encode()).hexdigest()[:40]
     return {**job, "assets": assets, "key": key, "out": str(store.root / "segments" / f"{key}.mp4")}
 
@@ -129,6 +136,23 @@ def mix_key(doc: dict[str, Any], tl: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps([tl["fps"], doc["music"], parts], sort_keys=True).encode()).hexdigest()[:24]
 
 
+SELF = re.compile(r"\b(i|i'm|i've|i'd|i'll|me|my|mine|myself)\b", re.I)
+
+
+def person_problems(store: Store, doc: dict[str, Any]) -> list[dict[str, str]]:
+    """A made-up person must be labelled, and cannot claim to have used anything."""
+    made_up = "person" in doc.get("notice", "").lower()
+    for s in doc["shots"]:
+        for a in map(store.asset, shot_assets(s)):
+            if a["rights"] == "synthetic" and "person" in f"{a['name']} {a['rights_note']}".lower():
+                made_up = True
+    if not made_up:
+        return []
+    out = [] if doc.get("notice") else [{"shot": "", "text": "A person in this ad was made by AI. Add the label “AI-generated person” under Look."}]
+    return out + [{"shot": s["id"], "text": "An AI-generated person cannot speak from experience. Say “you”, not “I” or “my”."}
+                  for s in doc["shots"] if SELF.search(s["line"].replace("\u2019", "'"))]
+
+
 EARLY = 9.0  # seconds within which a viewer should know what this is for
 COMMON = set("about after again also because been before being does down each even every from have here into it's just like made make more most much only other over "
              "that that's their them then there these they this those what when where which will with without your you're yours today".split())
@@ -158,6 +182,13 @@ def message_problems(doc: dict[str, Any], tl: dict[str, Any]) -> list[str]:
     props, product = share({"objects", "character"}), share({"screen", "footage"})
     if props > 0.34 and props > product:
         out.append(f"Props and characters fill {props:.0%} of this ad, and the product {product:.0%}. People may remember the props instead.")
+    cards = sum(it["duration"] for it in items if it["shot"]["scene"]["type"] in {"kinetic", "reveal", "endcard"}
+                and not any(x["kind"] == "screen" for x in it["shot"].get("layers", []))) / total
+    if cards > 0.5:
+        out.append(f"Words and logos fill {cards:.0%} of this ad. Show a person or the product instead.")
+    last = next((it["shot"]["line"] for it in reversed(items) if it["shot"]["line"].strip()), "")
+    if last and not planner.ASK.search(last):
+        out.append("Nobody asks the viewer to do anything. End by saying what to do, such as “Tap below and start free.”")
     return out
 
 
@@ -167,7 +198,7 @@ def warnings(store: Store, doc: dict[str, Any], tl: dict[str, Any]) -> list[dict
     target = float(doc["brief"].get("duration", 25))
     if abs(tl["duration"] - target) > 5:
         out.append({"shot": "", "text": f"Runs {tl['duration']:.0f} seconds. You asked for about {target:.0f}."})
-    out += [{"shot": "", "text": p} for p in message_problems(doc, tl)]
+    out += [{"shot": "", "text": p} for p in message_problems(doc, tl)] + person_problems(store, doc)
     for it in tl["items"]:
         s = it["shot"]
         out += [{"shot": s["id"], "text": p} for p in claim_problems(s["line"], doc["brand"]) + vague_words(s["line"])]
@@ -176,6 +207,10 @@ def warnings(store: Store, doc: dict[str, Any], tl: dict[str, Any]) -> list[dict
         if s.get("cues") and not it["timed"]:
             out.append({"shot": s["id"], "text": "The narration changed, so your caption timing for this shot is not being used."})
         for layer in s.get("layers", []):
+            if layer["kind"] == "screen":
+                a = store.asset(layer["asset"])
+                if a["probe"]["duration"] - layer.get("trim_in", 0) < min(layer.get("end", 1e9), it["duration"]) - layer.get("start", 0) - 0.1:
+                    out.append({"shot": s["id"], "text": f"{a['name']} is shorter than its time on screen, so its last frame will hold."})
             if layer.get("start", 0) >= it["duration"]:
                 out.append({"shot": s["id"], "text": f"A {layer['kind']} layer starts after this shot ends."})
         if s["scene"].get("asset"):
@@ -203,7 +238,7 @@ def captions_files(tl: dict[str, Any], dest: Path) -> None:
 
 
 def rights_summary(store: Store, doc: dict[str, Any], tl: dict[str, Any]) -> dict[str, Any]:
-    used = {it["shot"]["scene"]["asset"] for it in tl["items"] if it["shot"]["scene"].get("asset")}
+    used = {a for it in tl["items"] for a in shot_assets(it["shot"])}
     items = [{"item": a["name"], "kind": "Footage", "rights": a["rights"], "note": a["rights_note"], "concept": bool(a["concept"]), "sha256": a["sha256"]}
              for a in (store.asset(x) for x in sorted(used))]
     if doc["voice"]["on"]:
@@ -347,7 +382,7 @@ def render(store: Store, pid: str, revision: int, quality: str, aspect: str, rep
         }
         manifest = {"schema": 1, "document": doc, "evidence": evidence, "rights": rights,
                     "assets": {x["id"]: {"name": x["name"], "sha256": x["sha256"], "rights": x["rights"]} for x in
-                               (store.asset(a) for a in {s["scene"]["asset"] for s in doc["shots"] if s["scene"].get("asset")})}}
+                               (store.asset(a) for a in {a for s in doc["shots"] for a in shot_assets(s)})}}
         (work / "project.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         work.replace(dest)
     except BaseException:

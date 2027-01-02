@@ -187,6 +187,52 @@ class ProductionTest(unittest.TestCase):
         planner.set_hook(doc, "h_human")
         self.assertEqual(doc["shots"][1]["line"], "My own words.")
 
+    def test_a_person_talking_with_the_app_beside_them(self):
+        """The ad study, 2027-01-02: keep the face, float the app, label an AI-made person, and ask for something."""
+        from grounded.production import document, gfx as g, planner, scenes, segment
+        doc = planner.new_ad("Talk", {"product": "Popmiles"}, brands.get("popmiles"))
+        self.assertTrue(planner.ASK.search(doc["shots"][-1]["line"]))
+        self.assertFalse(planner.ASK.search("Popmiles. Your pace. Your promise. Free to start."))
+        self.assertNotIn("notice", document.clean(doc))  # projects saved before labels stay the same
+        shot = doc["shots"][0]
+        shot["layers"] = [{"id": "lay_app", "kind": "screen", "asset": "ast_app", "x": .74, "y": .36, "size": .4}]
+        self.assertEqual(pipeline.shot_assets(document.clean(doc)["shots"][0]), ["ast_app"])
+        for bad in ({"id": "b", "kind": "screen"}, {"id": "b", "kind": "text", "asset": "ast_app"}, {"id": "b", "kind": "screen", "asset": "ast_app"}):
+            broken = json.loads(json.dumps(doc))
+            broken["shots"][0]["layers"].append(bad)
+            with self.assertRaises(ValueError):
+                document.clean(broken)
+
+        class Green:
+            scale = 1.0
+            aspect = staticmethod(lambda key: 0.5)
+            is_concept = staticmethod(lambda key: False)
+
+            def frame(self, key, t, w, h, focus=None, closer=1.0):
+                surface, _ = g.canvas(int(w), int(h))
+                surface.getCanvas().clear(g.color("#00ff00"))
+                return surface.makeImageSnapshot()
+        surface, pixels = g.canvas(1080, 1920)
+        job = {"scene": {"type": "kinetic", "tone": "light"}, "layers": shot["layers"], "words": [], "duration": 3, "aspect": "9:16", "captions": {"on": True},
+               "brand": brands.get("popmiles"), "notice": "AI-generated person"}
+        with surface as c:
+            segment.draw_frame(c, job, 1.5, Green())
+        self.assertEqual(list(pixels[int(1920 * .36), int(1080 * .74), :3]), [0, 255, 0])
+        self.assertLess(int(pixels[300, 400:680, :3].min()), 60)  # the dark label, inside the area apps leave clear
+
+    def test_an_ai_made_person_is_labelled_and_claims_nothing(self):
+        from types import SimpleNamespace
+        from grounded.production import planner
+        store = SimpleNamespace(asset=lambda a: {"rights": "synthetic", "name": "Talking shot", "rights_note": "AI-generated person"})
+        doc = planner.new_ad("Talk", {"product": "Popmiles"}, brands.get("popmiles"))
+        self.assertEqual(pipeline.person_problems(store, doc), [])
+        doc["shots"][0].update(scene={"type": "footage", "asset": "ast_her"}, line="I use it every day.")
+        found = " ".join(p["text"] for p in pipeline.person_problems(store, doc))
+        self.assertIn("Add the label", found)
+        self.assertIn("cannot speak from experience", found)
+        doc["notice"], doc["shots"][0]["line"] = "AI-generated person", "Stop doing workouts that were made for somebody else."
+        self.assertEqual(pipeline.person_problems(store, doc), [])
+
     def test_logo_and_end_card_leave_the_caption_band_empty(self):
         """Seen 2027-01-01: captions covered the button on the end card."""
         from grounded.production import gfx as g, scenes

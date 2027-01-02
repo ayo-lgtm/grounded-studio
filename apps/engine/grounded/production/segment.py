@@ -38,13 +38,14 @@ class Media:
     def aspect(self, key: str) -> float:
         return self.assets[key]["width"] / self.assets[key]["height"]
 
-    def frame(self, key: str, t: float, width: float, height: float, focus: tuple[float, float] = (0.5, 0.5)) -> skia.Image:
+    def frame(self, key: str, t: float, width: float, height: float, focus: tuple[float, float] = (0.5, 0.5), closer: float = 1.0) -> skia.Image:
         """The picture at ``t``, cropped around ``focus`` to fill width x height scene units."""
         st = self.open.get(key)
         if st is None:
             w, h = (max(2, round(v * self.scale / 2) * 2) for v in (width, height))
             fx, fy = (min(1.0, max(0.0, float(v))) for v in focus)
-            crop = f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=bicubic,crop={w}:{h}:min(max(iw*{fx:.4f}-ow/2\\,0)\\,iw-ow):min(max(ih*{fy:.4f}-oh/2\\,0)\\,ih-oh)"
+            bw, bh = round(w * closer / 2) * 2, round(h * closer / 2) * 2
+            crop = f"scale={bw}:{bh}:force_original_aspect_ratio=increase:flags=bicubic,crop={w}:{h}:min(max(iw*{fx:.4f}-ow/2\\,0)\\,iw-ow):min(max(ih*{fy:.4f}-oh/2\\,0)\\,ih-oh)"
             proc = subprocess.Popen(
                 ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe", "-ss", f"{max(0.0, t):.3f}", "-i", self.assets[key]["path"],
                  "-an", "-vf", f"fps={self.fps},{crop}", "-f", "rawvideo", "-pix_fmt", "bgra", "-"],
@@ -79,8 +80,10 @@ class Media:
 def draw_frame(c: skia.Canvas, job: dict[str, Any], t: float, media: Media) -> dict[str, float] | None:
     w, h = SIZES[job["aspect"]]
     f = scenes.Frame(c, w, h, t, job["duration"], job["brand"], job["words"], media)
+    f.notice = job.get("notice", "")
     scenes.SCENES[job["scene"]["type"]](f, job["scene"])
     layers.draw(f, job.get("layers", []), scenes.draw_logo)
+    scenes.draw_notice(f, job["scene"]["type"])
     box = None
     if job["captions"].get("on") and scenes.needs_captions(job["scene"], job["words"], job["brand"]):
         box = scenes.draw_captions(f, job["captions"])

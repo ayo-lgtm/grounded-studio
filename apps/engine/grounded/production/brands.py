@@ -36,7 +36,7 @@ KITS: dict[str, dict[str, Any]] = {
         "pain": "You don't need a gym membership to start. You need a plan.",
         "openings": {"demo": "No gym. No equipment. You still get a workout.", "human": "That workout wasn't made for you. This one is."},
         "audience": "People who train around work and family",
-        "banned": ["AI-powered", "crush", "unlock", "journey", "no excuses", "cheat", "lazy", "earn miles", "#1", "best app", "guaranteed"],
+        "banned": ["AI-powered", "crush", "unlock", "journey", "no excuses", "cheat", "lazy", "earn miles", "#1", "best app", "guaranteed", "AI coach", "App Store", "Google Play"],
         "voice_note": "Calm, plain and on your side. No exclamation marks, no guilt.",
     },
     "lexura": {

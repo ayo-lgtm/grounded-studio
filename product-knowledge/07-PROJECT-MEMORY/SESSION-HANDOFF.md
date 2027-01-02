@@ -1,14 +1,13 @@
-Last recorded change: 2027-01-02T03:08:30+00:00
+Last recorded change: 2027-01-02T12:44:19+00:00
 The builder needs to explain the current changes.
-REQ-1 · Unverified or outdated 
 Earlier report • reconfirm before relying on it
 Actor: Claude
-Change: The logo and end-card scenes leave room for captions. Footage that stops being read partway is now an error instead of a frozen picture. The voice needs less memory.
-Decision: Captions stay at 58 percent of a tall frame because Reels covers the part below 65 percent
-Goal: Make a clean first cut of Made for you
-Limits: The full production tests cannot finish on this computer while memory is short; GitHub runs them. The first cut is half size.
-Next: Add the app pictures to project prj_91eb165e2911 and render at full size
-Open: Real app pictures with a no-equipment plan, a full-size render, and the owner's review of the voice, person and message
+Change: A shot can show an app recording beside a person. Footage can be cropped closer. A label can stay on screen for the whole video. New warnings cover an unlabelled AI-made person, an AI-made person speaking from experience, ads that are mostly words and logos, and ads that never ask for anything.
+Decision: Script 1, Made for somebody else, chosen by the owner on 2027-01-02
+Goal: Let an ad have a person talking to the viewer
+Limits: The label warning relies on the video being marked AI-made with the word person in its name or note. The editor controls for these were not tried by hand in the browser.
+Next: Add the last talking shot to the script 1 project and render at full size
+Open: The owner's view of the talking test clip, and the last talking shot
 Resume: Read founder/HANDOFF.md
-Why: Frames of the first cut showed captions over the button, and a person frozen mid-shot in a file that had passed inspection
-Latest file changes: founder/HANDOFF.md, infra/aws/creative/README.md, infra/aws/creative/gpu-worker.yaml, infra/aws/creative/tests/test_gpu_worker.py
+Why: The owner said the first cut did not advertise anything, and the ad study on 2027-01-02 showed what was missing
+Latest file changes: quality/ACCEPTANCE_MATRIX.md

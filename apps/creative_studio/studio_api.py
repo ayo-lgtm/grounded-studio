@@ -128,8 +128,8 @@ def build(root: Path, gate: Gateway | None = None) -> tuple[APIRouter, Store, pi
     def checked(raw: dict[str, Any]) -> dict[str, Any]:
         doc = document.clean(raw)
         for s in doc["shots"]:
-            if s["scene"].get("asset"):
-                store.asset(s["scene"]["asset"])
+            for aid in pipeline.shot_assets(s):
+                store.asset(aid)
         return doc
 
     def view(pid: str) -> dict[str, Any]:
