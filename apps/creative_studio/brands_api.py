@@ -6,7 +6,7 @@ import time
 import uuid
 from typing import Annotated, Any, Callable
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from grounded.production import brands, document
@@ -44,6 +44,8 @@ def checked(raw: dict[str, Any], kit_id: str) -> dict[str, Any]:
             raise ValueError(f"{what} are too close to read. Make one darker or the other lighter.")
     if g.contrast(pal["accent"], "#ffffff") < 3:
         raise ValueError("White button text would be hard to read on the accent colour. Choose a darker accent.")
+    if not brands.logo_shows(kit["logo"], pal["paper"]):
+        raise ValueError("The logo would disappear on the light colour. Use a darker version of it.")
     for field in ("tagline", "descriptor", "promise", "offer", "pain", *(f["say"] for f in facts)):
         words = kit.get(field, field)
         for p in brands.claim_problems(words, kit):
@@ -92,6 +94,15 @@ def brands_router(store: Store, guard: Callable[..., Any]) -> APIRouter:
                 db.execute("INSERT INTO brand_kits VALUES(?,?,1,?,?,0)", (bid, json.dumps(kit), now, now))
             return kit
         return guard(go)
+
+    @api.post("/brands/logo")
+    async def logo(request: Request) -> dict[str, Any]:
+        data = b""
+        async for part in request.stream():
+            data += part
+            if len(data) > 10_000_000:
+                break
+        return guard(lambda: brands.picture_logo(data))
 
     @api.put("/brands/{bid}")
     def update(bid: str, body: KitIn) -> dict[str, Any]:

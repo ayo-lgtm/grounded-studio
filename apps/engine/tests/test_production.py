@@ -271,10 +271,33 @@ class ProductionTest(unittest.TestCase):
         self.assertGreater(px[100:200, 100:440, 0].std(), 100)
         self.assertLess(px[400:560, 120:420, 0].std(), 8)
         self.assertTrue(segment.SIZES)
+        # a drawn triangle hides inside its edge and nowhere else
+        surface, px = gfx.canvas(400, 400)
+        with surface as c:
+            c.clear(gfx.color("#ffffff"))
+            for x in range(0, 400, 12):
+                c.drawRect(skia.Rect.MakeXYWH(x, 0, 6, 400), gfx.fill("#000000"))
+            f = scenes.Frame(c, 400, 400, 0.0, 3, doc["brand"], [], None)
+            layers.draw(f, [{"id": "lay_hide", "kind": "blur", "size": 0.8, "height": 0.8, "shape": "free", "points": [(-0.5, 0.5), (0.5, 0.5), (-0.5, -0.5)]}], None)
+        self.assertLess(px[290:340, 70:160, 0].std(), 12)
+        self.assertGreater(px[60:110, 260:340, 0].std(), 100)
+
+    def test_shortening_a_shot_moves_everything_after_it(self):
+        doc = self.ad()
+        doc["shots"][1]["hold"] = 9
+        long = pipeline.timeline(self.store, document.clean(doc))["items"]
+        doc["shots"][1]["hold"] = 1
+        short = pipeline.timeline(self.store, document.clean(doc))["items"]
+        gap = long[1]["duration"] - short[1]["duration"]
+        self.assertGreater(gap, 1)
+        for a, b in zip(long[2:], short[2:]):
+            self.assertAlmostEqual(a["start"] - b["start"], gap, places=3)
+            self.assertAlmostEqual(a["duration"], b["duration"], places=3)
 
     def test_layer_rules(self):
         for bad in ({"kind": "script"}, {"kind": "text", "start": 2, "end": 1}, {"kind": "text", "keys": [{"at": 2}, {"at": 1}]},
-                    {"kind": "text", "color": "red;x"}, {"kind": "text", "x": float("nan")}):
+                    {"kind": "text", "color": "red;x"}, {"kind": "text", "x": float("nan")}, {"kind": "blur", "shape": "free", "points": [(0, 0), (0.1, 0.1)]},
+                    {"kind": "text", "shape": "oval"}, {"kind": "blur", "shape": "free", "points": [(0, 0), (9, 0), (0, 0.1)]}):
             doc = self.ad()
             doc["shots"][0]["layers"] = [{"id": "lay_1", **bad}]
             with self.assertRaises(ValueError, msg=str(bad)):

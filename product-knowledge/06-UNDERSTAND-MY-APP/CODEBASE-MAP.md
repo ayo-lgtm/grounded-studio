@@ -141,6 +141,7 @@ apps/engine/grounded/production/fonts/Archivo.ttf
 apps/engine/grounded/production/fonts/AtkinsonNext-OFL.txt
 apps/engine/grounded/production/fonts/AtkinsonNext.ttf
 apps/engine/grounded/production/gfx.py
+apps/engine/grounded/production/kokoro.py
 apps/engine/grounded/production/layers.py
 apps/engine/grounded/production/media/kitchen.mp4
 apps/engine/grounded/production/media/screen.mp4
@@ -191,6 +192,7 @@ apps/engine/tests/test_guard.py
 apps/engine/tests/test_infra_egress.py
 apps/engine/tests/test_ingest.py
 apps/engine/tests/test_ingest_workbook.py
+apps/engine/tests/test_kokoro.py
 apps/engine/tests/test_logsafe.py
 apps/engine/tests/test_motion_studio.py
 apps/engine/tests/test_network_policy.py
@@ -248,6 +250,7 @@ docs/ai-motion-studio/LICENSE
 docs/ai-motion-studio/README.md
 docs/guides/connect-a-provider.md
 docs/guides/make-my-first-ad.md
+docs/guides/natural-voices.md
 docs/guides/private-briefing.md
 economics/README.md
 economics/__init__.py
@@ -393,6 +396,7 @@ schema/migrations/0002_grounding_and_provenance.sql
 schema/migrations/0003_sharing.sql
 schema/schema.sql
 scripts/dev_studio.py
+scripts/prepare_kokoro.py
 scripts/verify_platform_governance.py
 security/GOVERNANCE_AND_IP.md
 services/byok_gateway/README.md

@@ -31,11 +31,22 @@ def state(layer: dict[str, Any], t: float) -> dict[str, float]:
     return now
 
 
-def _blur(c: skia.Canvas, box: skia.RRect, sigma: float) -> None:
+def outline(layer: dict[str, Any], w: float, h: float, radius: float) -> skia.Path:
+    path, kind = skia.Path(), layer.get("shape", "rect")
+    if kind == "oval":
+        path.addOval(skia.Rect.MakeXYWH(-w / 2, -h / 2, w, h))
+    elif kind == "free":
+        path.addPoly([skia.Point(x * w, y * h) for x, y in layer["points"]], True)
+    else:
+        path.addRRect(g.rrect(-w / 2, -h / 2, w, h, radius))
+    return path
+
+
+def _blur(c: skia.Canvas, box: skia.Path, sigma: float) -> None:
     c.save()
-    c.clipRRect(box, True)
+    c.clipPath(box, True)
     # the record only points at these, so each must outlive the call
-    bounds, paint, soften = skia.Rect.MakeLTRB(*box.getBounds()), skia.Paint(), skia.ImageFilters.Blur(sigma, sigma, skia.TileMode.kClamp)
+    bounds, paint, soften = box.getBounds(), skia.Paint(), skia.ImageFilters.Blur(sigma, sigma, skia.TileMode.kClamp)
     rec = skia.Canvas.SaveLayerRec(bounds, paint, soften, 0)
     c.saveLayer(rec)
     c.restore()
@@ -88,13 +99,12 @@ def draw(f: Any, layers: list[dict[str, Any]], logo: Any) -> list[dict[str, Any]
             c.drawPath(head, g.fill(tint, alpha))
             height = tip * 1.24
         elif kind == "box":
-            rr = g.rrect(-width / 2, -height / 2, width, height, min(22.0, height / 4))
-            c.drawRRect(rr, g.fill(tint, alpha) if layer.get("style") == "accent" else g.stroke(tint, max(7.0, f.w * 0.009), alpha))
+            c.drawPath(outline(layer, width, height, min(22.0, height / 4)), g.fill(tint, alpha) if layer.get("style") == "accent" else g.stroke(tint, max(7.0, f.w * 0.009), alpha))
         elif kind == "logo":
             logo(f, 0, 0, width, 1.0, alpha)
             height = width
         elif kind == "blur":  # never fades: hidden things stay hidden from the first frame
-            _blur(c, g.rrect(-width / 2, -height / 2, width, height, 14), max(18.0, min(width, height) * 0.3))
+            _blur(c, outline(layer, width, height, 14), max(18.0, min(width, height) * 0.3))
         c.restore()
         boxes.append({"id": layer["id"], "kind": kind, "x": s["x"] - width / f.w / 2, "y": s["y"] - height / f.h / 2, "w": width / f.w, "h": height / f.h})
     return boxes

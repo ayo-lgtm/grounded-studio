@@ -85,3 +85,5 @@ table{border-collapse:collapse;width:100%;font-size:.875rem}th,td{text-align:lef
 @media(max-width:760px){.postgrid{grid-template-columns:minmax(0,1fr)}.cal{grid-template-columns:minmax(0,1fr)}.cal li{display:none;min-height:0}.cal li.has,.cal li.now{display:grid}}
 .swatches{display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.swatches span{width:18px;height:36px}
 .page p,.page li{overflow-wrap:anywhere}
+.draw{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;cursor:crosshair;touch-action:none}
+.draw polygon{fill:rgba(255,207,74,.25);stroke:#ffcf4a;stroke-width:2;vector-effect:non-scaling-stroke}

@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -20,6 +19,7 @@ from typing import Any
 import numpy as np
 
 from .. import local_voice
+from . import kokoro
 
 RATE = 48000
 VOICE_VERSION = "3"
@@ -51,10 +51,7 @@ def _sapi_voices() -> list[str]:
 
 def available() -> list[dict[str, str]]:
     """Voices that can speak right now, best first, with what is known about their licence."""
-    found: list[dict[str, str]] = []
-    if (os.environ.get("KOKORO_VOICE") or "").strip():
-        found.append({"id": "kokoro", "label": "Kokoro", "engine": "kokoro", "lang": "en", "timing": "estimated",
-                      "rights": "Kokoro-82M weights, Apache-2.0"})
+    found: list[dict[str, str]] = kokoro.voices()
     if all(local_voice.piper_paths()):
         found.append({"id": "piper", "label": "Piper", "engine": "piper", "lang": "en", "timing": "estimated",
                       "rights": "Check the licence of the staged Piper voice"})
@@ -173,6 +170,13 @@ def _run(voice: dict[str, str], rate: int, pronounce: dict[str, str], jobs: list
             capture_output=True, text=True, timeout=180)
         if proc.returncode:
             raise VoiceUnavailable("The Windows voice could not speak this script.")
+    elif voice["engine"] == "kokoro":
+        for (text, _), raw in zip(spoken, raws):
+            try:
+                marks = kokoro.speak(text, voice["id"].partition(":")[2], rate, raw)
+            except kokoro.CannotSay as exc:
+                raise VoiceUnavailable(str(exc)) from None
+            raw.with_suffix(".json").write_text(json.dumps(marks), encoding="utf-8")
     elif voice["engine"] == "espeak":
         binary = shutil.which("espeak-ng") or shutil.which("espeak")
         for (text, _), raw in zip(spoken, raws):

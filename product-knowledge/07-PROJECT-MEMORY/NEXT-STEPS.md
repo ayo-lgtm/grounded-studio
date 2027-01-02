@@ -1,2 +1,2 @@
 All listed local checks passed. Independent review is a separate step.
-Owner decisions, then connect a first real provider
+Improve the scripts the studio writes, then remake the Popmiles ad

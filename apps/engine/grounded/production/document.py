@@ -25,6 +25,9 @@ class Zoom(Strict):
     y: Unit
 
 
+Half = Annotated[float, Field(ge=-0.5, le=0.5)]
+
+
 class Move(Strict):
     at: float = Field(ge=0, le=60)
     x: float | None = Field(default=None, ge=-0.5, le=1.5)
@@ -51,9 +54,13 @@ class Layer(Strict):
     opacity: Unit = 1
     enter: Literal["none", "fade", "rise", "pop"] = "fade"
     keys: list[Move] = Field(default_factory=list, max_length=12)
+    shape: Literal["rect", "oval", "free"] = "rect"
+    points: list[tuple[Half, Half]] = Field(default_factory=list, max_length=40)  # a drawn outline, as fractions of the layer's own width and height
 
     @model_validator(mode="after")
     def in_order(self) -> "Layer":
+        if (self.shape == "free") != (len(self.points) >= 3) or (self.shape != "rect" and self.kind not in ("box", "blur")):
+            raise ValueError("a drawn shape needs at least three points, and only boxes and blurs have shapes")
         if self.end is not None and self.end <= self.start:
             raise ValueError("a layer must end after it starts")
         times = [k.at for k in self.keys]
@@ -164,6 +171,10 @@ class Brand(Strict):
         if v is None:
             return v
         import re
+        if set(v) == {"png"}:  # a picture the studio redrew itself, see brands.picture_logo
+            if not isinstance(v["png"], str) or len(v["png"]) > 400_000 or not re.fullmatch(r"iVBORw0KGgo[A-Za-z0-9+/]+={0,2}", v["png"]):
+                raise ValueError("unsupported logo")
+            return v
         if set(v) != {"width", "strokes"} or not 0 < float(v["width"]) <= 50 or len(v["strokes"]) > 12:
             raise ValueError("unsupported logo")
         for s in v["strokes"]:

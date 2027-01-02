@@ -40,7 +40,7 @@ Runway, fal, Amazon Bedrock, OpenAI, OpenRouter, any service that copies OpenAI'
 
 ## Creative review
 
-Videos were checked as still frames, by loudness (-14 LUFS for the ads) and by file checks. Nobody has yet watched them at normal speed with sound, and no one unfamiliar with the studio has tried it. The Popmiles and CaughtFirst screens are concept screens and say so. The narration uses the voices built into Windows, which sound plain.
+Videos were checked as still frames, by loudness (-14 LUFS for the ads) and by file checks. The owner watched them on 2027-01-01 and judged them okay, not good: the voice does not sound real, the hooks and scripts could be stronger, and the character motion needs to be better. New versions are being made. The Popmiles and CaughtFirst screens are concept screens and say so. The narration uses the voices built into Windows, which sound plain.
 
 ## Costs and limits
 
@@ -56,7 +56,9 @@ Making every video so far cost $0 in services. Paid work starts at a limit of ze
 
 - No real provider, Safari, Mac, Linux, real phone or screen reader has been tried.
 - The GPU worker is not built and has no budget. Nothing was deployed.
-- Editor: no free-form masks, no ripple trim, and a logo cannot be added from the Brands screen. Footage sound and word timing have tests but were not tried by hand.
+- Editor: adding a logo on the Brands screen, footage sound and word timing have tests but were not tried by hand.
+- Natural voices: built, waiting for Kokoro's word lists. See [the guide](../docs/guides/natural-voices.md).
+- Wan 2.2, which makes real character motion from a picture, is in the fal connection. It has only been tested against a stand-in.
 - Three skills (research log, posting calendar, script matching) have no screen.
 - Instagram and Facebook sign-in is not stored, because publishing is off.
 - FounderLoop does not read the totals file yet.
@@ -66,7 +68,7 @@ Making every video so far cost $0 in services. Paid work starts at a limit of ze
 
 ## Owner decisions
 
-1. Listen to the demos and say whether the voice is good enough, or approve downloading the free Kokoro voice (163 MB plus small voice files).
+1. Choose a Kokoro voice and a Popmiles opening, and approve downloading Kokoro's word lists (12.6 MB).
 2. Choose a video service and a monthly limit, then add the key under Providers.
 3. Decide whether to merge this branch.
 4. Decide whether a GPU worker is worth funding.

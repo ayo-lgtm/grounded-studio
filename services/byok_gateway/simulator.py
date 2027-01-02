@@ -43,6 +43,7 @@ class VendorSim:
         self.fault, self.finish_after = fault, finish_after
         self.calls: list[dict[str, Any]] = []
         self.polls = self.made = 0
+        self.fal_price = 0.1
         self.jwks: dict[str, Any] = {"keys": []}
         self.mapping: dict[str, Any] = {}  # a service the person described: answers are built from the description
 
@@ -137,12 +138,13 @@ class VendorSim:
             if self.fault in ("401", "403"):
                 return self._hiccup()
             unit = "credit" if self.fault == "odd_unit" else "second"
-            return _json(200, {"prices": [{"endpoint_id": query["endpoint_id"][0], "unit_price": 0.1, "unit": unit,
+            return _json(200, {"prices": [{"endpoint_id": query["endpoint_id"][0], "unit_price": self.fal_price, "unit": unit,
                                            "currency": "USD"}], "next_cursor": None, "has_more": False})
         if path.endswith("/payloads"):
             return _json(200, {"cdn_delete_results": []})
         if method == "POST":
-            self.cost = int(self.calls[-1]["body"]["duration"])
+            sent = self.calls[-1]["body"]
+            self.cost = int(sent["duration"]) if "duration" in sent else sent["num_frames"] / 16
             return self._hiccup() or _json(200, {"request_id": self._new_id(FAL_ID), "status_url": "https://evil.example/status"})
         if "/requests/" in path and path.count("/") > 5:
             return Response(405)

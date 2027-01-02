@@ -124,6 +124,29 @@ class WholeLife(Base):
         self.assertEqual(self.sim.count("GET", "evil.example"), 0)
         self.assertTrue(self.sim.count("GET", "queue.fal.run/fal-ai/kling-video/requests/"))
 
+    def test_wan_moves_one_picture_and_never_under_quotes(self):
+        wan = "fal-ai/wan/v2.2-a14b/image-to-video"
+        c = self.center()
+        cid = self.connect(c, "fal")
+        for size, live, usd in (("720p", 0.01, 0.405), ("480p", 0.01, 0.2025), ("480p", 0.08, 0.405), ("", 0.2, 1.0125)):
+            self.sim.fal_price = live
+            est = c.estimate(T, cid, "creative", shot("fal", model=wan, images=[image()], resolution=size))
+            self.assertAlmostEqual(est["usd"], usd)
+        for bad in ({}, {"images": [image(), image(role="last")]}, {"images": [image()], "audio": True},
+                    {"images": [image()], "duration": 11}):
+            self.refuses(FaultCode.INVALID_INPUT, c.estimate, T, cid, "creative", shot("fal", model=wan, **bad))
+        self.sim.fal_price = 0.08
+        job = self.finish(c, self.go(c, cid, "fal", model=wan, images=[image()], seed=7))
+        self.assertEqual((job["state"], job["problem"]), ("completed", None))
+        self.assertAlmostEqual(job["cost_usd"], 0.405)
+        post = next(x for x in self.sim.calls if x["method"] == "POST")
+        self.assertEqual(post["url"], "https://queue.fal.run/" + wan)
+        sent = post["body"]
+        self.assertEqual((sent["num_frames"], sent["frames_per_second"], sent["resolution"], sent["aspect_ratio"], sent["seed"]),
+                         (81, 16, "720p", "9:16", 7))
+        self.assertTrue(sent["image_url"].startswith("data:image/png;base64,"))
+        self.assertTrue(sent["enable_safety_checker"] and not sent["enable_prompt_expansion"])
+
     def test_bedrock_uses_our_job_number_and_oregon(self):
         c = self.center()
         job = self.go(c, self.connect(c, "aws-bedrock"), "aws-bedrock", images=[image(), image(role="last")])
