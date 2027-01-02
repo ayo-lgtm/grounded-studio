@@ -124,7 +124,7 @@ class Startup(unittest.TestCase):
                 "curl": 'case "$*" in *tags/instance/Job) echo -n "$JOBNAME";; *tags/instance/Run) echo -n run-1;; *) echo -n token;; esac',
                 "nvidia-smi": "exit ${NO_GPU:-0}", "mountpoint": "exit 0", "chown": "exit 0",
                 "aws": 'echo "aws $*" >> $CALLS\n'
-                       'case "$*" in *code/models.json*) cp "$MODELS" "${@: -1}";; *jobs/run-1.pick*) [ -n "$PICKS" ] || exit 1; '
+                       'case "$*" in *code/models.json*) cp "$MODELS" "${@: -1}";; *worker.log*) exit ${NO_LOG:-0};; *jobs/run-1.pick*) [ -n "$PICKS" ] || exit 1; '
                        '[ -e "$CALLS.typo" ] && echo still-2 > "${@: -1}" || { touch "$CALLS.typo"; echo stil-2 > "${@: -1}"; };; *image/worker.tar*) [ -z "$NO_IMAGE" ] && touch "${@: -1}";; esac',
                 "sleep": "exec /bin/sleep 0.1",
                 "docker": 'echo "docker $*" >> $CALLS\n'
@@ -158,12 +158,11 @@ class Startup(unittest.TestCase):
 
     def test_a_mistyped_still_can_be_corrected_during_the_run(self):
         calls = self.boot(PICKS="1")
-        # Looking for a choice goes on until the machine is off, so leave those lines out of the order check.
-        self.check_ends([c for c in calls if ".pick" not in c])
+        self.check_ends(calls)
         self.assertIn("saw still-2", calls)
 
     def test_it_powers_off_after_every_kind_of_failure(self):
-        for fail in ({"BAD_JOB": "1"}, {"NO_GPU": "1"}, {"NO_IMAGE": "1"}):
+        for fail in ({"BAD_JOB": "1"}, {"NO_GPU": "1"}, {"NO_IMAGE": "1"}, {"NO_LOG": "1"}):
             with self.subTest(fail):
                 self.check_ends(self.boot(**fail))
         calls = self.boot(job="$(reboot)")

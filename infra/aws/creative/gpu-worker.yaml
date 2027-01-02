@@ -164,7 +164,10 @@ Resources:
                 aws s3 cp --only-show-errors "$f" "$STORE/results/$RUN/$(basename "$f")" && touch -r /opt/grounded/seen "/opt/grounded/sent-$(basename "$f")"
               done
             }
+            loop=
             finish() {
+              set +e  # nothing below may stop the power-off
+              [ -z "$loop" ] || { kill $loop; wait $loop; } 2>/dev/null
               upload
               aws s3 cp --only-show-errors /var/log/grounded.log "$STORE/results/$RUN/worker.log"
               shutdown -P now
@@ -199,6 +202,7 @@ Resources:
                 install -m 644 /opt/grounded/pick $WORK/job/pick/.new && mv $WORK/job/pick/.new $WORK/job/pick/pick.txt
             }
             (while sleep 10; do upload || true; pick || true; done) &
+            loop=$!
             docker run --rm --gpus all --network none --cap-drop ALL --security-opt no-new-privileges \
               -v $WORK/models:/comfy/models:ro -v $WORK/job:/job:ro -v $OUT:/out \
               -v $WORK/job/run_job.py:/comfy/run_job.py:ro \
