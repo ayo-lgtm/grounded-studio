@@ -1,0 +1,223 @@
+"""The GPU worker, without a GPU and without AWS.
+
+The startup script runs here with stand-ins for aws, docker, curl and shutdown.
+The state machine is walked by a small reader that fails on anything it does not know.
+"""
+import importlib.util
+import json
+import os
+import re
+import stat
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from test_templates import ROOT, load
+
+spec = importlib.util.spec_from_file_location("run_job", ROOT / "gpu_worker" / "run_job.py")
+run_job = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(run_job)
+JOB = json.loads((ROOT / "gpu_worker/jobs/first-test.json").read_text(encoding="utf-8"))
+FILES = {Path(f["path"]).name for f in json.loads((ROOT / "gpu_worker/models.json").read_text(encoding="utf-8"))["files"]}
+TEMPLATE = load("gpu-worker.yaml")["Resources"]
+
+
+class Job(unittest.TestCase):
+    def test_every_model_named_by_the_job_is_stored(self):
+        graphs = [run_job.graph("x", 1, 720, 1280, mode="full", frames=1, name="still")]
+        graphs += [run_job.graph("x", 1, 720, 1280, mode=m, frames=81, name="c", image="still.png") for m in run_job.MODES]
+        used = {v for g in graphs for n in g.values() for v in n["inputs"].values() if isinstance(v, str) and v.endswith(".safetensors")}
+        self.assertEqual(used, FILES)
+
+    def test_both_motion_and_detail_models_run(self):
+        g = run_job.graph("x", 1, 720, 1280, mode="fast", frames=81, name="c", image="still.png")
+        self.assertEqual((g["motion"]["inputs"]["end_at_step"], g["detail"]["inputs"]["start_at_step"], g["detail"]["inputs"]["end_at_step"]), (2, 2, 4))
+        self.assertIn("high", g["high"]["inputs"]["unet_name"])
+        self.assertIn("low", g["low"]["inputs"]["unet_name"])
+
+    def test_bad_jobs_are_refused(self):
+        run_job.check_job(json.loads(json.dumps(JOB)))
+        for change in ({"clips": []}, {"still": {}}, {"still": {"file": "../secret.png"}},
+                       {"clips": [dict(JOB["clips"][0], name="../x")]}, {"clips": [dict(JOB["clips"][0], seconds=60)]},
+                       {"clips": [JOB["clips"][0], JOB["clips"][0]]}, {"clips": [dict(JOB["clips"][0], width=4096)]}):
+            with self.assertRaises(ValueError, msg=str(change)):
+                run_job.check_job({**JOB, **change})
+
+    def run_batch(self, make, clock):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("input", "output", "out"):
+                (root / name).mkdir()
+            status = run_job.run(JOB, root, root, root / "out", 100, make=make, clock=clock)
+            return status, {p.name for p in (root / "out").iterdir()}
+
+    def test_one_bad_clip_does_not_lose_the_others(self):
+        def make(workflow, comfy, deadline):
+            name = workflow["save"]["inputs"]["filename_prefix"]
+            if name == "closes-laptop":
+                raise RuntimeError("out of memory")
+            path = comfy / "output" / name
+            path.write_bytes(b"x")
+            return path
+        status, files = self.run_batch(make, lambda: 0)
+        self.assertEqual(status["state"], "partly done")
+        self.assertEqual(files, {"still.png", "looks-up.mp4", "explains.mp4", "looks-up-full.mp4", "status.json"})
+
+    def test_no_clip_starts_after_the_deadline(self):
+        now = [0]
+
+        def make(workflow, comfy, deadline):
+            now[0] += 60
+            path = comfy / "output" / "f"
+            path.write_bytes(b"x")
+            return path
+        status, _ = self.run_batch(make, lambda: now[0])
+        self.assertEqual([i["state"] for i in status["items"]], ["done", "done", "skipped", "skipped", "skipped"])
+
+
+class Startup(unittest.TestCase):
+    def boot(self, job="first-test", **fail):
+        """Run the real startup script with its folders moved into a temporary one."""
+        text = TEMPLATE["LaunchTemplate"]["Properties"]["LaunchTemplateData"]["UserData"]["Fn::Base64"]["Sub"]
+        for name, value in {"MaxRunMinutes": "60", "AWS::Region": "us-east-2", "Store": "store"}.items():
+            text = text.replace("${%s}" % name, value)
+        with tempfile.TemporaryDirectory() as tmp:
+            for real in ("/var/log/grounded.log", "/opt/grounded", "/opt/dlami/nvme"):
+                text = text.replace(real, tmp + real)
+            for folder in ("bin", "var/log", "opt/dlami/nvme"):
+                (Path(tmp) / folder).mkdir(parents=True)
+            tools = {
+                "shutdown": 'echo "shutdown $*" >> $CALLS',
+                "curl": 'case "$*" in *tags/instance/Job) echo -n "$JOBNAME";; *tags/instance/Run) echo -n run-1;; *) echo -n token;; esac',
+                "nvidia-smi": "exit ${NO_GPU:-0}", "mountpoint": "exit 0", "chown": "exit 0",
+                "aws": 'echo "aws $*" >> $CALLS\n'
+                       'case "$*" in *code/models.json*) cp "$MODELS" "${@: -1}";; *image/worker.tar*) [ -z "$NO_IMAGE" ] && touch "${@: -1}";; esac',
+                "docker": 'echo "docker $*" >> $CALLS\n[ "$1" = run ] && { echo v > "$OUTDIR/clip.mp4"; exit ${BAD_JOB:-0}; }; exit 0'}
+            for name, body in tools.items():
+                tool = Path(tmp) / "bin" / name
+                tool.write_text("#!/bin/bash\n" + body + "\n")
+                tool.chmod(tool.stat().st_mode | stat.S_IEXEC)
+            calls = Path(tmp) / "calls"
+            subprocess.run(["bash", "-c", text], timeout=60, env={
+                **os.environ, "PATH": f"{tmp}/bin:{os.environ['PATH']}", "CALLS": str(calls), "JOBNAME": job,
+                "MODELS": str(ROOT / "gpu_worker/models.json"), "OUTDIR": tmp + "/opt/grounded/out", **fail})
+            return calls.read_text().replace(tmp, "").splitlines()
+
+    def check_ends(self, calls):
+        self.assertEqual(calls[0], "shutdown -P +60")
+        self.assertEqual(calls[-1], "shutdown -P now")
+        self.assertIn("results/run-1/worker.log", calls[-2])
+
+    def test_good_run_saves_clips_then_powers_off(self):
+        calls = self.boot()
+        self.check_ends(calls)
+        self.assertEqual(sum("/models/" in c and "s3 cp" in c for c in calls), len(FILES))
+        self.assertTrue(any("results/run-1/clip.mp4" in c for c in calls))
+        docker = next(c for c in calls if c.startswith("docker run"))
+        self.assertIn("--network none", docker)
+        self.assertIn("--minutes 57", docker)
+
+    def test_it_powers_off_after_every_kind_of_failure(self):
+        for fail in ({"BAD_JOB": "1"}, {"NO_GPU": "1"}, {"NO_IMAGE": "1"}):
+            with self.subTest(fail):
+                self.check_ends(self.boot(**fail))
+        calls = self.boot(job="$(reboot)")
+        self.check_ends(calls)
+        self.assertFalse(any(c.startswith("docker") for c in calls))
+
+
+def walk(states, describe):
+    """Follow the state machine. describe(seconds, terminated) gives the GPU's state. Returns how it ended."""
+    data, at, clock, launched, ended = {"gpu": None}, "AnyRunning", 0, 0, None
+    for _ in range(2000):
+        s = states[at]
+        if s["Type"] in ("Succeed", "Fail"):
+            return {"end": at, "minutes": clock / 60, "launched": launched, "terminate_at": ended}
+        if s["Type"] == "Wait":
+            clock += s["Seconds"]
+        elif s["Type"] == "Pass":
+            data["gpu"] = {"checks": data["gpu"]["checks"] + 1, "limit": 62}
+        elif s["Type"] == "Choice":
+            values = {"$.before.found": data.get("found"), "$.now.state": data.get("state"),
+                      "$.gpu.checks": (data["gpu"] or {}).get("checks")}
+            for c in s["Choices"]:
+                v = values[c["Variable"]]
+                if (("StringEquals" in c and v == c["StringEquals"]) or ("NumericGreaterThan" in c and v > c["NumericGreaterThan"])
+                        or ("NumericGreaterThanEqualsPath" in c and v >= data["gpu"]["limit"])):
+                    at = c["Next"]
+                    break
+            else:
+                at = s["Default"]
+            continue
+        else:
+            action = s["Resource"].split(":")[-1]
+            if action == "runInstances":
+                launched, data["gpu"] = launched + 1, {"checks": 0}
+            elif action == "terminateInstances":
+                ended = clock / 60 if ended is None else ended
+            elif at == "AnyRunning":
+                data["found"] = describe(None, False)
+            else:
+                try:
+                    data["state"] = describe(clock, ended is not None)
+                except ConnectionError:
+                    at = s["Catch"][0]["Next"]
+                    continue
+        at = s["Next"]
+    raise AssertionError("never ended")
+
+
+class Stop(unittest.TestCase):
+    states = TEMPLATE["Run"]["Properties"]["Definition"]["States"]
+
+    def test_names_survive_yaml(self):
+        self.assertTrue(all(isinstance(k, str) for k in self.states))  # a state called Off turns into False
+
+    def test_normal_run(self):
+        r = walk(self.states, lambda t, x: 0 if t is None else "terminated" if t > 2400 else "running")
+        self.assertEqual((r["end"], r["launched"], r["terminate_at"]), ("Finished", 1, None))
+
+    def test_a_stuck_worker_is_terminated_from_outside(self):
+        r = walk(self.states, lambda t, x: 0 if t is None else "terminated" if x else "running")
+        self.assertEqual(r["end"], "StoppedFromOutside")
+        self.assertLessEqual(r["terminate_at"], 63)
+
+    def test_losing_sight_of_the_worker_terminates_it(self):
+        def describe(t, terminated):
+            if t is None:
+                return 0
+            if terminated:
+                return "terminated"
+            raise ConnectionError
+        self.assertEqual(walk(self.states, describe)["terminate_at"], 1)
+
+    def test_a_second_run_is_refused(self):
+        self.assertEqual(walk(self.states, lambda t, x: 1)["launched"], 0)
+
+
+class Permissions(unittest.TestCase):
+    def test_nothing_can_start_a_gpu_until_enabled(self):
+        starters = [n for n, r in TEMPLATE.items() if r["Type"].startswith("AWS::IAM") and "ec2:RunInstances" in json.dumps(r)]
+        self.assertEqual(starters, ["LaunchPermission"])
+        for name in ("LaunchPermission", "Run"):
+            self.assertEqual(TEMPLATE[name]["Condition"], "GpuAllowed")
+        self.assertEqual(TEMPLATE["LaunchTemplate"]["Properties"]["LaunchTemplateData"]["InstanceInitiatedShutdownBehavior"], "terminate")
+
+    def test_the_monthly_limit_also_blocks_new_gpu_runs(self):
+        r = load("guardrails.yaml")["Resources"]
+        self.assertIn("ec2:RunInstances", r["StopNewWork"]["Properties"]["PolicyDocument"]["Statement"][0]["Action"])
+        self.assertIn("GpuRole", json.dumps(r["StopAtLimit"]["Properties"]["Definition"]))
+
+    def test_gpu_costs_are_seen_by_the_budget(self):
+        tags = TEMPLATE["Run"]["Properties"]["Definition"]["States"]["Launch"]["Parameters"]["TagSpecifications"]
+        self.assertTrue(all({"Key": "Project", "Value": "GroundedStudio"} in t["Tags"] for t in tags))
+
+    def test_models_are_pinned(self):
+        models = json.loads((ROOT / "gpu_worker/models.json").read_text(encoding="utf-8"))
+        self.assertTrue(all(re.fullmatch(r"[0-9a-f]{64}", f["sha256"]) for f in models["files"]))
+        self.assertTrue(all(re.search(r"/resolve/[0-9a-f]{40}/", u) for u in models["repos"].values()))
+
+
+if __name__ == "__main__":
+    unittest.main()

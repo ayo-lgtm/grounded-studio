@@ -60,6 +60,13 @@ class Estimate(unittest.TestCase):
         q = e.quote([e.line("Draw", "local.compute_second", 90)], provider="local", model="studio", today=date(2030, 1, 1))
         self.assertEqual((q["maximum"], q["unknown"]), (0, []))
 
+    def test_gpu_test_run_has_a_known_ceiling(self):
+        run = e.quote(e.gpu_run(65), provider="aws", model="wan2.2", today=date(2027, 1, 2))
+        models = e.quote(e.gpu_models(90), provider="aws", model="wan2.2", today=date(2027, 1, 2))
+        self.assertEqual(run["unknown"] + models["unknown"], [])
+        self.assertLess(run["maximum"], 2_100_000)
+        self.assertLess(run["maximum"] + models["maximum"], 4 * e.MICRO)
+
 
 class Guard(unittest.TestCase):
     def setUp(self):

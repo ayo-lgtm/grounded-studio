@@ -16,6 +16,10 @@
     "aws.gpu_g4dn_xlarge_hour": {"usd": "0.526", "unit": "hour", "checked": "2027-01-01", "source": "AWS Price List API, AmazonEC2, us-east-2, Linux on demand"},
     "aws.gpu_g5_xlarge_hour": {"usd": "1.006", "unit": "hour", "checked": "2027-01-01", "source": "AWS Price List API, AmazonEC2, us-east-2, Linux on demand"},
     "aws.gpu_g6_xlarge_hour": {"usd": "0.8048", "unit": "hour", "checked": "2027-01-01", "source": "AWS Price List API, AmazonEC2, us-east-2, Linux on demand"},
-    "aws.gpu_g6e_xlarge_hour": {"usd": "1.861", "unit": "hour", "checked": "2027-01-01", "source": "AWS Price List API, AmazonEC2, us-east-2, Linux on demand"}
+    "aws.gpu_g6e_xlarge_hour": {"usd": "1.861", "unit": "hour", "checked": "2027-01-01", "source": "AWS Price List API, AmazonEC2, us-east-2, Linux on demand"},
+    "aws.gp3_gb_month": {"usd": "0.08", "unit": "GB-month", "checked": "2027-01-02", "source": "AWS Price List API, AmazonEC2, us-east-2, gp3 storage"},
+    "aws.gp3_mibps_month": {"usd": "0.04", "unit": "MiBps-month above 125", "checked": "2027-01-02", "source": "AWS Price List API, AmazonEC2, us-east-2, gp3 throughput"},
+    "aws.codebuild_medium_minute": {"usd": "0.01", "unit": "minute", "checked": "2027-01-02", "source": "AWS Price List API, CodeBuild, us-east-2, general1.medium Linux"},
+    "aws.step_change": {"usd": "0.000025", "unit": "state change", "checked": "2027-01-02", "source": "AWS Price List API, AmazonStates, us-east-2, standard workflow"}
   }
 }

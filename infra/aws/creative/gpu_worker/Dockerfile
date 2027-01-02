@@ -1,22 +1,15 @@
-FROM nvidia/cuda:12.4.1-runtime-ubuntu22.04
-
-ENV DEBIAN_FRONTEND=noninteractive \
-    PYTHONUNBUFFERED=1 \
-    HF_HUB_OFFLINE=1 \
-    COMFYUI_URL=http://127.0.0.1:8188 \
-    IDLE_SHUTDOWN_SECONDS=600 \
-    MAX_JOB_SECONDS=900
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 python3-pip ffmpeg git ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN pip3 install --no-cache-dir boto3==1.35.99
-
-WORKDIR /app
-COPY worker_daemon.py /app/worker_daemon.py
-
-# Note: ComfyUI & pinned model weights are staged from the private S3 model cache bucket
-# on boot or baked in a separate build stage after license review.
-USER 1000:1000
-CMD ["python3", "/app/worker_daemon.py"]
+# Runs with no network and no AWS credentials. Models, the job and the output folder are mounted in.
+FROM python:3.13-slim-bookworm
+ARG COMFY=908b255d84823bcd8449ce149bdd1ef3706a6490
+ENV PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1
+RUN apt-get update && apt-get install -y --no-install-recommends git libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+# ComfyUI v0.50.0, GPL-3.0, used as a separate program and not copied into the product.
+RUN git init -q /comfy && cd /comfy && git remote add origin https://github.com/comfyanonymous/ComfyUI \
+    && git fetch -q --depth 1 origin $COMFY && git checkout -q FETCH_HEAD \
+    && pip install --no-cache-dir torch==2.16.0 torchvision==0.29.2 -r requirements.txt && rm -rf .git models
+COPY run_job.py /comfy/run_job.py
+RUN useradd -u 1000 worker && mkdir -p /comfy/models /comfy/user /comfy/temp /comfy/input /comfy/output \
+    && chown -R worker /comfy/user /comfy/temp /comfy/input /comfy/output
+USER worker
+WORKDIR /comfy
+ENTRYPOINT ["python", "/comfy/run_job.py"]

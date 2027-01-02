@@ -23,15 +23,10 @@ def load(name):
 
 
 class Templates(unittest.TestCase):
-    def test_gpu_is_off_and_nothing_can_start_one(self):
+    def test_gpu_is_off_by_default(self):
         t = load("gpu-worker.yaml")
         self.assertEqual(t["Parameters"]["Enabled"]["Default"], "false")
-        group = t["Resources"]["GpuAsg"]["Properties"]
-        self.assertEqual((group["MinSize"], group["DesiredCapacity"]), ("0", "0"))
-        self.assertEqual(group["MaxSize"], {"If": ["GpuAllowed", "1", "0"]})
-        policies = [r["Properties"]["ScalingAdjustment"] for r in t["Resources"].values()
-                    if r["Type"] == "AWS::AutoScaling::ScalingPolicy"]
-        self.assertEqual(policies, [0])
+        self.assertFalse([r for r in t["Resources"].values() if r["Type"].startswith("AWS::AutoScaling")])
 
     def test_lambda_copies_are_limited(self):
         for name, logical in (("worker.yaml", "Worker"), ("director.yaml", "Director")):

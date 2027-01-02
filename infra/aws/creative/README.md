@@ -6,8 +6,7 @@ Use a separate operator profile with permissions to read the foundation stack,
 write inputs, invoke the staging function, and read masters. The worker can
 only read inputs and write results via the stack's S3 endpoint. No public route,
 NAT, GPU or provisioned concurrency is required. Storage, build, logging, data
-transfer and invocation charges can apply. No spending cap is deployed yet.
-See Spending limits below.
+transfer and invocation charges can apply. See Spending limits below.
 
 ## Run a short edit
 
@@ -123,7 +122,8 @@ fails, download the MP4 for review in a compatible player.
 
 ## Spending limits
 
-None of these changes is deployed. Each needs the owner's approval.
+Items 2 and 3 are live in us-east-2 since 2027-01-01 with the owner's approved
+monthly limit. GpuRole in guardrails.yaml is newer and is not deployed.
 
 1. [economics/spend/guard.py](../../../economics/spend/guard.py) is the cap. It
    holds the most a job can cost before the job is sent, and refuses it if the
@@ -143,5 +143,33 @@ will miss it.
 To undo: set MaxParallel back or redeploy the earlier template, and delete the
 guardrails stack. If the stop was applied, reset the budget action first.
 
-The GPU template cannot start a GPU by itself and is off by default. It still
-needs a working worker image, a startup script and private routes to the queue.
+## Wan 2.2 clips on a GPU
+
+Not deployed and never run on a GPU. It needs the owner's approval of the cost.
+
+gpu-worker.yaml makes one batch of clips per run on a g6e.xlarge: one L40S with
+48 GB, and 4 vCPU, which is all the current quota allows. Wan's own 14B command
+asks for 80 GB. This uses ComfyUI's smaller fp8 files of the same 14B models,
+which ComfyUI lists as fitting a 24 GB card at 640x640. 720x1280 on this machine,
+and its 32 GB of memory, are untested.
+
+Order of work after approval:
+
+1. Deploy gpu-worker.yaml with Enabled=true, then guardrails.yaml with GpuRole.
+2. Copy gpu_worker/Dockerfile, run_job.py, models.json and stage.sh to code/ and
+   the job to jobs/first-test.json in the Store bucket.
+3. Start the Stage build once. It downloads about 67 GB, checks every checksum
+   and builds the worker image. No GPU is used.
+4. Start the Run state machine with {"job": "first-test"}. Results appear in
+   results/<run name>/ as each clip finishes, with status.json and worker.log.
+5. Redeploy with Enabled=false. This removes the only permission to start a GPU.
+
+How a run stops is described at the top of gpu-worker.yaml. The budget alone
+would not stop a running GPU: its figures arrive hours late and its action only
+blocks new runs. The time limit is what caps the cost.
+
+Estimates come from gpu_run and gpu_models in economics/spend/estimate.py.
+AWS runs are not yet reserved in economics/spend/guard.py.
+
+Tests, no AWS and no GPU: run `python infra/aws/creative/tests/test_gpu_worker.py`.
+It needs PyYAML, bash and Linux.
